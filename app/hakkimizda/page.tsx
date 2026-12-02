@@ -165,7 +165,7 @@ export default function HakkimizdaPage() {
 
 
       {/* CTA Section */}
-      <section className="section-spacing">
+      <section className="section-spacing" aria-label="Salonu Ziyaret ve Keşif Daveti">
         <div className="container" style={{ textAlign: 'center', maxWidth: '720px' }}>
           <span style={{ fontSize: '0.84rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--color-cashmere)', fontWeight: 500, display: 'block', marginBottom: '0.4rem' }}>
             Birlikte Planlayalım
