@@ -18,6 +18,7 @@ export type LandPalette = 'dawn' | 'alpine' | 'dusk' | 'mist';
 
 export type Slide = {
   image?: string;
+  blurDataURL?: string;
   title?: string;
   caption?: string;
   alt?: string;
@@ -481,7 +482,7 @@ export default function PolaroidLineCarousel({
     >
       <style dangerouslySetInnerHTML={{ __html: PL_CSS }} />
       <svg className="pl-string" aria-hidden="true">
-        <path ref={pathRef} fill="none" stroke={string} strokeWidth="1.5" strokeLinecap="round" />
+        <path ref={pathRef} fill="none" stroke={string} strokeWidth="1.5" />
       </svg>
       {slides.map((sl, i) => (
         <div key={i} className="pl-card" data-i={i} data-on={i === active ? '1' : '0'} ref={(el) => void (cards.current[i] = el)} aria-hidden={i === active ? undefined : true}>
@@ -502,7 +503,9 @@ export default function PolaroidLineCarousel({
                     alt={sl.alt || sl.title || ''}
                     fill
                     sizes="(max-width: 768px) 240px, 320px"
-                    loading="lazy"
+                    loading={Math.abs(i - active) <= 3 ? 'eager' : 'lazy'}
+                    placeholder={sl.blurDataURL ? 'blur' : 'empty'}
+                    blurDataURL={sl.blurDataURL}
                     draggable={false}
                     className="pl-img"
                     style={{ objectPosition: sl.objectPosition || 'center' }}

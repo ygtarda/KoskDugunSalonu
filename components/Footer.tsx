@@ -31,7 +31,7 @@ const KOSK_FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: '0538 296 90 79', href: 'tel:+905382969079' },
       { label: 'WhatsApp Danışma Hattı', href: 'https://wa.me/905382969079' },
-      { label: 'Gülveren, Kutluhan Sk. No: 2/2', href: '/iletisim' },
+      { label: 'Gülveren, Kutluhan Sk. No: 2/2, 06960 Polatlı / Ankara', href: '/iletisim' },
       { label: 'Keşif & Fiyat Teklifi Al', href: '/iletisim' },
     ],
   },

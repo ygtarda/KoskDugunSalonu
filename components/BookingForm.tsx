@@ -317,9 +317,12 @@ export default function BookingForm() {
     setTouched((prev) => ({ ...prev, fullName: true, phone: true, email: true }));
     setErrors((prev) => ({ ...prev, fullName: errName, phone: errPhone, email: errEmail }));
 
-    if (!errName && !errPhone && !errEmail) {
-      setCurrentStep(2);
+    const firstInvalid = errName ? 'fullName' : errPhone ? 'phone' : errEmail ? 'email' : null;
+    if (firstInvalid) {
+      requestAnimationFrame(() => document.getElementById(`field-${firstInvalid}`)?.focus());
+      return;
     }
+    setCurrentStep(2);
   };
 
   // Step 2 Validation & Proceed
@@ -328,9 +331,11 @@ export default function BookingForm() {
     setTouched((prev) => ({ ...prev, eventDate: true }));
     setErrors((prev) => ({ ...prev, eventDate: errDate }));
 
-    if (!errDate) {
-      setCurrentStep(3);
+    if (errDate) {
+      requestAnimationFrame(() => document.getElementById('field-eventDate')?.focus());
+      return;
     }
+    setCurrentStep(3);
   };
 
   // Calendar Day Computation
@@ -666,6 +671,8 @@ export default function BookingForm() {
                   <input
                     type="text"
                     id="field-fullName"
+                    aria-invalid={Boolean(touched.fullName && errors.fullName)}
+                    aria-describedby={touched.fullName && errors.fullName ? 'error-fullName' : undefined}
                     name="fullName"
                     className={`${styles.textInput} ${touched.fullName && errors.fullName
                         ? styles.inputError
@@ -694,7 +701,7 @@ export default function BookingForm() {
                   )}
                 </div>
                 {touched.fullName && errors.fullName && (
-                  <div className={styles.errorMessage} role="alert">
+                  <div id="error-fullName" className={styles.errorMessage} role="alert">
                     <AlertCircle size={13} />
                     <span>{errors.fullName}</span>
                   </div>
@@ -712,6 +719,8 @@ export default function BookingForm() {
                   <input
                     type="tel"
                     id="field-phone"
+                    aria-invalid={Boolean(touched.phone && errors.phone)}
+                    aria-describedby={touched.phone && errors.phone ? 'error-phone' : undefined}
                     name="phone"
                     className={`${styles.textInput} ${touched.phone && errors.phone
                         ? styles.inputError
@@ -732,7 +741,7 @@ export default function BookingForm() {
                   )}
                 </div>
                 {touched.phone && errors.phone && (
-                  <div className={styles.errorMessage} role="alert">
+                  <div id="error-phone" className={styles.errorMessage} role="alert">
                     <AlertCircle size={13} />
                     <span>{errors.phone}</span>
                   </div>
@@ -752,6 +761,8 @@ export default function BookingForm() {
                 <input
                   type="email"
                   id="field-email"
+                    aria-invalid={Boolean(touched.email && errors.email)}
+                    aria-describedby={touched.email && errors.email ? 'error-email' : undefined}
                   name="email"
                   className={`${styles.textInput} ${touched.email && errors.email
                       ? styles.inputError
@@ -772,6 +783,7 @@ export default function BookingForm() {
                   }}
                   onBlur={() => handleBlur('email', email)}
                   autoComplete="email"
+                  spellCheck={false}
                 />
                 {touched.email && !errors.email && email && (
                   <span className={styles.inputIconRight} style={{ color: '#2E7D4F' }}>
@@ -780,7 +792,7 @@ export default function BookingForm() {
                 )}
               </div>
               {touched.email && errors.email && (
-                <div className={styles.errorMessage} role="alert">
+                <div id="error-email" className={styles.errorMessage} role="alert">
                   <AlertCircle size={13} />
                   <span>{errors.email}</span>
                 </div>
@@ -1217,11 +1229,11 @@ export default function BookingForm() {
               {isSubmitting ? (
                 <>
                   <span className={styles.btnSpinner} />
-                  <span>Talebiniz Kaydediliyor...</span>
+                  <span>Talebiniz kaydediliyor…</span>
                 </>
               ) : (
                 <>
-                  <span>Keşif Randevusu & Teklif Talebini İletin</span>
+                  <span>Talebi gönder</span>
                   <Check size={18} />
                 </>
               )}

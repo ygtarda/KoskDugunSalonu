@@ -21,17 +21,22 @@ export function getLandingPage(slug: string): LandingPageData | undefined {
   return landingPages.find((p) => p.slug === slug);
 }
 
-/** Landing sayfası için title (absolute), description, canonical, OG ve Twitter etiketleri üretir. */
+export function getLandingSummary(page: LandingPageData) {
+  const title = page.h1.split(':', 1)[0];
+  const event = page.slug === 'polatli-mezuniyet-balosu-mekani' ? 'mezuniyet balosu' : page.serviceName;
+  const description = `Polatlı’da ${event} için mekân arıyorsanız Köşk Düğün Salonu’nun 1.000 kişilik, kolonsuz kapalı salonunu inceleyin. Tarih ve davet detayları için salonla iletişime geçin.`;
+  return { title, description };
+}
+
 export function buildLandingMetadata(page: LandingPageData): Metadata {
-  const base = buildPageMetadata({
-    title: page.metaTitle,
-    description: page.metaDescription,
+  const { title, description } = getLandingSummary(page);
+  return buildPageMetadata({
+    title,
+    description,
     canonicalPath: `/${page.slug}`,
-    keywords: page.keywords,
-    ogTitle: page.ogTitle,
-    ogSubtitle: page.ogSubtitle,
-    ogTag: page.ogTag,
+    keywords: [page.keyword],
+    ogTitle: title,
+    ogSubtitle: 'Köşk Düğün Salonu · Polatlı, Ankara',
+    ogTag: 'Salon bilgileri',
   });
-  // Başlığın layout şablonuyla uzamasını engelle (55–60 karakter hedefi)
-  return { ...base, title: { absolute: page.metaTitle } };
 }

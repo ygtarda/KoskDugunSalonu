@@ -17,26 +17,25 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingContactBar from '@/components/FloatingContactBar';
 import ScrollRevealProvider from '@/components/ScrollRevealProvider';
-import CustomCursor from '@/components/CustomCursor';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
-  variable: '--font-serif',
+  variable: '--next-font-serif',
   display: 'swap',
 });
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
+  variable: '--next-font-sans',
   display: 'swap',
 });
 
 const cinzel = Cinzel({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
-  variable: '--font-royal',
+  variable: '--next-font-royal',
   display: 'swap',
 });
 
@@ -44,7 +43,7 @@ const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['400', '600'],
   style: ['normal', 'italic'],
-  variable: '--font-cormorant',
+  variable: '--next-font-cormorant',
   display: 'swap',
 });
 
@@ -218,7 +217,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('kosk_theme');if(t==='dark'){document.documentElement.classList.add('dark');}var hasCookie=document.cookie.indexOf('kosk_welcome_dismissed=true')!==-1;var hasStorage=localStorage.getItem('kosk_welcome_dismissed')==='true'||sessionStorage.getItem('kosk_welcome_dismissed')==='true';var isInnerPage=window.location.pathname!=='/'&&window.location.pathname!=='';var hasHash=Boolean(window.location.hash);if(hasCookie||hasStorage||isInnerPage||hasHash){document.documentElement.classList.add('welcome-dismissed');document.cookie='kosk_welcome_dismissed=true; path=/; max-age=31536000; SameSite=Lax';try{localStorage.setItem('kosk_welcome_dismissed','true');sessionStorage.setItem('kosk_welcome_dismissed','true');}catch(e){}}}catch(e){}})();`,
+            __html: `(function(){try{if(localStorage.getItem('kosk_theme')==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
           }}
         />
       </head>
@@ -231,10 +230,9 @@ export default function RootLayout({
         <a href="#main-content" className="sr-only-skip">
           İçeriğe Atla
         </a>
-        <CustomCursor />
         <ScrollRevealProvider />
         <Header />
-        <main id="main-content">{children}</main>
+        <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />
         <FloatingContactBar />
       </body>

@@ -1,8 +1,34 @@
 import type { Metadata } from 'next';
-import { GalleryItem } from '@/components/GalleryLightbox';
+import type { GalleryItem } from '@/components/GalleryLightbox';
 import GalleryViewManager from '@/components/GalleryViewManager';
-import { Slide } from '@/components/ui/polaroid-line-carousel';
+import type { Slide } from '@/components/ui/polaroid-line-carousel';
 import { buildPageMetadata } from '@/lib/og';
+
+import anaBaloSalonuGenelPerspektifPhoto from '@/public/images/venue/kosk-ana-balo-salonu-genel-perspektif.webp';
+import anaSalonKusursuzSimetriPhoto from '@/public/images/venue/kosk-ana-salon-kusursuz-simetri.webp';
+import baloSalonuPanoramikOturmaDuzeniPhoto from '@/public/images/venue/kosk-balo-salonu-panoramik-oturma-duzeni.webp';
+import salonGenelYerlesimVeFerahMimariPhoto from '@/public/images/venue/kosk-salon-genel-yerlesim-ve-ferah-mimari.webp';
+import salonOturmaPlaniVeIsikAmbiyasiPhoto from '@/public/images/venue/kosk-salon-oturma-plani-ve-isik-ambiyasi.webp';
+import tiffanySandalyelerVeGenisDansPistiPhoto from '@/public/images/venue/kosk-tiffany-sandalyeler-ve-genis-dans-pisti.webp';
+import orkestraSahnesiVeDansPistiPhoto from '@/public/images/venue/kosk-orkestra-sahnesi-ve-dans-pisti.webp';
+import devProjeksiyonVeSahneDuzeniPhoto from '@/public/images/venue/kosk-dev-projeksiyon-ve-sahne-duzeni.webp';
+import sahneMorIsikGosterisiPhoto from '@/public/images/venue/kosk-sahne-mor-isik-gosterisi.webp';
+import sahneTurkuazLedAmbiyansPhoto from '@/public/images/venue/kosk-sahne-turkuaz-led-ambiyans.webp';
+import sahneAmberSicakIsikSovPhoto from '@/public/images/venue/kosk-sahne-amber-sicak-isik-sov.webp';
+import sahneKirmiziIsikVeEfektlerPhoto from '@/public/images/venue/kosk-sahne-kirmizi-isik-ve-efektler.webp';
+import sahneCokRenkliRobotIsikDemetleriPhoto from '@/public/images/venue/kosk-sahne-cok-renkli-robot-isik-demetleri.webp';
+import sahneYesilVeMaviIsikArmonisiPhoto from '@/public/images/venue/kosk-sahne-yesil-ve-mavi-isik-armonisi.webp';
+import sahneBeyazIsikVeCicekTavaniPhoto from '@/public/images/venue/kosk-sahne-beyaz-isik-ve-cicek-tavani.webp';
+import ilkDansSisBulutuPhoto from '@/public/images/venue/kosk-ilk-dans-sis-bulutu.webp';
+import dansPistiSpotIsikSovPhoto from '@/public/images/venue/kosk-dans-pisti-spot-isik-sov.webp';
+import renkliDansPistiIsikYansimasiPhoto from '@/public/images/venue/kosk-renkli-dans-pisti-isik-yansimasi.webp';
+import gelinDamatNikahTahtiMasasiPhoto from '@/public/images/venue/kosk-gelin-damat-nikah-tahti-masasi.webp';
+import nikahKursusuVeDansPistiAcisiPhoto from '@/public/images/venue/kosk-nikah-kursusu-ve-dans-pisti-acisi.webp';
+import nisanSozOzelKonseptAynasiPhoto from '@/public/images/venue/kosk-nisan-soz-ozel-konsept-aynasi.webp';
+import sozNisanFotografKosesiPhoto from '@/public/images/venue/kosk-soz-nisan-fotograf-kosesi.webp';
+import karsilamaPanosuSovaleDekoruPhoto from '@/public/images/venue/kosk-karsilama-panosu-sovale-dekoru.webp';
+import ziyafetMasalariVeOrkestraGorunumuPhoto from '@/public/images/venue/kosk-ziyafet-masalari-ve-orkestra-gorunumu.webp';
+import masaDuzeniGoldVazoSamdanPhoto from '@/public/images/venue/kosk-masa-duzeni-gold-vazo-samdan.webp';
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Fotoğraf Galerisi | Polatlı Köşk Kapalı Düğün Salonu',
@@ -21,6 +47,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogTag: 'GÖRSEL TUR & DETAYLAR',
 });
 
+
 const galleryItems: GalleryItem[] = [
   // 1. Kapalı Salon & Mimari
   {
@@ -30,7 +57,7 @@ const galleryItems: GalleryItem[] = [
     title: '1.000 Kişilik Düğün Salonu Panoramik Bakış',
     description: '1.200 m² kolonsuz ferah salon yapısı, kristal avizeler ve geniş dans pistini merkezine alan görkemli mimari yerleşim.',
     src: '/images/venue/kosk-ana-balo-salonu-genel-perspektif.webp',
-    fallbackSrc: '/images/venue/kosk-ana-balo-salonu-genel-perspektif.webp',
+    blurDataURL: anaBaloSalonuGenelPerspektifPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -42,7 +69,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Mimari Simetri ve Yüksek Tavan Ferahlığı',
     description: '6.5 metre tavan yüksekliği, sarkıt çiçek detayları ve her masadan sahneyi kesintisiz gören geniş görüş koridoru.',
     src: '/images/venue/kosk-ana-salon-kusursuz-simetri.webp',
-    fallbackSrc: '/images/venue/kosk-ana-salon-kusursuz-simetri.webp',
+    blurDataURL: anaSalonKusursuzSimetriPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -54,7 +81,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Panoramik Salon Düzeni ve Rahat Masalar',
     description: 'Şık sandalyeler ve zarif örtülü masalar ile konforlu ve ferah davetli yerleşimi.',
     src: '/images/venue/kosk-balo-salonu-panoramik-oturma-duzeni.webp',
-    fallbackSrc: '/images/venue/kosk-balo-salonu-panoramik-oturma-duzeni.webp',
+    blurDataURL: baloSalonuPanoramikOturmaDuzeniPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -66,7 +93,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Geniş İç Hacim ve Kolonsuz Ferah Salon',
     description: 'Hiçbir kolonun görüşü engellemediği, her masadan sahne ve dans pistinin rahatça izlendiği ferah salon düzeni.',
     src: '/images/venue/kosk-salon-genel-yerlesim-ve-ferah-mimari.webp',
-    fallbackSrc: '/images/venue/kosk-salon-genel-yerlesim-ve-ferah-mimari.webp',
+    blurDataURL: salonGenelYerlesimVeFerahMimariPhoto.blurDataURL,
     aspectRatio: '9/16',
     dimensions: '1440 × 2560 HD',
     isPortrait: true,
@@ -78,7 +105,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Yan Kanat Yerleşimi ve Loş Ambiyans Işıkları',
     description: 'Çevre duvar aplikleri ve tavan aydınlatmalarıyla dengelenen zarif davet atmosferi.',
     src: '/images/venue/kosk-salon-oturma-plani-ve-isik-ambiyasi.webp',
-    fallbackSrc: '/images/venue/kosk-salon-oturma-plani-ve-isik-ambiyasi.webp',
+    blurDataURL: salonOturmaPlaniVeIsikAmbiyasiPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -90,7 +117,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Tiffany Sandalye Sıraları ve Dans Pisti',
     description: 'Davetlilerin rahat hareket edebileceği geniş geçiş koridorları ve mermer dans pisti geçişi.',
     src: '/images/venue/kosk-tiffany-sandalyeler-ve-genis-dans-pisti.webp',
-    fallbackSrc: '/images/venue/kosk-tiffany-sandalyeler-ve-genis-dans-pisti.webp',
+    blurDataURL: tiffanySandalyelerVeGenisDansPistiPhoto.blurDataURL,
     aspectRatio: '9/16',
     dimensions: '1440 × 2560 HD',
     isPortrait: true,
@@ -104,7 +131,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Canlı Orkestra Sahnesi ve Sahne Işıklandırması',
     description: 'Geniş orkestra podyumu, renkli sahne ışıkları ve tavandaki mor salkım çiçek tentesi.',
     src: '/images/venue/kosk-orkestra-sahnesi-ve-dans-pisti.webp',
-    fallbackSrc: '/images/venue/kosk-orkestra-sahnesi-ve-dans-pisti.webp',
+    blurDataURL: orkestraSahnesiVeDansPistiPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -116,7 +143,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Dev Projeksiyon Ekranı ve Sahne Rejisi',
     description: 'Düğün videosu, canlı yayın ve kurumsal sunumlar için sahne arkasında yüksek çözünürlüklü dev yansıtma ekranı.',
     src: '/images/venue/kosk-dev-projeksiyon-ve-sahne-duzeni.webp',
-    fallbackSrc: '/images/venue/kosk-dev-projeksiyon-ve-sahne-duzeni.webp',
+    blurDataURL: devProjeksiyonVeSahneDuzeniPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -128,7 +155,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Kına ve Gece Kutlamaları İçin Mor Işık Ambiyansı',
     description: 'Derin mor ve menekşe tonlarında güçlü LED aydınlatma ile kına merasimlerine özel mistik atmosfer.',
     src: '/images/venue/kosk-sahne-mor-isik-gosterisi.webp',
-    fallbackSrc: '/images/venue/kosk-sahne-mor-isik-gosterisi.webp',
+    blurDataURL: sahneMorIsikGosterisiPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -140,7 +167,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Turkuaz & Camgöbeği Sahne LED Efekti',
     description: 'Canlı dans ve hareketli müzik performanslarında sahneyi aydınlatan ferahlatıcı turkuaz robot ışıklar.',
     src: '/images/venue/kosk-sahne-turkuaz-led-ambiyans.webp',
-    fallbackSrc: '/images/venue/kosk-sahne-turkuaz-led-ambiyans.webp',
+    blurDataURL: sahneTurkuazLedAmbiyansPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -152,7 +179,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Sıcak Amber & Altın Işık Şovu',
     description: 'Yemek ve karşılama esnasında göz yormayan, salona altın sarısı sıcaklık katan özel amber tonlaması.',
     src: '/images/venue/kosk-sahne-amber-sicak-isik-sov.webp',
-    fallbackSrc: '/images/venue/kosk-sahne-amber-sicak-isik-sov.webp',
+    blurDataURL: sahneAmberSicakIsikSovPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -164,7 +191,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Dramatik Kırmızı Işık ve Pasta Kesim Efekti',
     description: 'Pasta seremonisi ve coşkulu kutlama anlarında sahneye dinamizm katan güçlü kırmızı ışık hüzmeleri.',
     src: '/images/venue/kosk-sahne-kirmizi-isik-ve-efektler.webp',
-    fallbackSrc: '/images/venue/kosk-sahne-kirmizi-isik-ve-efektler.webp',
+    blurDataURL: sahneKirmiziIsikVeEfektlerPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -176,7 +203,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Çok Renkli Bilgisayarlı Hareketli Robot Işıklar',
     description: 'Orkestranın temposuna göre senkronize hareket eden çok renkli ışık demetleri ve parti coşkusu.',
     src: '/images/venue/kosk-sahne-cok-renkli-robot-isik-demetleri.webp',
-    fallbackSrc: '/images/venue/kosk-sahne-cok-renkli-robot-isik-demetleri.webp',
+    blurDataURL: sahneCokRenkliRobotIsikDemetleriPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -188,7 +215,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Zümrüt Yeşili ve Gece Mavisi Işık Armonisi',
     description: 'Halk oyunları ve özel şovlar için programlanan tematik renk geçişleri ve sahne aydınlatması.',
     src: '/images/venue/kosk-sahne-yesil-ve-mavi-isik-armonisi.webp',
-    fallbackSrc: '/images/venue/kosk-sahne-yesil-ve-mavi-isik-armonisi.webp',
+    blurDataURL: sahneYesilVeMaviIsikArmonisiPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -200,7 +227,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Doğal Günışığı Beyazı ve Çiçekli Tavan Mimarisi',
     description: 'Fotoğraf ve video çekimlerinde yüzleri pürüzsüz gösteren yüksek CRI değerine sahip doğal beyaz aydınlatma.',
     src: '/images/venue/kosk-sahne-beyaz-isik-ve-cicek-tavani.webp',
-    fallbackSrc: '/images/venue/kosk-sahne-beyaz-isik-ve-cicek-tavani.webp',
+    blurDataURL: sahneBeyazIsikVeCicekTavaniPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -214,7 +241,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Bulutlar Üzerinde Masalsı İlk Dans',
     description: 'Ağır kuru buz dumanı teknolojisiyle zemine yayılan sis bulutu üzerinde büyülü ve romantik ilk dans anı.',
     src: '/images/venue/kosk-ilk-dans-sis-bulutu.webp',
-    fallbackSrc: '/images/venue/kosk-ilk-dans-sis-bulutu.webp',
+    blurDataURL: ilkDansSisBulutuPhoto.blurDataURL,
     aspectRatio: '9/16',
     dimensions: '1170 × 2080 HD',
     isPortrait: true,
@@ -226,7 +253,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Dans Pisti Takip Spotu & Tavan Çiçek Çemberi',
     description: 'Çiftimizin merkezde olduğu anları aydınlatan güçlü takip spotu ve tavandaki mor çiçek halkası.',
     src: '/images/venue/kosk-dans-pisti-spot-isik-sov.webp',
-    fallbackSrc: '/images/venue/kosk-dans-pisti-spot-isik-sov.webp',
+    blurDataURL: dansPistiSpotIsikSovPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -238,7 +265,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Pist Üzerinde Hareketli Renk Yansımaları',
     description: 'Özel cilalı mermer pist üzerinde dans ederken oluşan canlı robot ışık kırılmaları ve görsel şölen.',
     src: '/images/venue/kosk-renkli-dans-pisti-isik-yansimasi.webp',
-    fallbackSrc: '/images/venue/kosk-renkli-dans-pisti-isik-yansimasi.webp',
+    blurDataURL: renkliDansPistiIsikYansimasiPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -252,7 +279,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Gelin & Damat Nikah Kürsüsü ve Özel Taht',
     description: 'Altın varak kaplama oymalı taht sandalyeleri, piliseli arka fon panelleri ve dikey amber LED hatları.',
     src: '/images/venue/kosk-gelin-damat-nikah-tahti-masasi.webp',
-    fallbackSrc: '/images/venue/kosk-gelin-damat-nikah-tahti-masasi.webp',
+    blurDataURL: gelinDamatNikahTahtiMasasiPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -264,7 +291,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Nikah Platformu ve Pistten Çapraz Bakış',
     description: 'Nikah töreninin tüm salon davetlileri tarafından net biçimde izlenebildiği yükseltilmiş platform konumu.',
     src: '/images/venue/kosk-nikah-kursusu-ve-dans-pisti-acisi.webp',
-    fallbackSrc: '/images/venue/kosk-nikah-kursusu-ve-dans-pisti-acisi.webp',
+    blurDataURL: nikahKursusuVeDansPistiAcisiPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -276,7 +303,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Özel Nişan & Söz Konsept Aynası ve Şamdanlar',
     description: 'Barok altın oymalı ayna, beş kollu kristal mumluklar ve taze çiçek buketleri ile bezenmiş karşılama kaidesi.',
     src: '/images/venue/kosk-nisan-soz-ozel-konsept-aynasi.webp',
-    fallbackSrc: '/images/venue/kosk-nisan-soz-ozel-konsept-aynasi.webp',
+    blurDataURL: nisanSozOzelKonseptAynasiPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -288,7 +315,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Söz & Nişan Hatıra Fotoğraf Köşesi',
     description: 'Zümrüt yeşili kadife istiridye koltuklar, dairesel çiçek arkalığı ve çiftlere özel fotoğraf çekim alanı.',
     src: '/images/venue/kosk-soz-nisan-fotograf-kosesi.webp',
-    fallbackSrc: '/images/venue/kosk-soz-nisan-fotograf-kosesi.webp',
+    blurDataURL: sozNisanFotografKosesiPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -302,7 +329,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Giriş Şövalesi & Kişiselleştirilmiş Karşılama',
     description: 'Doğal ahşap şövale üzerinde davetlileri karşılayan altın aynalı Hoş Geldiniz panosu ve gül salkımları.',
     src: '/images/venue/kosk-karsilama-panosu-sovale-dekoru.webp',
-    fallbackSrc: '/images/venue/kosk-karsilama-panosu-sovale-dekoru.webp',
+    blurDataURL: karsilamaPanosuSovaleDekoruPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -314,7 +341,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Gümüş Vazo Çiçek Tasarımları & Ziyafet Düzeni',
     description: 'Masalarda yüksek gümüş trompet vazolar, beyaz gül aranjmanları ve sahneye bakan ferah banket masaları.',
     src: '/images/venue/kosk-ziyafet-masalari-ve-orkestra-gorunumu.webp',
-    fallbackSrc: '/images/venue/kosk-ziyafet-masalari-ve-orkestra-gorunumu.webp',
+    blurDataURL: ziyafetMasalariVeOrkestraGorunumuPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,
@@ -326,7 +353,7 @@ const galleryItems: GalleryItem[] = [
     title: 'Gold Detaylı Vazo ve Zarif Masa Aksesuarları',
     description: 'Zarif masa örtüleri üzerinde yüksek altın şamdan-vazo, pudra tonlarında gül çiçekleri ve kaliteli servis takımları.',
     src: '/images/venue/kosk-masa-duzeni-gold-vazo-samdan.webp',
-    fallbackSrc: '/images/venue/kosk-masa-duzeni-gold-vazo-samdan.webp',
+    blurDataURL: masaDuzeniGoldVazoSamdanPhoto.blurDataURL,
     aspectRatio: '3/4',
     dimensions: '1920 × 2560 HD',
     isPortrait: true,

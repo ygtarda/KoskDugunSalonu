@@ -27,53 +27,76 @@
   border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
   text-decoration: none;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 0.25s ease;
+  transition: transform .36s cubic-bezier(.2, .75, .25, 1);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: #FFFFFF;
 }
 
-.actionButton:hover {
-  transform: translateY(-4px) scale(1.08);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24), 0 4px 10px rgba(0, 0, 0, 0.12);
+.actionButton::before,
+.actionButton::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+
+.actionButton::before {
+  inset: -1px;
+  border: 1px solid #e6bc83;
+  background: radial-gradient(ellipse at 29% 0%, rgb(241 194 132 / 33%), transparent 72%);
+  box-shadow: inset 0 0 0 2px rgb(247 217 168 / 13%), 0 0 13px rgb(209 150 76 / 31%),
+    0 9px 22px rgb(33 22 15 / 29%);
+}
+
+.actionButton::after {
+  inset: -1px;
+  padding: 1px;
+  background: conic-gradient(from 15deg, transparent 0 50%, #e8ae70 65%, #fff2d6 73%, transparent 87%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.actionButton > svg {
+  position: relative;
+  transition: transform .36s cubic-bezier(.2, .75, .25, 1);
+}
+
+.actionButton:focus-visible::before {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .actionButton:hover {
+    transform: translateY(-3px) scale(1.055);
+  }
+
+  .actionButton:hover::before { opacity: 1; }
+
+  .actionButton:hover::after {
+    animation: edge-glint .58s ease-out both;
+  }
+
+  .actionButton:hover > svg { transform: scale(1.06); }
+}
+
+@keyframes edge-glint {
+  0% { opacity: 0; transform: rotate(-65deg); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(155deg); }
 }
 
 .actionButton:active {
   transform: translateY(-1px) scale(0.98);
 }
 
-/* WhatsApp Specific */
-.btnWhatsapp {
-  background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
-  border-color: rgba(255, 255, 255, 0.35);
-}
-
-.btnWhatsapp:hover {
-  background: linear-gradient(135deg, #2ae06d 0%, #0e7b6e 100%);
-  box-shadow: 0 12px 30px rgba(37, 211, 102, 0.4), 0 4px 10px rgba(0, 0, 0, 0.12);
-}
-
-/* Instagram Specific */
-.btnInstagram {
-  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-  border-color: rgba(255, 255, 255, 0.35);
-}
-
-.btnInstagram:hover {
-  box-shadow: 0 12px 30px rgba(225, 48, 108, 0.4), 0 4px 10px rgba(0, 0, 0, 0.12);
-}
-
-/* Phone Specific */
-.btnPhone {
-  background: linear-gradient(135deg, var(--color-anthracite, #2C2826) 0%, #1A1716 100%);
-  border: 1px solid var(--color-champagne, #B8956E);
-}
-
-.btnPhone:hover {
-  background: linear-gradient(135deg, var(--color-champagne, #B8956E) 0%, #9F7E58 100%);
-  box-shadow: 0 12px 30px rgba(184, 149, 110, 0.4), 0 4px 10px rgba(0, 0, 0, 0.12);
+.btnWhatsapp, .btnInstagram, .btnPhone {
+  background: #382d26;
+  border-color: rgb(255 246 235 / 48%);
 }
 
 /* Smooth Luxury Tooltips on Desktop */
@@ -97,9 +120,22 @@
   font-family: var(--font-sans);
 }
 
-.actionButton:hover .tooltip {
+.actionButton:is(:hover, :focus-visible) .tooltip {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actionButton,
+  .actionButton::before,
+  .actionButton::after,
+  .actionButton > svg,
+  .tooltip { transition: none; }
+
+  .actionButton:is(:hover, :active),
+  .actionButton:hover > svg { transform: none; }
+
+  .actionButton:hover::after { animation: none; }
 }
 
 /* Responsive adjustments */

@@ -149,7 +149,7 @@ export default function IletisimPage() {
             </div>
 
             {/* Sağ Kolon: 3 Adımlı Rezervasyon Formu */}
-            <div className={styles.formColumn}>
+            <div className={styles.formColumn} id="randevu-formu" tabIndex={-1}>
               <Suspense fallback={<div style={{ minHeight: '520px' }} />}>
                 <BookingForm />
               </Suspense>
@@ -160,7 +160,7 @@ export default function IletisimPage() {
           <div className={styles.fullWidthMapCard}>
             <div className={styles.mapCardHeader}>
               <div>
-                <h3 className={styles.mapCardTitle}>Polatlı Konum Haritası</h3>
+                <h2 className={styles.mapCardTitle}>Polatlı Konum Haritası</h2>
                 <div className={styles.mapAddressBadge}>
                   <MapPin size={14} style={{ color: 'var(--color-champagne)' }} />
                   <span>{EXACT_ADDRESS}</span>

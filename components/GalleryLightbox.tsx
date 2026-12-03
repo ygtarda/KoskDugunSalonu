@@ -14,6 +14,7 @@ export interface GalleryItem {
   description: string;
   src: string;
   fallbackSrc?: string;
+  blurDataURL?: string;
   dimensions?: string;
   aspectRatio?: '3/4' | '9/16' | '16/9' | '4/3' | '1/1';
   isPortrait?: boolean;
@@ -24,7 +25,7 @@ interface GalleryLightboxProps {
 }
 
 const categories = [
-  { id: 'all', label: 'Tüm Kareler (25 Fotoğraf)' },
+  { id: 'all', label: 'Tüm fotoğraflar' },
   { id: 'salon', label: 'Kapalı Salon & Mimari' },
   { id: 'sahne', label: 'Sahne & Işık Şovları' },
   { id: 'dans', label: 'İlk Dans & Özel Anlar' },
@@ -46,9 +47,11 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
     ? items
     : items.filter((item) => item.category === activeCategory);
 
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
 
-  const handleOpen = (idx: number) => {
+  const handleOpen = (idx: number, trigger: HTMLButtonElement) => {
+    triggerRef.current = trigger;
     setSelectedIdx(idx);
     setImgLoading(true);
     setImgFailed(false);
@@ -70,83 +73,11 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
     setSelectedIdx((prev) => (prev! < filteredItems.length - 1 ? prev! + 1 : 0));
   }, [selectedIdx, filteredItems.length]);
 
-  // Set to track URLs already preloaded in memory to prevent duplicate requests
-  const preloadedUrls = useRef<Set<string>>(new Set());
+  const isOpen = selectedIdx !== null;
 
-  // Determine optimal Next.js width for the current device screen
-  const getOptWidth = useCallback(() => {
-    if (typeof window === 'undefined') return 1920;
-    const w = window.innerWidth;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const renderWidth = w > 960 ? w * 0.6 : w * 0.95;
-    const targetPx = renderWidth * dpr;
-    if (targetPx <= 750) return 750;
-    if (targetPx <= 1080) return 1080;
-    if (targetPx <= 1200) return 1200;
-    return 1920;
-  }, []);
-
-  const preloadSingleItem = useCallback((src: string) => {
-    if (typeof window === 'undefined' || !src) return;
-    const optWidth = getOptWidth();
-    const nextUrl = `/_next/image?url=${encodeURIComponent(src)}&w=${optWidth}&q=75`;
-
-    if (!preloadedUrls.current.has(nextUrl)) {
-      preloadedUrls.current.add(nextUrl);
-      const img = new window.Image();
-      img.src = nextUrl;
-      if (img.decode) {
-        img.decode().catch(() => { });
-      }
-    }
-
-    if (!preloadedUrls.current.has(src)) {
-      preloadedUrls.current.add(src);
-      const rawImg = new window.Image();
-      rawImg.src = src;
-      if (rawImg.decode) {
-        rawImg.decode().catch(() => { });
-      }
-    }
-  }, [getOptWidth]);
-
-  // Priority preload for immediate neighbors when modal is open (+1 and -1)
+  // Lock the page for the duration of the modal.
   useEffect(() => {
-    if (selectedIdx === null || filteredItems.length <= 1) return;
-    const len = filteredItems.length;
-    const nextItem = filteredItems[(selectedIdx + 1) % len];
-    const prevItem = filteredItems[(selectedIdx - 1 + len) % len];
-    if (nextItem?.src) preloadSingleItem(nextItem.src);
-    if (prevItem?.src) preloadSingleItem(prevItem.src);
-  }, [selectedIdx, filteredItems, preloadSingleItem]);
-
-  // Gentle sequential background preload of all gallery items (one by one, never blocking)
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    let isCancelled = false;
-    let currentIdx = 0;
-
-    const loadNext = () => {
-      if (isCancelled || currentIdx >= filteredItems.length) return;
-      const item = filteredItems[currentIdx];
-      if (item?.src) {
-        preloadSingleItem(item.src);
-      }
-      currentIdx++;
-      setTimeout(loadNext, 120);
-    };
-
-    const idleTimer = setTimeout(loadNext, 300);
-
-    return () => {
-      isCancelled = true;
-      clearTimeout(idleTimer);
-    };
-  }, [filteredItems, preloadSingleItem]);
-
-  // Keyboard navigation & body scroll lock
-  useEffect(() => {
-    if (selectedIdx === null) return;
+    if (!isOpen) return;
 
     const scrollY = window.scrollY;
     const originalBodyPosition = document.body.style.position;
@@ -161,14 +92,6 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose();
-      if (e.key === 'ArrowLeft') handlePrev();
-      if (e.key === 'ArrowRight') handleNext();
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
     return () => {
       document.body.style.position = originalBodyPosition;
       document.body.style.top = originalBodyTop;
@@ -176,13 +99,39 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
       document.body.style.overflow = originalBodyOverflow;
       document.documentElement.style.overflow = originalHtmlOverflow;
       window.scrollTo(0, scrollY);
-      window.removeEventListener('keydown', handleKeyDown);
+      triggerRef.current?.focus({ preventScroll: true });
     };
-  }, [selectedIdx, handlePrev, handleNext]);
+  }, [isOpen]);
 
-  // Accessible Focus Trap
   useEffect(() => {
-    if (selectedIdx === null || !modalRef.current) return;
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleClose();
+      if (e.key === 'ArrowLeft') handlePrev();
+      if (e.key === 'ArrowRight') handleNext();
+      if (e.key === 'Tab') {
+        const buttons = modalRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]');
+        if (!buttons?.length) return;
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, handlePrev, handleNext]);
+
+  useEffect(() => {
+    if (!isOpen || !modalRef.current) return;
 
     const modalEl = modalRef.current;
     const focusableElements = modalEl.querySelectorAll<HTMLElement>(
@@ -192,7 +141,7 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
     if (focusableElements.length > 0) {
       focusableElements[0].focus();
     }
-  }, [selectedIdx]);
+  }, [isOpen]);
 
   // Touch Swipe handlers
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -232,6 +181,7 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
             <button
               key={cat.id}
               type="button"
+              aria-pressed={activeCategory === cat.id}
               className={`${styles.filterBtn} ${activeCategory === cat.id ? styles.filterBtnActive : ''}`}
               onClick={() => {
                 setActiveCategory(cat.id);
@@ -250,13 +200,6 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
           <div
             key={item.id}
             className={styles.galleryCard}
-            onClick={() => handleOpen(idx)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') handleOpen(idx);
-            }}
-            aria-label={`${item.title} fotoğrafını büyüt`}
           >
             {/* 16:9 Cinematic Image Container */}
             <div className={styles.cardMediaWrapper}>
@@ -266,29 +209,19 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
                 fill
                 sizes="(max-width: 680px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className={styles.cardImage}
-                priority={idx < 3}
-                loading={idx < 3 ? 'eager' : 'lazy'}
+                priority={idx === 0}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                placeholder={idx > 0 && item.blurDataURL ? 'blur' : 'empty'}
+                blurDataURL={item.blurDataURL}
               />
-              <div className={styles.cardBadgeOverlay}>
-                <span>{item.categoryName}</span>
-              </div>
             </div>
-
-            {/* Card Content */}
             <div className={styles.cardFooter}>
-              <div className={styles.cardTextGroup}>
-                <span className={styles.cardCategory}>{item.categoryName}</span>
-                <h3 className={styles.cardTitle}>{item.title}</h3>
-                <p className={styles.cardDesc}>{item.description}</p>
-              </div>
-
-              {/* Clean Bottom Bar: Just 'Büyüt' without 'Yüksek Çözünürlük' */}
-              <div className={styles.cardBottomBar}>
-                <span className={styles.cardActionLink}>
-                  <span>Büyüt</span>
-                  <ArrowUpRight size={14} />
-                </span>
-              </div>
+              <h2 className={styles.cardTitle}>{item.title}</h2>
+              <button type="button" className={styles.cardActionLink}
+                aria-label={`${item.title} fotoğrafını büyüt`}
+                onClick={(event) => handleOpen(idx, event.currentTarget)}>
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </button>
             </div>
           </div>
         ))}
@@ -326,8 +259,7 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
                   height={2560}
                   sizes="(max-width: 960px) 95vw, 60vw"
                   className={styles.stageImage}
-                  priority
-                  unoptimized={imgFailed}
+                  loading="eager"
                   onLoad={() => setImgLoading(false)}
                   onError={() => {
                     if (!imgFailed) {

@@ -14,7 +14,7 @@ interface BreadcrumbProps {
 
 export default function Breadcrumb({ items }: BreadcrumbProps) {
   const fullItems = [
-    { label: 'Anasayfa', href: '/' },
+    { label: 'Ana sayfa', href: '/' },
     ...items,
   ];
 

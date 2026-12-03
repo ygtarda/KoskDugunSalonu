@@ -1,714 +1,83 @@
-/* ==========================================================================
-   Home Page - Modern Single-Page Welcome & Main Content Architecture
-   ========================================================================== */
-
-.pageRoot {
-  position: relative;
-  width: 100%;
-  min-height: 100vh;
-  background-color: var(--color-sand);
-}
-
-/* Ana İçerik Alanı: Karşılama geçildikten sonra tepeye yapışık header ile başlar */
-.mainContentWrapper,
-.slidingContent {
-  position: relative;
-  z-index: 10;
-  margin-top: 0;
-  background-color: var(--color-sand);
-  width: 100%;
-}
-
-.scrollAnchor {
-  scroll-margin-top: 90px;
-  display: block;
-  visibility: hidden;
-  height: 0;
-}
-
-/* Key Metrics Strip at top of sliding content */
-.welcomeStatsBar {
-  background-color: var(--color-surface);
-  border-bottom: 1px solid var(--color-stone);
-  padding: 3.8rem 0;
-  position: relative;
-}
-
-.statsGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2rem;
-}
-
-.statItem {
-  display: flex;
-  flex-direction: column;
+.primary {
+  display: inline-flex;
   align-items: center;
-  text-align: center;
-  background: var(--color-surface);
-  padding: 1.6rem 1.2rem;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--color-stone);
-  border-bottom: 2px solid var(--color-stone);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+  gap: .5rem;
+  min-height: 44px;
+  font-weight: 700;
 }
 
-.statItem:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(44, 40, 38, 0.06);
-  border-bottom-color: var(--color-champagne);
+.primary {
+  padding: .65rem 1rem;
+  border-radius: 3px;
+  color: #241c15;
+  background: #e4c39c;
 }
 
-.statNumber {
-  font-family: var(--font-serif);
-  font-size: clamp(2rem, 3.5vw, 2.8rem);
-  font-weight: 500;
-  color: var(--color-anthracite);
-  line-height: 1;
-  margin-bottom: 0.35rem;
-}
+.primary:hover { background: #f3d6b1; }
 
-.statLabel {
-  font-size: 0.85rem;
-  color: var(--color-cashmere);
-  letter-spacing: 0.05em;
-}
-
-/* ==========================================================================
-   Architecture & Venue Section (Split Layout)
-   ========================================================================== */
-.archSection {
-  background-color: var(--color-sand);
-}
-
-.archGrid {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 3.5rem;
-  align-items: stretch; /* Her iki sütun birbirine dikeyde tam eşitlenir */
-}
-
-.archImageContainer {
+.galleryMedia {
   position: relative;
-  width: 100%;
-  height: 100%; /* Sağdaki içerik ve butonların toplam yüksekliğini tam kaplar */
-  min-height: 540px;
-  border-radius: var(--radius-xs);
-  overflow: hidden;
-  box-shadow: 0 16px 40px rgba(44, 40, 38, 0.08);
-  border: 1px solid var(--color-stone);
-  background-color: var(--color-stone);
+  overflow: clip;
 }
 
-.archRealImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center center;
-  display: block;
-  transition: transform 0.6s ease;
+.galleryMedia img { object-fit: cover; }
+
+.facts { border-bottom: 1px solid var(--color-border); }
+
+.facts dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: 0;
 }
 
-.archImageContainer:hover .archRealImg {
-  transform: scale(1.02);
+.facts dl > div { padding: 1.3rem 1rem 1.3rem 0; }
+.facts dt { color: var(--color-text-secondary); font-size: .85rem; }
+.facts dd { margin: .15rem 0 0; font-weight: 700; }
+.section { padding-block: clamp(2rem, 5vw, 4rem); }
+.galleryCard { display: block; color: inherit; }
+.galleryCard > span { display: flex; justify-content: space-between; padding-block: .7rem; border-bottom: 1px solid var(--color-border); }
+.galleryMedia { aspect-ratio: 21 / 9; border-radius: .65rem; }
+.galleryMedia img { object-position: center 71%; transition: transform .45s ease; }
+.galleryCard:hover img { transform: scale(1.025); }
+
+.section h2, .visit h2 {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.5vw, 4rem);
+  font-weight: 400;
+  line-height: 1.07;
+  text-wrap: balance;
 }
 
-.archImgCaption {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: linear-gradient(to top, rgba(26, 24, 22, 0.88) 0%, rgba(26, 24, 22, 0) 100%);
-  padding: 1.5rem 1.5rem 1rem 1.5rem;
-  color: #FFFFFF;
-  font-size: 0.85rem;
-  letter-spacing: 0.06em;
-  font-weight: 500;
-}
+.gallerySection { background: var(--color-surface-subtle); }
+.gallerySection h2 { font-size: clamp(1.85rem, 3.4vw, 3rem); }
 
-.archContent {
+.sectionHeading {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between; /* Üst metin grubu ile alt buton grubu dikeyde eşit gerilir */
-  height: 100%;
-}
-
-.archIntroText {
-  font-size: 1.05rem;
-  line-height: 1.75;
-  color: var(--color-anthracite);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: .5rem 1rem;
   margin-bottom: 1.5rem;
 }
 
-.archFeaturesList {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  margin: 0 0 1.75rem 0;
-  padding: 0;
+.visit {
+  padding-block: clamp(3rem, 7vw, 6rem);
+  background: #211e1a;
+  color: #f8f1e6;
 }
 
-.archFeatureItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.9rem;
-}
+.visit h2 { color: inherit; }
+.visit p { color: #ded0c1; max-width: 44ch; margin: 1rem 0 1.5rem; }
 
-.featureDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--color-champagne);
-  margin-top: 0.5rem;
-  flex-shrink: 0;
-}
-
-.featureItemTitle {
-  font-family: var(--font-serif);
-  font-size: 1.15rem;
-  color: var(--color-anthracite);
-  margin-bottom: 0.2rem;
-  font-weight: 500;
-}
-
-.featureItemDesc {
-  font-size: 0.93rem;
-  color: var(--color-text-secondary);
-  line-height: 1.58;
-  margin: 0;
-}
-
-.archActionGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  width: 100%;
-  margin-top: auto;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--color-stone);
-}
-
-.archBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  height: 50px;
-  padding: 0 1rem;
-  font-size: 0.92rem;
-  font-weight: 500;
-  border-radius: var(--radius-xs);
-  cursor: pointer;
-  transition: var(--transition-smooth);
-  text-align: center;
-  white-space: nowrap;
-  box-sizing: border-box;
-}
-
-.archBtnSecondary {
-  background-color: var(--color-surface);
-  color: var(--color-anthracite);
-  border: 1px solid var(--color-stone);
-}
-
-.archBtnSecondary:hover {
-  border-color: var(--color-powder);
-  background-color: var(--color-surface-subtle);
-  transform: translateY(-1px);
-}
-
-.archBtnPrimary {
-  background-color: var(--color-champagne);
-  color: #FFFFFF;
-  border: 1px solid var(--color-champagne);
-}
-
-.archBtnPrimary:hover {
-  background-color: #A3825C;
-  border-color: #A3825C;
-  transform: translateY(-1px);
-}
-
-/* ==========================================================================
-   Services Stripe Layout (Asymmetric, Non-generic)
-   ========================================================================== */
-.servicesBand {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.serviceStripe {
-  background: var(--color-surface);
-  border: 1px solid var(--color-stone);
-  border-left: 3px solid var(--color-powder);
-  padding: 1.6rem 2.2rem;
-  display: grid;
-  grid-template-columns: 120px 200px 1fr auto;
-  gap: 2.2rem;
-  align-items: center;
-  transition: var(--transition-smooth);
-}
-
-.serviceThumbWrap {
-  width: 120px;
-  height: 80px;
-  position: relative;
-  border-radius: var(--radius-xs);
-  overflow: hidden;
-  border: 1px solid var(--color-stone);
-  flex-shrink: 0;
-  background-color: var(--color-stone);
-}
-
-.serviceThumb {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s ease;
-}
-
-.serviceStripe:hover .serviceThumb {
-  transform: scale(1.08);
-}
-
-.serviceStripe:hover {
-  border-left-color: var(--color-champagne);
-  background-color: var(--color-surface-subtle);
-  transform: translateX(4px);
-}
-
-.serviceStripeFeatured {
-  border-left-color: var(--color-champagne);
-  box-shadow: 0 8px 24px rgba(44, 40, 38, 0.05);
-}
-
-.serviceType {
-  font-family: var(--font-serif);
-  font-size: 1.4rem;
-  color: var(--color-anthracite);
-  font-weight: 500;
-}
-
-.serviceCapacity {
-  font-size: 0.82rem;
-  color: var(--color-cashmere);
-  letter-spacing: 0.05em;
-  margin-top: 0.3rem;
-}
-
-.serviceText {
-  font-size: 0.98rem;
-  color: var(--color-text-secondary);
-  line-height: 1.65;
-}
-
-.serviceAction {
-  white-space: nowrap;
-}
-
-/* ==========================================================================
-   Timeline / Davet Yolculuğu (4 Adım)
-   ========================================================================== */
-.timelineGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.75rem;
-}
-
-.timelineStepCard {
-  background: var(--color-surface);
-  border: 1px solid var(--color-stone);
-  border-bottom: 2px solid var(--color-stone);
-  border-radius: var(--radius-xs);
-  padding: 2.2rem 1.6rem;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.3s ease;
-}
-
-.timelineStepCard:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 30px rgba(44, 40, 38, 0.08);
-  border-bottom-color: var(--color-champagne);
-}
-
-.stepNumberBadge {
-  font-family: var(--font-serif);
-  font-size: 2rem;
-  font-weight: 500;
-  color: var(--color-champagne);
-  line-height: 1;
-  margin-bottom: 1.25rem;
-  display: inline-block;
-  opacity: 0.85;
-}
-
-.stepTitle {
-  font-family: var(--font-serif);
-  font-size: 1.22rem;
-  color: var(--color-anthracite);
-  font-weight: 500;
-  margin-bottom: 0.75rem;
-  line-height: 1.3;
-}
-
-.stepDesc {
-  font-size: 0.92rem;
-  color: var(--color-text-secondary);
-  line-height: 1.65;
-}
-
-/* ==========================================================================
-   Seçkin Fotoğraf Vitrini (Mosaic Grid)
-   ========================================================================== */
-.galleryMosaicHeader {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 2.5rem;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-}
-
-.mosaicGrid {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  grid-template-rows: 280px 280px;
-  gap: 1.5rem;
-}
-
-.mosaicItem {
-  position: relative;
-  border-radius: var(--radius-xs);
-  overflow: hidden;
-  border: 1px solid var(--color-stone);
-  background-color: var(--color-stone);
-  box-shadow: 0 8px 24px rgba(44, 40, 38, 0.06);
-}
-
-.mosaicLarge {
-  grid-row: span 2;
-}
-
-.mosaicWide {
-  grid-column: span 1;
-}
-
-.mosaicImg {
-  object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.mosaicItem:hover .mosaicImg {
-  transform: scale(1.05);
-}
-
-.mosaicBadge {
-  position: absolute;
-  bottom: 1.25rem;
-  left: 1.25rem;
-  background: rgba(44, 40, 38, 0.82);
-  border: 1px solid rgba(212, 181, 158, 0.45);
-  backdrop-filter: blur(8px);
-  color: #FFFFFF;
-  padding: 0.45rem 1rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  pointer-events: none;
-}
-
-/* ==========================================================================
-   Salon Olanakları & Güvenceler Strip
-   ========================================================================== */
-.amenitiesStrip {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-}
-
-.amenityCard {
-  background: var(--color-surface);
-  border: 1px solid var(--color-stone);
-  border-bottom: 2px solid var(--color-stone);
-  border-radius: var(--radius-xs);
-  padding: 2rem 1.6rem;
-  display: flex;
-  flex-direction: column;
-  transition: var(--transition-smooth);
-}
-
-.amenityCard:hover {
-  border-bottom-color: var(--color-powder);
-  transform: translateY(-2px);
-}
-
-.amenityIcon {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-xs);
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-stone);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-champagne);
-  margin-bottom: 1.25rem;
-}
-
-.amenityCard h4 {
-  font-family: var(--font-serif);
-  font-size: 1.2rem;
-  color: var(--color-anthracite);
-  font-weight: 500;
-  margin-bottom: 0.5rem;
-}
-
-.amenityCard p {
-  font-size: 0.9rem;
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-}
-
-/* ==========================================================================
-   Ziyaret & Kahveye Davet (Invitation Banner)
-   ========================================================================== */
-.invitationCard {
-  background: var(--color-surface);
-  border: 1px solid var(--color-stone);
-  border-top: 3px solid var(--color-champagne);
-  border-radius: var(--radius-xs);
-  padding: clamp(3rem, 5vw, 4.5rem) 2.5rem;
-  text-align: center;
-  max-width: 860px;
-  margin: 0 auto;
-  box-shadow: 0 16px 40px rgba(44, 40, 38, 0.06);
-}
-
-.invitationBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.78rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-cashmere);
-  font-weight: 600;
-  margin-bottom: 1rem;
-}
-
-.invitationTitle {
-  font-family: var(--font-serif);
-  font-size: clamp(2rem, 3.5vw, 2.8rem);
-  color: var(--color-anthracite);
-  font-weight: 450;
-  line-height: 1.25;
-  margin-bottom: 1.25rem;
-}
-
-.invitationDesc {
-  font-size: 1.05rem;
-  color: var(--color-text-secondary);
-  line-height: 1.75;
-  max-width: 680px;
-  margin: 0 auto 2.5rem auto;
-}
-
-.invitationActions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.2rem;
-  flex-wrap: wrap;
-}
-
-/* ==========================================================================
-   Media Queries
-   ========================================================================== */
-@media (max-width: 1024px) {
-  .statsGrid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 2rem;
-  }
-  .archGrid {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-  }
-  .archImageContainer {
-    aspect-ratio: 4 / 3;
-    min-height: 380px;
-    height: auto;
-  }
-  .archContent {
-    height: auto;
-  }
-  .serviceStripe {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
-  .timelineGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .mosaicGrid {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
-  }
-  .mosaicLarge,
-  .mosaicWide,
-  .mosaicItem {
-    aspect-ratio: 16 / 10;
-    grid-row: auto;
-    grid-column: auto;
-  }
-  .amenitiesStrip {
-    grid-template-columns: repeat(2, 1fr);
-  }
+@media (max-width: 760px) {
+  .facts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts dl > div:nth-child(-n + 2) { border-bottom: 1px solid var(--color-border); }
 }
 
 @media (max-width: 640px) {
-  .welcomeStatsBar {
-    padding: 2.25rem 0;
-  }
-  .statsGrid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.85rem;
-  }
-  .statItem {
-    padding: 1.15rem 0.75rem;
-  }
-  .statNumber {
-    font-size: 1.75rem;
-    margin-bottom: 0.25rem;
-  }
-  .statLabel {
-    font-size: 0.78rem;
-    line-height: 1.35;
-  }
-  .archActionGrid {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-  }
-  .archBtn {
-    min-height: 48px;
-    height: auto;
-    padding: 0.75rem 1rem;
-    font-size: 0.9rem;
-    white-space: normal;
-  }
-  .archImageContainer {
-    aspect-ratio: 16 / 11;
-    min-height: 260px;
-  }
-  .timelineGrid {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
-  .amenitiesStrip {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-  .invitationActions {
-    flex-direction: column;
-    width: 100%;
-    gap: 0.85rem;
-  }
-  .invitationActions a {
-    width: 100%;
-    min-height: 48px;
-    justify-content: center;
-  }
+  .galleryMedia { aspect-ratio: 3 / 2; }
 }
 
-/* Ultra Narrow Screen Optimization (320px - 380px) */
-@media (max-width: 380px) {
-  .statsGrid {
-    gap: 0.55rem;
-  }
-  .statItem {
-    padding: 0.95rem 0.45rem;
-  }
-  .statNumber {
-    font-size: 1.5rem;
-  }
-  .statLabel {
-    font-size: 0.72rem;
-  }
+.visit a:focus-visible {
+  outline-color: #f8f1e6;
 }
-
-/* ==========================================================================
-   Comprehensive Dark Mode Overrides for Home Page
-   ========================================================================== */
-:global(html.dark) .welcomeStatsBar {
-  background-color: var(--color-surface);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}
-
-:global(html.dark) .statItem {
-  background: var(--color-surface);
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-:global(html.dark) .statItem:hover {
-  border-color: var(--color-champagne);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
-}
-
-:global(html.dark) .archBtnSecondary {
-  background-color: var(--color-surface);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: var(--color-anthracite);
-}
-
-:global(html.dark) .archBtnSecondary:hover {
-  border-color: var(--color-champagne);
-  background-color: var(--color-surface-subtle);
-  color: var(--color-champagne);
-}
-
-:global(html.dark) .serviceStripe {
-  background: var(--color-surface);
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-:global(html.dark) .serviceStripe:hover {
-  background-color: var(--color-surface-subtle);
-  border-left-color: var(--color-champagne);
-}
-
-:global(html.dark) .timelineStepCard {
-  background: var(--color-surface);
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-:global(html.dark) .timelineStepCard:hover {
-  border-bottom-color: var(--color-champagne);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-}
-
-:global(html.dark) .amenityCard {
-  background: var(--color-surface);
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-:global(html.dark) .amenityCard:hover {
-  border-bottom-color: var(--color-champagne);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
-}
-
-:global(html.dark) .amenityIcon {
-  background: var(--color-surface-subtle);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-:global(html.dark) .invitationCard {
-  background: var(--color-surface);
-  border-color: rgba(255, 255, 255, 0.08);
-  border-top-color: var(--color-champagne);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-}
-

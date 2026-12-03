@@ -1,7 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
+import firstDance from '@/public/images/venue/kosk-ilk-dans-sis-bulutu.webp';
+import henna from '@/public/images/venue/kosk-sahne-mor-isik-gosterisi.webp';
+import danceFloor from '@/public/images/venue/kosk-renkli-dans-pisti-isik-yansimasi.webp';
+import reception from '@/public/images/venue/kosk-ziyafet-masalari-ve-orkestra-gorunumu.webp';
+import Image, { type StaticImageData } from 'next/image';
 import { Heart, Moon, Music, UtensilsCrossed } from 'lucide-react';
 import styles from './AtmosphereSwitcher.module.css';
 
@@ -12,7 +16,7 @@ interface MoodItem {
   badge: string;
   title: string;
   desc: string;
-  imageSrc: string;
+  imageSrc: StaticImageData;
   imageAlt: string;
   highlights: string[];
 }
@@ -25,7 +29,7 @@ const moods: MoodItem[] = [
     badge: 'Sis Bulutu & Takip Spotu',
     title: 'Bulutlar Üzerinde Masalsı İlk Dans',
     desc: 'Zemine yayılan ağır sis bulutları ve çiftimizin adımlarına eşlik eden sıcak takip spotlarıyla ilk dansınıza eşlik eden özel bir sahne aydınlatması.',
-    imageSrc: '/images/venue/kosk-ilk-dans-sis-bulutu.webp',
+    imageSrc: firstDance,
     imageAlt: 'Köşk Düğün Salonu Sisli İlk Dans Anı',
     highlights: ['Sis Bulutu Efekti', 'Özel Takip Spotu', 'Romantik Müzik Akışı'],
   },
@@ -36,7 +40,7 @@ const moods: MoodItem[] = [
     badge: 'Mistik Mor LED & Kına Sahnesi',
     title: 'Zarafet ve Coşkunun Buluştuğu Kına Ambiyansı',
     desc: 'Derin mor ve menekşe tonlarında programlanan sahne ışıkları, şık kadife kına tahtı ve kadın davetlilerinize özel rahat salon düzeni.',
-    imageSrc: '/images/venue/kosk-sahne-mor-isik-gosterisi.webp',
+    imageSrc: henna,
     imageAlt: 'Köşk Düğün Salonu Kına Gecesi Mor Işık Sahnesi',
     highlights: ['Özel Kına Tahtı', 'Koreografili Çıkış Alanı', 'Mor Sahne Işıkları'],
   },
@@ -47,7 +51,7 @@ const moods: MoodItem[] = [
     badge: 'Geniş Mermer Pist & Işık Şovları',
     title: 'Sıkışmadan, Doyasıya Oynanabilen Geniş Dans Pisti',
     desc: 'Müziğin ritmine eşlik eden hareketli ışık geçişleri ve tüm davetlilerin aynı anda rahatça oynayıp dans edebileceği geniş mermer pist ferahlığı.',
-    imageSrc: '/images/venue/kosk-renkli-dans-pisti-isik-yansimasi.webp',
+    imageSrc: danceFloor,
     imageAlt: 'Köşk Düğün Salonu Renkli Dans Pisti ve Eğlence',
     highlights: ['Geniş Mermer Pist', 'Hareketli Sahne Işıkları', 'Canlı Orkestra Alanı'],
   },
@@ -58,7 +62,7 @@ const moods: MoodItem[] = [
     badge: 'Sıcak Amber Işık & Ziyafet Düzeni',
     title: 'Göz Yormayan Sıcak Işıklar ve Ferah Masalar',
     desc: 'Yemek ve ikram servisi boyunca göz yormayan amber tonlaması, şık masa süslemeleri ve masalar arasında rahatça geçilen geniş servis koridorları.',
-    imageSrc: '/images/venue/kosk-ziyafet-masalari-ve-orkestra-gorunumu.webp',
+    imageSrc: reception,
     imageAlt: 'Köşk Düğün Salonu Ziyafet Masaları ve Oturma Planı',
     highlights: ['Ferah Masa Düzeni', 'Sıcak Amber Aydınlatma', 'Geniş Geçiş Alanları'],
   },
@@ -73,14 +77,13 @@ export default function AtmosphereSwitcher() {
       {/* Tab Navigation Buttons with Mobile Right Fade Hint */}
       <div className={styles.tabsScrollerWrap}>
         <div className={styles.tabsScroller}>
-          <div className={styles.tabsList} role="tablist" aria-label="Salon Ambiyans Seçimi">
+          <div className={styles.tabsList} role="group" aria-label="Salon Ambiyans Seçimi">
             {moods.map((mood) => {
               const isActive = mood.id === activeMoodId;
               return (
                 <button
                   key={mood.id}
-                  role="tab"
-                  aria-selected={isActive}
+                  aria-pressed={isActive}
                   type="button"
                   className={`${styles.tabBtn} ${isActive ? styles.tabBtnActive : ''}`}
                   onClick={() => setActiveMoodId(mood.id)}
@@ -95,7 +98,7 @@ export default function AtmosphereSwitcher() {
       </div>
 
       {/* Main Interactive Showcase Card */}
-      <div className={styles.moodDisplayCard}>
+      <div className={styles.moodDisplayCard} aria-live="polite">
         {/* Left: Media Display with smooth visual transition */}
         <div className={styles.moodMediaWrap}>
           <Image
@@ -106,6 +109,7 @@ export default function AtmosphereSwitcher() {
             className={styles.moodImage}
             sizes="(max-width: 1024px) 100vw, 55vw"
             loading="lazy"
+            placeholder="blur"
           />
         </div>
 
