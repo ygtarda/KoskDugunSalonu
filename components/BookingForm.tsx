@@ -594,7 +594,6 @@ export default function BookingForm() {
               {currentStep > 1 ? <Check size={16} strokeWidth={2.5} /> : '1'}
             </div>
             <div className={styles.stepTextWrapper}>
-              <span className={styles.stepNumberLabel}>1. Adım</span>
               <span className={`${styles.stepTitle} ${currentStep === 1 ? styles.stepTitleActive : ''}`}>
                 İletişim
               </span>
@@ -605,7 +604,7 @@ export default function BookingForm() {
           <div className={styles.stepConnector}>
             <div
               className={styles.stepConnectorFill}
-              style={{ width: currentStep > 1 ? '100%' : '0%' }}
+              style={{ transform: `scaleX(${Number(currentStep > 1)})` }}
             />
           </div>
 
@@ -622,9 +621,8 @@ export default function BookingForm() {
               {currentStep > 2 ? <Check size={16} strokeWidth={2.5} /> : '2'}
             </div>
             <div className={styles.stepTextWrapper}>
-              <span className={styles.stepNumberLabel}>2. Adım</span>
               <span className={`${styles.stepTitle} ${currentStep === 2 ? styles.stepTitleActive : ''}`}>
-                Davet Detayları
+                Davet
               </span>
             </div>
           </div>
@@ -633,7 +631,7 @@ export default function BookingForm() {
           <div className={styles.stepConnector}>
             <div
               className={styles.stepConnectorFill}
-              style={{ width: currentStep === 3 ? '100%' : '0%' }}
+              style={{ transform: `scaleX(${Number(currentStep === 3)})` }}
             />
           </div>
 
@@ -646,9 +644,8 @@ export default function BookingForm() {
               3
             </div>
             <div className={styles.stepTextWrapper}>
-              <span className={styles.stepNumberLabel}>3. Adım</span>
               <span className={`${styles.stepTitle} ${currentStep === 3 ? styles.stepTitleActive : ''}`}>
-                Notlar & Onay
+                Onay
               </span>
             </div>
           </div>
@@ -752,10 +749,7 @@ export default function BookingForm() {
             {/* E-posta (Opsiyonel) */}
             <div className={styles.fieldGroup}>
               <label htmlFor="field-email" className={styles.fieldLabel}>
-                <span>E-posta Adresiniz (Opsiyonel)</span>
-                <span style={{ fontSize: '0.74rem', color: 'var(--color-cashmere)', fontWeight: 400 }}>
-                  Yazılı teklif dosyası için
-                </span>
+                E-posta adresiniz (isteğe bağlı)
               </label>
               <div className={styles.inputWrapper}>
                 <input

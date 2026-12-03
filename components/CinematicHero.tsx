@@ -2,7 +2,9 @@
 
 import { useRef, type PointerEvent } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import rings from '@/public/images/altin-alyans.webp';
 import styles from './CinematicHero.module.css';
 
 export default function CinematicHero() {
@@ -32,9 +34,11 @@ export default function CinematicHero() {
       </div>
 
       <div className={styles.content}>
+        <Image className={styles.rings} src={rings} alt="" width={48} height={32}
+          priority loading="eager" sizes="(max-width: 382px) 26px, (max-width: 705px) 6.8vw, 48px" />
         <p className={styles.location}>Polatlı, Ankara</p>
         <h1 id="home-title">Köşk <em>Düğün Salonu</em></h1>
-        <p className={styles.lead}>1.000 kişilik, kolonsuz kapalı davet salonu.</p>
+        <p className={styles.lead}>Düğün, nişan ve kına geceleriniz için 1.000 kişilik, kolonsuz kapalı salon.</p>
         <Link href="/iletisim#randevu-formu" className={`btn-enquiry ${styles.primary}`}>
           Tarih ve teklif sor <ArrowUpRight size={18} aria-hidden="true" />
         </Link>

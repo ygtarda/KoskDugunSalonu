@@ -303,6 +303,14 @@
 }
 
 @media (max-width: 600px) {
+  .pageWrapper { padding-top: .3rem; }
+  .heroSection { text-align: left; padding-block: .75rem 1.3rem; }
+  .heroTitle { font-size: clamp(1.95rem, 8vw, 2.5rem); line-height: 1.08; text-wrap: balance; }
+  .heroEyebrow { color: var(--color-text-secondary); font-size: .69rem; letter-spacing: .1em; }
+  .heroSubtitle { margin: 0; font-size: .95rem; }
+  .topCardsGrid { gap: 1.25rem; }
+  .infoCardHeader { margin-bottom: .6rem; padding-bottom: .65rem; }
+
   .mapCardHeader {
     flex-direction: column;
     align-items: flex-start;

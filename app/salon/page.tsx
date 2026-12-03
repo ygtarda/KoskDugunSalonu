@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import Image from 'next/image';
-import { CalendarCheck } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import hallPhoto from '@/public/images/venue/kosk-salon-genel-yerlesim-ve-ferah-mimari.webp';
+import roomPhoto from '@/public/images/polatli-dugun-salonu-gelin-odasi.webp';
 import Breadcrumb from '@/components/Breadcrumb';
 import FaqAccordion, { FaqItem } from '@/components/FaqAccordion';
 import styles from './salon.module.css';
@@ -115,13 +115,8 @@ export default function SalonPage() {
       <section className={styles.pageHero}>
         <div className="container">
           <div className={styles.heroTextWrapper}>
-            <div className={styles.pagePreTitle}>1.000 Kişilik Kolonsuz Mimari</div>
-            <h1 className={styles.pageTitle}>Geniş, Ferah ve Tam Donanımlı Düğün Salonumuz</h1>
-            <p className={styles.pageLead}>
-              Düğün ve davetleriniz için Polatlı'da ferah ve eksiksiz bir ortam hazırladık. 1.000 kişilik oturma kapasitesi, 
-              kolonsuz geniş mimarisi, yüksek tavanı, güçlü havalandırması ve rahat otoparkıyla 
-              davetiniz boyunca tüm misafirlerinize konforlu bir ağırlama sunuyoruz.
-            </p>
+            <h1 className={styles.pageTitle}>Salon mimarisi</h1>
+            <p className={styles.pageLead}>Polatlı’da sahneyi ve dans pistini açıkta bırakan kolonsuz bir davet salonu.</p>
           </div>
         </div>
       </section>
@@ -137,8 +132,8 @@ export default function SalonPage() {
           </div>
           <div className={styles.venueGroups}>
             {venueGroups.map(({ title, features }) => (
-              <div key={title} className={styles.venueGroup}>
-                <h3>{title}</h3>
+              <details key={title} className={styles.venueGroup}>
+                <summary>{title}<ChevronDown size={18} aria-hidden="true" /></summary>
                 <dl>
                   {features.map(({ term, detail }) => (
                     <div key={term}>
@@ -147,7 +142,7 @@ export default function SalonPage() {
                     </div>
                   ))}
                 </dl>
-              </div>
+              </details>
             ))}
           </div>
         </div>
@@ -185,41 +180,35 @@ export default function SalonPage() {
         </div>
       </section>
 
-      {/* Derin İnceleme 2: Gelin & Damat Suiti */}
-      <section className="section-spacing" style={{ backgroundColor: 'var(--color-surface-subtle)' }} id="gelin-odasi">
-        <div className="container">
-          <div className={styles.deepDiveGridReversed}>
-            <div className={styles.deepDiveContent}>
-              <div className={styles.pagePreTitle}>VIP Çift Suiti</div>
-              <h2>Düğün Öncesi Huzurlu Dinlenme: Gelin & Damat Odası</h2>
-              <p style={{ color: 'var(--color-text-secondary)', lineHeight: '1.75', marginBottom: '1.5rem' }}>
-                Gelin ve damadın düğün öncesinde dinlenebileceği, son hazırlıklarını rahatça tamamlayabileceği 
-                ve en yakınlarıyla heyecanını paylaşabileceği özel iklimlendirmeli VIP odamız mevcuttur.
-              </p>
-              <ul className={styles.suiteFeaturesList}>
-                <li>Geniş boy aynası ve profesyonel makyaj masası aydınlatması</li>
-                <li>Özel temiz lavabo ve ferah giyinme kabini</li>
-                <li>Konforlu oturma grubu ve ikram alanı</li>
-                <li>Salona ve gelin yoluna doğrudan kesintisiz geçiş kapısı</li>
-              </ul>
-              <div style={{ marginTop: '2.25rem' }}>
-                <Link href="/iletisim#concierge-booking-form" className="btn btn-primary">
-                  <CalendarCheck size={18} />
-                  <span>Salonu Ziyaret Etmek İçin Keşif Randevusu Alın</span>
-                </Link>
+      <section className={styles.airSection} id="gelin-odasi" aria-labelledby="gelin-odasi-baslik">
+        <div className={`container ${styles.airLayout}`}>
+          <div className={styles.airCopy}>
+            <h2 id="gelin-odasi-baslik">Gelin ve damat odası</h2>
+            <p>Düğün öncesinde dinlenebileceğiniz ve son hazırlıklarınızı tamamlayabileceğiniz özel, iklimlendirmeli bir oda.</p>
+            <dl className={styles.airDetails}>
+              <div>
+                <dt>Hazırlık alanı</dt>
+                <dd>Boy aynası, aydınlatmalı makyaj masası, giyinme kabini ve özel lavabo.</dd>
               </div>
-            </div>
-            <div className={styles.deepDiveMedia}>
+              <div>
+                <dt>Dinlenme ve salona geçiş</dt>
+                <dd>Oturma grubu, ikram alanı ve salona doğrudan geçiş.</dd>
+              </div>
+            </dl>
+          </div>
+          <figure className={styles.airFigure}>
+            <div className={styles.airPhoto}>
               <Image
-                src="/images/venue/kosk-gelin-damat-nikah-tahti-masasi.webp"
-                alt="Köşk Düğün Salonu Gelin & Damat Nikah Kürsüsü ve Masası"
+                src={roomPhoto}
+                alt="Aynalı hazırlık alanı ve yeşil koltukta oturan gelin"
                 fill
-                className={styles.deepDiveImg}
-                sizes="(max-width: 1024px) 100vw, 50vw"
+                sizes="(max-width: 780px) 100vw, (max-width: 1200px) 53vw, 620px"
+                placeholder="blur"
                 loading="lazy"
               />
             </div>
-          </div>
+            <figcaption>Gelin hazırlık odası için temsili görsel</figcaption>
+          </figure>
         </div>
       </section>
 

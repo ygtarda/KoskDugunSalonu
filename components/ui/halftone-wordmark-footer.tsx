@@ -176,7 +176,7 @@ export function hwfFitSize(measured: number, width: number) {
 
 const HWF_CSS = `
 .hwf-root {
-  position: relative; width: 100%; overflow: hidden; isolation: isolate;
+  position: relative; width: 100%; height: var(--hwf-height); overflow: hidden; isolation: isolate;
   background: var(--hwf-bg); color: var(--hwf-ink); -webkit-font-smoothing: antialiased;
 }
 .hwf-root canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; }
@@ -225,6 +225,44 @@ const HWF_CSS = `
   }
   .hwf-rule { flex-direction: column; align-items: flex-start; gap: 12px; }
   .hwf-actions { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+}
+@media (max-width: 1024px) {
+  .hwf-root.site-minimal-footer { height: auto; padding-bottom: clamp(150px, 29vw, 290px); }
+  .site-minimal-footer .hwf-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1rem;
+    font: 400 .9rem/1.4 var(--font-sans);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .site-minimal-footer .hwf-brand,
+  .site-minimal-footer .hwf-col:last-child { grid-column: 1 / -1; }
+  .site-minimal-footer .hwf-brand strong {
+    font: 400 clamp(1.6rem, 4vw, 2.5rem)/1.1 var(--font-serif);
+    letter-spacing: -.025em;
+  }
+  .site-minimal-footer .hwf-brand span { font-size: .85rem; opacity: .78; }
+  .site-minimal-footer .hwf-col h3 { color: #D4B59E; opacity: 1; margin-bottom: .25rem; }
+  .site-minimal-footer .hwf-col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: .86rem;
+    overflow-wrap: anywhere;
+  }
+  .site-minimal-footer .hwf-col:last-child {
+    border-top: 1px solid rgb(239 236 230 / 20%);
+    padding-top: 1rem;
+  }
+  .site-minimal-footer .hwf-col:last-child ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1rem;
+  }
+  .site-minimal-footer .hwf-col:last-child li:nth-child(3) { grid-column: 1 / -1; }
+  .site-minimal-footer .hwf-rule { font: 400 .85rem/1.4 var(--font-sans); text-transform: none; }
+  .site-minimal-footer .hwf-copyright { font-size: .78rem; opacity: .72; }
+  .site-minimal-footer .hwf-up { width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hwf-col a, .hwf-up { transition: none; }
@@ -331,7 +369,8 @@ export default function HalftoneWordmarkFooter({
       // Safe top margin: no dot and no part of the wordmark should rise above this line
       const safeTop = ruleBottom + 24
       const availableH = Math.max(120, h - safeTop)
-      const c = Math.max(0, Math.min(0.4, o.crop ?? 0.10))
+      const completeWordmark = root.classList.contains("site-minimal-footer") && window.matchMedia("(max-width: 1024px)").matches
+      const c = completeWordmark ? 0 : Math.max(0, Math.min(0.4, o.crop ?? 0.10))
 
       // Maximum font size fitting horizontal width (94% of container width)
       const fitByWidth = (w * 0.94 / measuredW) * 100
@@ -339,7 +378,7 @@ export default function HalftoneWordmarkFooter({
       // top = baseline - ascent = (h + ascent*c) - ascent = h - ascent*(1 - c)
       // We require top >= safeTop  =>  fit * (ascent100 * (1 - c) / 100) <= (h - safeTop)
       const effectiveAscentRatio = (ascent100 * (1 - c)) / 100
-      const fitByHeight = (availableH / effectiveAscentRatio) * 0.94
+      const fitByHeight = (availableH / (effectiveAscentRatio + (completeWordmark ? 0.18 : 0))) * 0.94
 
       const fit = Math.max(36, Math.round(Math.min(fitByWidth, fitByHeight)))
       m.font = `${weight} ${fit}px ${fontStack}`
@@ -348,7 +387,9 @@ export default function HalftoneWordmarkFooter({
 
       // Calculate baseline: position it near bottom so bottom crop is applied,
       // but ensure (baseline - actualAscent) >= safeTop
-      let baseline = h + Math.round(actualAscent * c)
+      let baseline = completeWordmark
+        ? h - Math.ceil((box.actualBoundingBoxDescent || 0) + 10)
+        : h + Math.round(actualAscent * c)
       if (baseline - actualAscent < safeTop) {
         baseline = Math.round(safeTop + actualAscent + 6)
       }
@@ -390,7 +431,10 @@ export default function HalftoneWordmarkFooter({
 
       const img = m.getImageData(0, 0, w, h).data
 
-      const gap = Math.max(3, o.dotGap || 6.5)
+      const baseGap = o.dotGap || 6.5
+      const gap = completeWordmark
+        ? Math.max(2.5, baseGap * Math.min(1, fit / 300))
+        : Math.max(3, baseGap)
       const cols = Math.ceil(w / gap)
       const rows = Math.ceil(h / gap)
       const tmp: number[] = []
@@ -605,7 +649,7 @@ export default function HalftoneWordmarkFooter({
       className={"hwf-root " + className}
       style={
         {
-          height,
+          "--hwf-height": height,
           "--hwf-bg": colors.background,
           "--hwf-ink": colors.ink,
           "--hwf-mono": monoFamily,

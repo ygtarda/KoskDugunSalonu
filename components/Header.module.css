@@ -90,11 +90,73 @@
 
 @media (max-width: 760px) {
   .desktopNav, .contact { display: none; }
-  .menuButton { display: inline-flex; }
+
+  .inner { gap: .75rem; }
+  .brand { gap: .55rem; }
+  .brand img { width: 39px; height: 39px; }
+  .brand > span { font-size: 1.25rem; }
+  .brand > span > span { margin-top: .2rem; font-size: .62rem; }
+
+  .menuButton {
+    display: inline-flex;
+    gap: .35rem;
+    padding-inline: .8rem;
+    border-radius: 999px;
+    border-color: var(--color-border);
+    background: var(--color-surface-subtle);
+    font-size: .83rem;
+  }
+
+  .drawer {
+    height: 100dvh;
+    padding-top: max(1.35rem, var(--safe-top));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .drawer[open] { animation: drawer-enter .32s cubic-bezier(.2, .75, .25, 1) both; }
+  }
+
+  .drawerHeader { margin-bottom: .65rem; }
+  .drawerHeader h2 { font-size: clamp(1.6rem, 6vw, 2.1rem); }
+
+  .closeButton {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+    border-color: var(--color-border);
+    border-radius: 50%;
+  }
+
+  .drawerNav a { display: flex; align-items: center; }
+  .address { padding-top: .45rem; margin-top: .45rem; }
+  .address p { margin: 0; font-size: .85rem; }
 }
 
-@media (min-width: 360px) and (max-width: 760px) {
-  .inner { gap: .5rem; }
-  .contact { display: inline-flex; margin-left: auto; }
-  .contact svg { display: none; }
+@keyframes drawer-enter {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }
+
+.drawer {
+  background: radial-gradient(ellipse at top right, var(--color-accent-subtle), transparent 55%), var(--color-bg);
+  box-shadow: -16px 0 56px rgb(24 19 15 / 20%);
+}
+.drawerHeader { padding-bottom: 1rem; margin-bottom: 0; }
+.drawerIdentity { display: flex; align-items: center; gap: .7rem; }
+.drawerIdentity img { border-radius: 50%; }
+.drawerIdentity h2 { line-height: 1; }
+.drawerIdentity span { color: var(--color-text-secondary); font-size: .78rem; }
+.drawerNav a { justify-content: space-between; padding-inline: .65rem; }
+.drawerNav a[aria-current="page"] {
+  background: var(--color-accent-subtle);
+  box-shadow: inset 2px 0 var(--color-border-accent);
+  text-decoration: none;
+  font-weight: 700;
+}
+.drawer .address {
+  padding: .85rem;
+  margin-top: 1.35rem;
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-sm);
+}
+.drawer .address a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 700; }

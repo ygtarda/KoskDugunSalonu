@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import styles from './hizmetler.module.css';
 
 interface Option {
@@ -10,6 +10,7 @@ interface Option {
 }
 
 export default function ServiceSelector({ options }: { options: Option[] }) {
+  const selector = useRef<HTMLElement>(null);
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
@@ -27,6 +28,18 @@ export default function ServiceSelector({ options }: { options: Option[] }) {
     };
   }, [options]);
 
+  useEffect(() => {
+    const nav = selector.current;
+    const selected = nav?.querySelector('[aria-current="true"]');
+    if (!nav || !selected || nav.scrollWidth <= nav.clientWidth) return;
+    const bounds = nav.getBoundingClientRect();
+    const item = selected.getBoundingClientRect();
+    const offset = item.left < bounds.left
+      ? item.left - bounds.left - 4
+      : Math.max(0, item.right - bounds.right + 4);
+    nav.scrollLeft += offset;
+  }, [active]);
+
   function select(event: MouseEvent<HTMLAnchorElement>, id: string) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -37,12 +50,10 @@ export default function ServiceSelector({ options }: { options: Option[] }) {
 
   return (
     <>
-      <nav className={styles.selector} aria-label="Davet türü">
+      <nav ref={selector} className={styles.selector} aria-label="Davet türü">
         {options.map(({ id, label }, index) => (
           <a key={id} href={`#${id}`} aria-current={(active === id || (active === null && index === 0)) ? 'true' : undefined}
-            onClick={(event) => select(event, id)}>
-            {label}
-          </a>
+            onClick={(event) => select(event, id)}>{label}</a>
         ))}
       </nav>
       {options.map(({ id, content }) => (

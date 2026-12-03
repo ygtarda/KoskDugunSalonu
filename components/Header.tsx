@@ -75,7 +75,7 @@ export default function Header() {
       <header className={`${styles.header} ${hidden && !menuOpen ? styles.hidden : ''}`}>
         <div className={`container ${styles.inner}`}>
           <Link href="/" className={styles.brand} aria-label="Köşk Düğün Salonu ana sayfa">
-            <Image src="/kosk_logo.jpg" alt="" width={48} height={48} sizes="48px" />
+            <Image src="/kosk_logo.jpg" alt="" width={48} height={48} sizes="(max-width: 760px) 39px, 48px" />
             <span>Köşk<span>Düğün Salonu</span></span>
           </Link>
           <nav className={styles.desktopNav} aria-label="Ana menü">{navigationLinks}</nav>
@@ -84,14 +84,20 @@ export default function Header() {
           </Link>
           <button type="button" className={styles.menuButton} aria-controls="mobile-menu"
             aria-expanded={menuOpen} onClick={() => { drawer.current?.showModal(); setMenuOpen(true); }}>
-            <Menu size={22} aria-hidden="true" /> Menü
+            <Menu size={19} aria-hidden="true" /> Menü
           </button>
         </div>
       </header>
       <dialog ref={drawer} id="mobile-menu" className={styles.drawer} aria-labelledby="mobile-menu-title"
         onClose={() => setMenuOpen(false)}>
         <div className={styles.drawerHeader}>
-          <h2 id="mobile-menu-title">Menü</h2>
+          <div className={styles.drawerIdentity}>
+            <Image src="/kosk_logo.jpg" alt="" width={40} height={40} sizes="40px" />
+            <div>
+              <h2 id="mobile-menu-title">Köşk</h2>
+              <span>Düğün Salonu</span>
+            </div>
+          </div>
           <button type="button" className={styles.closeButton} aria-label="Menüyü kapat"
             onClick={() => drawer.current?.close()}>
             <X size={24} aria-hidden="true" />
@@ -102,7 +108,7 @@ export default function Header() {
           <Link href="/hakkimizda" aria-current={pathname === '/hakkimizda' ? 'page' : undefined}
             onClick={() => drawer.current?.close()}>Hakkımızda</Link>
           <Link href="/iletisim" aria-current={pathname === '/iletisim' ? 'page' : undefined}
-            onClick={() => drawer.current?.close()}>İletişim</Link>
+            onClick={() => drawer.current?.close()}>İletişim <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </nav>
         <address className={styles.address}>
           <a href="tel:+905382969079"><Phone size={16} aria-hidden="true" /> 0538 296 90 79</a>

@@ -84,3 +84,10 @@
 
 .visit a { display: inline-flex; align-items: center; min-height: 44px; gap: .55rem; font-weight: 700; }
 .visit a:hover { text-decoration: underline; text-underline-offset: .25em; }
+
+@media (max-width: 640px) {
+  .heading { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; margin-bottom: .8rem; }
+  .views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .views button { justify-content: center; padding-inline: .25rem; font-size: .8rem; }
+  .views button svg { flex-shrink: 0; }
+}

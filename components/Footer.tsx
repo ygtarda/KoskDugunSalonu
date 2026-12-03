@@ -7,32 +7,32 @@ import HalftoneWordmarkFooter, {
 
 const KOSK_FOOTER_COLUMNS: FooterColumn[] = [
   {
-    title: 'Keşfet & Kurumsal',
+    title: 'Köşk’ü keşfedin',
     links: [
-      { label: 'Salon Mimarisi', href: '/salon' },
-      { label: 'Fotoğraf Galerisi', href: '/galeri' },
-      { label: 'Hizmetler & Paketler', href: '/hizmetler' },
+      { label: 'Salon mimarisi', href: '/salon' },
+      { label: 'Fotoğraf galerisi', href: '/galeri' },
+      { label: 'Davet hizmetleri', href: '/hizmetler' },
       { label: 'Hakkımızda', href: '/hakkimizda' },
-      { label: 'Misafir Yorumları', href: '/referanslar' },
+      { label: 'Misafir yorumları', href: '/referanslar' },
     ],
   },
   {
-    title: 'Davetler & Rehber',
+    title: 'Davetler ve rehber',
     links: [
-      { label: 'Düğün Merasimi (1.000 Kişi)', href: '/hizmetler#dugun' },
-      { label: 'Geleneksel Kına Gecesi', href: '/hizmetler#kina' },
-      { label: 'Nişan & Söz Töreni', href: '/hizmetler#nisan' },
-      { label: 'Düğün Planlama Rehberi', href: '/rehber' },
-      { label: 'Sıkça Sorulan Sorular', href: '/sss' },
+      { label: 'Düğün', href: '/hizmetler#dugun' },
+      { label: 'Kına gecesi', href: '/hizmetler#kina' },
+      { label: 'Nişan ve söz', href: '/hizmetler#nisan' },
+      { label: 'Düğün planlama rehberi', href: '/rehber' },
+      { label: 'Sıkça sorulan sorular', href: '/sss' },
     ],
   },
   {
-    title: 'İletişim & Konum',
+    title: 'İletişim ve adres',
     links: [
       { label: '0538 296 90 79', href: 'tel:+905382969079' },
-      { label: 'WhatsApp Danışma Hattı', href: 'https://wa.me/905382969079' },
+      { label: 'WhatsApp', href: 'https://wa.me/905382969079' },
       { label: 'Gülveren, Kutluhan Sk. No: 2/2, 06960 Polatlı / Ankara', href: '/iletisim' },
-      { label: 'Keşif & Fiyat Teklifi Al', href: '/iletisim' },
+      { label: 'Randevu ve teklif', href: '/iletisim' },
     ],
   },
 ];
@@ -45,7 +45,7 @@ export default function Footer() {
       meta="1.000 Kişilik Kolonsuz Kapalı Balo Salonu · Polatlı / Ankara"
       columns={KOSK_FOOTER_COLUMNS}
       backToTop={true}
-      backToTopLabel="YUKARI ÇIK ↑"
+      backToTopLabel="Yukarı çık ↑"
       copyright="© 2026 Köşk Düğün Salonu Polatlı. Tüm Hakları Saklıdır."
       preset="kosk"
       palette={{

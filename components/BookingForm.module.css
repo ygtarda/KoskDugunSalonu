@@ -169,14 +169,6 @@
   flex-direction: column;
 }
 
-.stepNumberLabel {
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-cashmere, #7A7471);
-}
-
 .stepTitle {
   font-size: 0.82rem;
   font-weight: 600;
@@ -202,7 +194,8 @@
 .stepConnectorFill {
   height: 100%;
   background: var(--color-champagne, #B8956E);
-  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ==========================================================================
@@ -1251,9 +1244,8 @@
     box-sizing: border-box;
   }
 
-  .stepTitle {
-    display: none;
-  }
+  .stepItem { flex-direction: column; gap: .3rem; }
+  .stepConnector { align-self: flex-start; margin-top: 15px; }
 
   .capacityTiers {
     grid-template-columns: 1fr;

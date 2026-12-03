@@ -82,6 +82,15 @@
   animation: arrive .75s cubic-bezier(.18, .8, .25, 1) both;
 }
 
+.rings {
+  display: block;
+  margin: 0 auto .75rem;
+  width: clamp(26px, 6.8vw, 48px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px var(--fold-depth));
+}
+
 .location {
   display: inline-flex;
   align-items: center;
@@ -122,9 +131,11 @@
 }
 
 .lead {
-  margin: clamp(.9rem, 1.6vw, 1.35rem) 0 1.3rem;
+  max-width: 44ch;
+  margin: clamp(.9rem, 1.6vw, 1.35rem) auto 1.3rem;
   color: var(--color-text-secondary);
   font-size: clamp(.98rem, 1.65vw, 1.17rem);
+  text-wrap: balance;
 }
 
 .primary,
@@ -158,10 +169,29 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+@media (max-width: 1024px) {
+  .foldLeft { left: -22%; top: -29%; }
+  .foldRight { right: -27%; bottom: -27%; }
+}
+
 @media (max-width: 740px) {
-  .foldLeft { left: -29rem; top: -35%; }
-  .foldRight { right: -28rem; bottom: -23%; }
+  .hero {
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1.65fr);
+    padding: clamp(1.35rem, 5svh, 2.75rem) max(1.35rem, var(--safe-right)) max(.75rem, var(--safe-bottom)) max(1.35rem, var(--safe-left));
+  }
+
+  .foldLeft { left: -24rem; top: -30%; }
+  .foldRight { right: -24rem; bottom: -23%; }
   .light { background: radial-gradient(ellipse at center, var(--paper) 12%, transparent 74%); }
+
+  .content { grid-row: 2; }
+  .rings { margin-bottom: .4rem; }
+  .content h1 { font-size: clamp(4.3rem, 21vw, 8rem); }
+  .content h1 em { font-size: .38em; margin-top: .5em; }
+  .location { display: flex; width: fit-content; font-size: .69rem; margin: 0 auto 1rem; }
+  .lead { max-width: 32ch; margin-block: 1rem 1.35rem; }
+  .primary { min-height: 48px; padding-inline: 1.25rem; }
+  .explore { grid-row: 3; margin-top: .4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
