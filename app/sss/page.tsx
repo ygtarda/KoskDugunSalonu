@@ -146,7 +146,7 @@ export default function SssPage() {
           borderTop: '1px solid var(--color-stone)',
           paddingTop: '3.5rem',
           paddingBottom: '4.5rem',
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-surface)',
         }}
       >
         <div className="container">
@@ -200,7 +200,7 @@ export default function SssPage() {
           }}
         >
           <HelpCircle size={32} style={{ color: 'var(--color-champagne)', margin: '0 auto 0.75rem auto' }} />
-          <h3
+          <h2
             style={{
               fontFamily: 'var(--font-serif)',
               fontSize: '1.65rem',
@@ -210,7 +210,7 @@ export default function SssPage() {
             }}
           >
             Farklı Bir Sorunuz mu Var?
-          </h3>
+          </h2>
           <p
             style={{
               maxWidth: '560px',

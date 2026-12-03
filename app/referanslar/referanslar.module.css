@@ -116,6 +116,7 @@
   border: 1px solid var(--color-stone);
   color: var(--color-anthracite);
   padding: 0.55rem 1.25rem;
+  min-height: 44px;
   font-size: 0.86rem;
   font-weight: 500;
   border-radius: 999px;
@@ -125,20 +126,20 @@
 
 .filterBtn:hover {
   border-color: var(--color-champagne);
-  color: var(--color-champagne);
+  color: var(--color-text-primary);
 }
 
 .filterBtnActive {
-  background: var(--color-anthracite);
-  border-color: var(--color-anthracite);
-  color: #FFFFFF;
+  background: var(--color-action-bg);
+  border-color: var(--color-action-bg);
+  color: var(--color-action-text);
   font-weight: 600;
 }
 
 .filterBtnActive:hover {
-  background: var(--color-champagne);
-  border-color: var(--color-champagne);
-  color: #FFFFFF;
+  background: var(--color-action-hover);
+  border-color: var(--color-action-hover);
+  color: var(--color-action-text);
 }
 
 /* Yorum Kartları Izgarası */
@@ -266,7 +267,7 @@
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
 }
 
-.bannerText h3 {
+.bannerText h2 {
   font-family: var(--font-serif);
   font-size: 1.35rem;
   color: var(--color-anthracite);
@@ -288,12 +289,14 @@
 
 /* CTA Bölümü */
 .ctaSection {
-  background: var(--color-anthracite);
-  color: #FFFFFF;
+  background: var(--brand-anthracite);
+  color: var(--brand-sand);
   padding: 4rem 0;
   text-align: center;
   border-top: 1px solid var(--color-stone);
 }
+
+.ctaSection a:focus-visible { outline-color: var(--brand-sand); }
 
 .ctaTitle {
   font-family: var(--font-serif);

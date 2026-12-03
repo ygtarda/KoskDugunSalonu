@@ -80,6 +80,7 @@ export default function ReferanslarClient() {
                   className={`${styles.filterBtn} ${
                     activeCategory === cat ? styles.filterBtnActive : ''
                   }`}
+                  aria-pressed={activeCategory === cat}
                   onClick={() => setActiveCategory(cat)}
                 >
                   {cat === 'Tümü' ? 'Tüm Organizasyonlar' : `${cat} Deneyimleri`}
@@ -140,7 +141,7 @@ export default function ReferanslarClient() {
             <div className={styles.bannerText}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
                 <GoogleIcon size={24} />
-                <h3>Google Haritalar Profilimiz</h3>
+                <h2>Google Haritalar profilimiz</h2>
               </div>
               <p>
                 Tüm yorumlar Google İşletme Profilimiz üzerinden otomatik olarak senkronize edilir. 

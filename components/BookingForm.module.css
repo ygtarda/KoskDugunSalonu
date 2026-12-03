@@ -91,7 +91,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease;
   margin-left: 0.25rem;
 }
 
@@ -148,13 +148,13 @@
   border: 1.5px solid var(--color-stone, #E8E4DF);
   background: var(--color-surface-subtle, #F4F1EC);
   color: var(--color-cashmere, #7A7471);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .stepBadgeActive {
-  background: var(--color-champagne, #B8956E);
-  border-color: var(--color-champagne, #B8956E);
-  color: #FFFFFF;
+  background: var(--color-action-bg);
+  border-color: var(--color-action-bg);
+  color: var(--color-action-text);
   box-shadow: 0 4px 10px rgba(184, 149, 110, 0.3);
 }
 
@@ -279,15 +279,14 @@
   background: var(--color-surface, #FFFFFF);
   border: 1px solid var(--color-stone, #E8E4DF);
   border-radius: var(--radius-xs, 2px);
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: opacity .2s ease;
   -webkit-appearance: none;
   appearance: none;
   box-sizing: border-box;
 }
 
 .textInput::placeholder {
-  color: #AAA49F;
+  color: var(--color-text-muted);
   font-size: 0.88rem;
 }
 
@@ -350,8 +349,7 @@
   justify-content: space-between;
   text-align: left;
   cursor: pointer;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: opacity .2s ease;
   user-select: none;
   box-sizing: border-box;
 }
@@ -442,8 +440,7 @@
   justify-content: space-between;
   text-align: left;
   cursor: pointer;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: opacity .2s ease;
   user-select: none;
   box-sizing: border-box;
 }
@@ -509,7 +506,7 @@
   justify-content: center;
   cursor: pointer;
   color: var(--color-anthracite, #2C2826);
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 .calendarNavBtn:hover:not(:disabled) {
@@ -581,8 +578,8 @@
 }
 
 .daySelected {
-  background-color: var(--color-champagne, #B8956E) !important;
-  color: #FFFFFF !important;
+  background-color: var(--color-action-bg) !important;
+  color: var(--color-action-text) !important;
   font-weight: 600;
 }
 
@@ -656,7 +653,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 .stepperBtn:hover {
@@ -777,7 +774,7 @@
   color: var(--color-anthracite, #2C2826);
   text-align: center;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: transform 0.18s ease, opacity 0.18s ease;
   white-space: nowrap;
 }
 
@@ -812,10 +809,9 @@
   background: var(--color-surface, #FFFFFF);
   border: 1px solid var(--color-stone, #E8E4DF);
   border-radius: var(--radius-xs, 2px);
-  outline: none;
   resize: vertical;
   line-height: 1.55;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: opacity .2s ease;
   box-sizing: border-box;
 }
 
@@ -895,7 +891,7 @@
   border: 1px solid var(--color-stone, #E8E4DF);
   border-radius: var(--radius-xs, 2px);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease;
   font-family: var(--font-sans);
 }
 
@@ -911,19 +907,19 @@
   padding: 0.70rem 1.5rem;
   font-size: 0.90rem;
   font-weight: 600;
-  color: #FFFFFF;
-  background: var(--color-champagne, #B8956E);
-  border: 1px solid var(--color-champagne, #B8956E);
+  color: var(--color-action-text);
+  background: var(--color-action-bg);
+  border: 1px solid var(--color-action-bg);
   border-radius: var(--radius-xs, 2px);
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(184, 149, 110, 0.25);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease;
   font-family: var(--font-sans);
   margin-left: auto;
 }
 
 .btnNext:hover {
-  background-color: #A3825C;
+  background-color: var(--color-action-hover);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(184, 149, 110, 0.35);
 }
@@ -936,19 +932,19 @@
   padding: 0.70rem 1.5rem;
   font-size: 0.90rem;
   font-weight: 600;
-  color: #FFFFFF;
-  background: var(--color-champagne, #B8956E);
-  border: 1px solid var(--color-champagne, #B8956E);
+  color: var(--color-action-text);
+  background: var(--color-action-bg);
+  border: 1px solid var(--color-action-bg);
   border-radius: var(--radius-xs, 2px);
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(184, 149, 110, 0.25);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease;
   font-family: var(--font-sans);
   margin-left: auto;
 }
 
 .submitBtn:hover:not(:disabled) {
-  background-color: #A3825C;
+  background-color: var(--color-action-hover);
   transform: translateY(-1px);
 }
 
@@ -960,8 +956,8 @@
 .btnSpinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #FFFFFF;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
   border-radius: 50%;
   animation: spinnerRotate 0.65s linear infinite;
 }
@@ -1075,20 +1071,20 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  background: #25D366;
-  color: #FFFFFF;
+  background: var(--color-action-bg);
+  color: var(--color-action-text);
   padding: 0.65rem 1.4rem;
   font-size: 0.88rem;
   font-weight: 600;
   border-radius: var(--radius-xs, 2px);
   text-decoration: none;
   box-shadow: 0 4px 12px rgba(37, 211, 102, 0.28);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease;
   margin-bottom: 1rem;
 }
 
 .whatsappForwardBtn:hover {
-  background: #20BA5A;
+  background: var(--color-action-hover);
   transform: translateY(-1px);
 }
 
@@ -1101,7 +1097,7 @@
   font-weight: 600;
   border-radius: var(--radius-xs, 4px);
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: transform 0.25s ease, opacity 0.25s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1110,8 +1106,8 @@
 }
 
 .resetBtn:hover {
-  background-color: var(--color-champagne, #B8956E);
-  color: #FFFFFF;
+  background-color: var(--color-action-bg);
+  color: var(--color-action-text);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(184, 149, 110, 0.25);
 }
@@ -1174,8 +1170,7 @@
   color: var(--color-text-secondary, #524C48);
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
-  outline: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
 .segmentBtn:hover:not(.segmentBtnActive) {

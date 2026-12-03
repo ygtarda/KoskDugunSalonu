@@ -442,7 +442,7 @@ export default function Timeline({
         >
           {/* 1. Intro Title Section (Aligned with upper .container content) */}
           <div className="w-[280px] sm:w-[330px] lg:w-[380px] shrink-0 space-y-3.5 pr-2">
-            <span className="text-xs uppercase tracking-[0.2em] text-[#B8956E] font-semibold block">
+            <span className="text-xs uppercase tracking-[0.2em] text-[var(--color-text-secondary)] font-semibold block">
               Kurumsal Tarihçe
             </span>
             <h2
@@ -491,22 +491,22 @@ export default function Timeline({
                         <>
                           {/* Card Content Box */}
                           <div
-                            className={`card-box-${m.id} w-full bg-white/95 dark:bg-[#1E1B19]/95 backdrop-blur-md p-5 sm:p-6 rounded-2xl border border-[var(--color-stone)] shadow-lg space-y-2.5 z-20`}
+                            className={`card-box-${m.id} w-full bg-[var(--color-surface)] backdrop-blur-md p-5 sm:p-6 rounded-2xl border border-[var(--color-stone)] shadow-lg space-y-2.5 z-20`}
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-[#B8956E] font-semibold bg-[#B8956E]/10 px-2.5 py-0.5 rounded-full">
+                              <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-[var(--color-text-secondary)] font-semibold bg-[#B8956E]/10 px-2.5 py-0.5 rounded-full">
                                 {m.category}
                               </span>
                               <span className="text-xs font-mono text-[var(--color-cashmere)] font-medium">
                                 {m.month}
                               </span>
                             </div>
-                            <h4
+                            <h3
                               className="text-xl sm:text-2xl font-serif text-[var(--color-anthracite)] font-medium leading-tight"
                               style={{ fontFamily: "var(--font-serif, Georgia, serif)" }}
                             >
                               {m.year}
-                            </h4>
+                            </h3>
                             <p
                               className="text-xs sm:text-sm text-[var(--color-text-secondary)] leading-relaxed"
                               style={mutedTextStyle}
@@ -547,22 +547,22 @@ export default function Timeline({
 
                           {/* Card Content Box */}
                           <div
-                            className={`card-box-${m.id} w-full bg-white/95 dark:bg-[#1E1B19]/95 backdrop-blur-md p-5 sm:p-6 rounded-2xl border border-[var(--color-stone)] shadow-lg space-y-2.5 z-20`}
+                            className={`card-box-${m.id} w-full bg-[var(--color-surface)] backdrop-blur-md p-5 sm:p-6 rounded-2xl border border-[var(--color-stone)] shadow-lg space-y-2.5 z-20`}
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-[#B8956E] font-semibold bg-[#B8956E]/10 px-2.5 py-0.5 rounded-full">
+                              <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-[var(--color-text-secondary)] font-semibold bg-[#B8956E]/10 px-2.5 py-0.5 rounded-full">
                                 {m.category}
                               </span>
                               <span className="text-xs font-mono text-[var(--color-cashmere)] font-medium">
                                 {m.month}
                               </span>
                             </div>
-                            <h4
+                            <h3
                               className="text-xl sm:text-2xl font-serif text-[var(--color-anthracite)] font-medium leading-tight"
                               style={{ fontFamily: "var(--font-serif, Georgia, serif)" }}
                             >
                               {m.year}
-                            </h4>
+                            </h3>
                             <p
                               className="text-xs sm:text-sm text-[var(--color-text-secondary)] leading-relaxed"
                               style={mutedTextStyle}
@@ -580,26 +580,26 @@ export default function Timeline({
           </div>
 
           {/* 3. Finale Milestone Card (Flushed nicely with container right margin) */}
-          <div className="finale-card w-[290px] sm:w-[340px] h-[75vh] max-h-[580px] rounded-3xl border-2 border-dashed border-[#B8956E]/50 p-6 sm:p-8 shrink-0 flex flex-col justify-center items-center text-center space-y-4 bg-white/80 dark:bg-[#1E1B19]/80 backdrop-blur-md shadow-xl">
+          <div className="finale-card w-[290px] sm:w-[340px] h-[75vh] max-h-[580px] rounded-3xl border-2 border-dashed border-[#B8956E]/50 p-6 sm:p-8 shrink-0 flex flex-col justify-center items-center text-center space-y-4 bg-[var(--color-surface)] backdrop-blur-md shadow-xl">
             <div className="w-14 h-14 rounded-full bg-[#B8956E]/15 flex items-center justify-center text-[#B8956E] font-serif text-2xl font-semibold shadow-inner">
               ✓
             </div>
-            <span className="text-[11px] uppercase tracking-[0.2em] text-[#B8956E] font-semibold">
+            <span className="text-[11px] uppercase tracking-[0.2em] text-[var(--color-text-secondary)] font-semibold">
               Geleceği Birlikte Kutlayalım
             </span>
-            <h4
+            <h3
               className="text-xl sm:text-2xl font-serif text-[var(--color-anthracite)] font-normal leading-snug"
               style={{ fontFamily: "var(--font-serif, Georgia, serif)" }}
             >
               Sıradaki Unutulmaz Hikaye Sizin Olsun
-            </h4>
+            </h3>
             <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] leading-relaxed">
               1.000 kişilik ferah salonumuz, yüksek tavanımız ve deneyimli ekibimizle en özel gününüzü planlamak için sizi kahveye bekliyoruz.
             </p>
             <div className="pt-2 flex flex-col gap-2.5 w-full">
               <a
                 href="tel:+905382969079"
-                className="w-full py-3 rounded-full bg-[#B8956E] text-white text-xs font-semibold tracking-wider uppercase shadow-md hover:bg-[#A3825E] transition-all text-center"
+                className="w-full py-3 rounded-full bg-[var(--color-action-bg)] text-[var(--color-action-text)] text-xs font-semibold tracking-wider uppercase shadow-md hover:bg-[var(--color-action-hover)] text-center"
               >
                 0538 296 90 79
               </a>

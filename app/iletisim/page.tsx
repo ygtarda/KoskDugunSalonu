@@ -124,7 +124,7 @@ export default function IletisimPage() {
                     </svg>
                   </div>
                   <div className={styles.channelDetails}>
-                    <span className={styles.channelLabel} style={{ color: '#1E9E4B' }}>
+                    <span className={styles.channelLabel}>
                       WhatsApp Danışma
                     </span>
                     <span className={styles.channelValue}>Sohbet Başlatın & Bilgi Alın</span>

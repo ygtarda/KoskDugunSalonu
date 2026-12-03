@@ -22,6 +22,7 @@
   border: 1px solid var(--color-stone);
   color: var(--color-anthracite);
   padding: 0.55rem 1.3rem;
+  min-height: 44px;
   font-size: 0.86rem;
   font-weight: 500;
   border-radius: 999px;
@@ -31,22 +32,22 @@
 
 .filterBtn:hover {
   border-color: var(--color-champagne);
-  color: var(--color-champagne);
-  background: var(--color-sand);
+  color: var(--color-text-primary);
+  background: var(--color-surface-subtle);
 }
 
 .filterBtnActive {
-  background: var(--color-champagne);
-  color: #FFFFFF;
-  border-color: var(--color-champagne);
+  background: var(--color-action-bg);
+  color: var(--color-action-text);
+  border-color: var(--color-action-bg);
   font-weight: 600;
   box-shadow: 0 4px 12px rgba(184, 149, 110, 0.25);
 }
 
 .filterBtnActive:hover {
-  background: #A3825C;
-  border-color: #A3825C;
-  color: #FFFFFF;
+  background: var(--color-action-hover);
+  border-color: var(--color-action-hover);
+  color: var(--color-action-text);
 }
 
 /* ==========================================================================

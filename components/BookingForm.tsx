@@ -541,21 +541,21 @@ export default function BookingForm() {
         </div>
         <h2 className={styles.formTitle}>Keşif Randevusu & Teklif Formu</h2>
         <p className={styles.formSubtitle}>
-          3 adımda salon takvimini sorgulayın ve davetinize özel şeffaf bütçe teklifi alın.
+          Davet bilgilerinizi paylaşın, tarih ve teklif talebinizi iletin.
         </p>
         {selectedPackageBadge && (
           <div className={styles.selectedPackageAlert}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
               <CheckCircle2 size={15} style={{ color: 'var(--color-champagne, #B8956E)' }} />
               <span>
-                Seçilen Paket: <strong>{selectedPackageBadge}</strong>
+                Seçilen davet türü: <strong>{selectedPackageBadge}</strong>
               </span>
             </div>
             <button
               type="button"
               onClick={() => setSelectedPackageBadge(null)}
               className={styles.dismissBadgeBtn}
-              aria-label="Paket bildirimini kapat"
+              aria-label="Davet türü bildirimini kapat"
               title="Kapat"
             >
               <X size={13} />
@@ -582,7 +582,7 @@ export default function BookingForm() {
       <div className={styles.progressBarWrapper}>
         <div className={styles.stepsList}>
           {/* Step 1 */}
-          <div className={styles.stepItem}>
+          <div className={styles.stepItem} aria-current={currentStep === 1 ? 'step' : undefined}>
             <div
               className={`${styles.stepBadge} ${currentStep === 1
                   ? styles.stepBadgeActive
@@ -610,7 +610,7 @@ export default function BookingForm() {
           </div>
 
           {/* Step 2 */}
-          <div className={styles.stepItem}>
+          <div className={styles.stepItem} aria-current={currentStep === 2 ? 'step' : undefined}>
             <div
               className={`${styles.stepBadge} ${currentStep === 2
                   ? styles.stepBadgeActive
@@ -638,7 +638,7 @@ export default function BookingForm() {
           </div>
 
           {/* Step 3 */}
-          <div className={styles.stepItem}>
+          <div className={styles.stepItem} aria-current={currentStep === 3 ? 'step' : undefined}>
             <div
               className={`${styles.stepBadge} ${currentStep === 3 ? styles.stepBadgeActive : ''
                 }`}
@@ -891,7 +891,7 @@ export default function BookingForm() {
                     aria-haspopup="dialog"
                     aria-expanded={isCalendarOpen}
                   >
-                    <span style={{ color: selectedDate ? 'var(--color-anthracite)' : '#AAA49F' }}>
+                    <span style={{ color: selectedDate ? 'var(--color-anthracite)' : 'var(--color-text-muted)' }}>
                       {selectedDate ? formatDisplayDate(selectedDate) : 'Tarih seçmek için tıklayın'}
                     </span>
                     <CalendarIcon size={18} className={styles.dateIcon} />
@@ -969,6 +969,8 @@ export default function BookingForm() {
                               key={`day-${dayNum}`}
                               type="button"
                               disabled={isPast}
+                              aria-pressed={isSelected}
+                              aria-label={formatDisplayDate(dateObj)}
                               className={`${styles.calendarDay} ${isPast ? styles.dayDisabled : ''
                                 } ${isToday ? styles.dayToday : ''} ${isSelected ? styles.daySelected : ''
                                 } ${isWeekend ? styles.dayWeekend : ''}`}
@@ -1005,6 +1007,7 @@ export default function BookingForm() {
                 <button
                   type="button"
                   id="time-slot-gunduz"
+                  aria-pressed={timeSlot === 'gunduz'}
                   className={`${styles.segmentBtn} ${
                     timeSlot === 'gunduz' ? styles.segmentBtnActive : ''
                   }`}
@@ -1017,6 +1020,7 @@ export default function BookingForm() {
                 <button
                   type="button"
                   id="time-slot-aksam"
+                  aria-pressed={timeSlot === 'aksam'}
                   className={`${styles.segmentBtn} ${
                     timeSlot === 'aksam' ? styles.segmentBtnActive : ''
                   }`}
@@ -1116,6 +1120,7 @@ export default function BookingForm() {
                       className={`${styles.guestPresetBtn} ${
                         guestCount === preset.count ? styles.guestPresetBtnActive : ''
                       }`}
+                      aria-pressed={guestCount === preset.count}
                       onClick={() => animateToGuestCount(preset.count)}
                     >
                       {preset.label}

@@ -1,83 +1,150 @@
-.primary {
+.home {
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
+
+.wrap {
+  width: min(100%, 1310px);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 4.25rem);
+}
+
+.overview {
+  padding-block: clamp(2.75rem, 6vw, 5.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 2fr);
+  gap: 1.2rem clamp(1rem, 4vw, 4rem);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.overview h2, .album h2, .visit h2 {
+  margin: 0;
+  color: inherit;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+
+.overview h2 { font-size: clamp(1.75rem, 3vw, 2.6rem); line-height: 1.07; }
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.features dt { color: var(--color-text-secondary); font-size: .76rem; margin-bottom: .25rem; }
+.features dd { font-weight: 700; margin: 0; line-height: 1.35; }
+
+.album { padding-block: clamp(2.85rem, 8vw, 7.5rem); }
+
+.albumIntro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+  margin-bottom: clamp(1.2rem, 3.2vw, 2.5rem);
+}
+
+.album h2, .visit h2 { font-size: clamp(2.65rem, 6.25vw, 5.7rem); line-height: .99; }
+
+.album h2 em { font-weight: inherit; }
+.textLink, .appointment, .contact > a {
   display: inline-flex;
   align-items: center;
-  gap: .5rem;
+  gap: .55rem;
   min-height: 44px;
   font-weight: 700;
 }
 
-.primary {
-  padding: .65rem 1rem;
-  border-radius: 3px;
-  color: #241c15;
-  background: #e4c39c;
+.textLink {
+  padding-inline: .1rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
-.primary:hover { background: #f3d6b1; }
+.textLink:hover { border-bottom-color: currentColor; }
+.textLink svg { transition: transform .24s ease; }
+.textLink:hover svg { transform: translate(2px, -2px); }
 
-.galleryMedia {
-  position: relative;
-  overflow: clip;
-}
-
-.galleryMedia img { object-fit: cover; }
-
-.facts { border-bottom: 1px solid var(--color-border); }
-
-.facts dl {
+.spread {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-block: 0;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  grid-template-areas: "overview table" "overview stage";
+  align-items: stretch;
+  gap: clamp(.8rem, 2.4vw, 2rem);
 }
 
-.facts dl > div { padding: 1.3rem 1rem 1.3rem 0; }
-.facts dt { color: var(--color-text-secondary); font-size: .85rem; }
-.facts dd { margin: .15rem 0 0; font-weight: 700; }
-.section { padding-block: clamp(2rem, 5vw, 4rem); }
-.galleryCard { display: block; color: inherit; }
-.galleryCard > span { display: flex; justify-content: space-between; padding-block: .7rem; border-bottom: 1px solid var(--color-border); }
-.galleryMedia { aspect-ratio: 21 / 9; border-radius: .65rem; }
-.galleryMedia img { object-position: center 71%; transition: transform .45s ease; }
-.galleryCard:hover img { transform: scale(1.025); }
+.spread figure { margin: 0; min-width: 0; display: flex; flex-direction: column; }
+.overviewPhoto { grid-area: overview; }
+.tablePhoto { grid-area: table; }
+.stagePhoto { grid-area: stage; }
 
-.section h2, .visit h2 {
-  margin: 0;
-  font-size: clamp(2.1rem, 4.5vw, 4rem);
-  font-weight: 400;
-  line-height: 1.07;
-  text-wrap: balance;
+.photo {
+  position: relative;
+  aspect-ratio: 16 / 8;
+  flex: 1;
+  overflow: clip;
+  background: var(--color-border);
 }
 
-.gallerySection { background: var(--color-surface-subtle); }
-.gallerySection h2 { font-size: clamp(1.85rem, 3.4vw, 3rem); }
+.overviewPhoto .photo { aspect-ratio: 5 / 6; }
+.photo img { object-fit: cover; object-position: 50% 67%; }
+.spread figcaption { margin-top: .5rem; font-size: .8rem; color: var(--color-text-secondary); }
 
-.sectionHeading {
+.visit { background: var(--color-surface-subtle); color: var(--color-text-primary); }
+
+.visitLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, .85fr);
+  align-items: center;
+  gap: clamp(1.45rem, 6vw, 6rem);
+  padding-block: clamp(3rem, 7vw, 6.5rem);
+}
+
+.visitIntro p { margin: 1.05rem 0 0; max-width: 38ch; }
+
+.contact {
+  display: grid;
+  justify-items: start;
+  gap: .5rem;
+  padding-left: clamp(1rem, 3vw, 2.75rem);
+  border-left: 1px solid var(--color-border-accent);
+  font-style: normal;
+}
+
+.contact > div {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: .5rem 1rem;
-  margin-bottom: 1.5rem;
+  gap: .55rem;
+  align-items: flex-start;
 }
+.contact > div svg { flex-shrink: 0; margin-top: .15rem; }
+.contact p { margin: 0; }
+.contact a:hover { text-decoration: underline; text-underline-offset: .25em; }
 
-.visit {
-  padding-block: clamp(3rem, 7vw, 6rem);
-  background: #211e1a;
-  color: #f8f1e6;
+.contact .appointment {
+  padding: .5rem .85rem;
+  border-radius: var(--radius-xs);
 }
+.contact .appointment:hover { text-decoration: none; }
+.visit :is(a, button):focus-visible, .home .textLink:focus-visible { outline-color: var(--color-text-primary); }
 
-.visit h2 { color: inherit; }
-.visit p { color: #ded0c1; max-width: 44ch; margin: 1rem 0 1.5rem; }
-
-@media (max-width: 760px) {
-  .facts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .facts dl > div:nth-child(-n + 2) { border-bottom: 1px solid var(--color-border); }
+@media (max-width: 920px) {
+  .overview { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {
-  .galleryMedia { aspect-ratio: 3 / 2; }
+  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spread { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "overview overview" "table stage"; }
+  .spread .photo { aspect-ratio: 4 / 3; }
+  .overviewPhoto .photo { aspect-ratio: 5 / 4; }
+  .visitLayout { grid-template-columns: minmax(0, 1fr); }
+  .contact { padding-left: 0; padding-top: 1rem; border: 0; border-top: 1px solid var(--color-border-accent); }
 }
 
-.visit a:focus-visible {
-  outline-color: #f8f1e6;
+@media (prefers-reduced-motion: reduce) {
+  .textLink svg { transition: none; }
 }

@@ -1,56 +1,83 @@
-import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight } from 'lucide-react';
-import AtmosphereSwitcher from '@/components/AtmosphereSwitcher';
+import Link from 'next/link';
+import { ArrowUpRight, MapPin, Phone } from 'lucide-react';
 import CinematicHero from '@/components/CinematicHero';
-import receptionPhoto from '@/public/images/venue/kosk-ziyafet-masalari-ve-orkestra-gorunumu.webp';
+import panorama from '@/public/images/venue/kosk-balo-salonu-panoramik-oturma-duzeni.webp';
+import table from '@/public/images/venue/kosk-masa-duzeni-gold-vazo-samdan.webp';
+import stage from '@/public/images/venue/kosk-nikah-kursusu-ve-dans-pisti-acisi.webp';
 import styles from './page.module.css';
+
+const venueFeatures = [
+  { label: 'Kapasite', value: '1.000 kişilik' },
+  { label: 'Salon düzeni', value: 'Kolonsuz kapalı alan' },
+  { label: 'Tavan yüksekliği', value: '6,5 metre' },
+  { label: 'Misafirler için', value: 'Geniş özel otopark' },
+];
 
 export default function HomePage() {
   return (
-    <>
+    <div className={styles.home}>
       <CinematicHero />
 
-      <section id="salon-ozellikleri" className={styles.facts} aria-label="Salon özellikleri">
-        <dl className="container">
-          <div><dt>Kapasite</dt><dd>1.000 kişilik kapalı salon</dd></div>
-          <div><dt>Salon düzeni</dt><dd>Kolonsuz geniş alan</dd></div>
-          <div><dt>Tavan yüksekliği</dt><dd>6,5 metre</dd></div>
-          <div><dt>Otopark</dt><dd>Geniş özel otopark</dd></div>
-        </dl>
-      </section>
+      <div className={styles.wrap}>
+        <section className={styles.overview} id="salon-ozellikleri" aria-labelledby="overview-title">
+          <h2 id="overview-title">Köşk’ü keşfedin</h2>
+          <dl className={styles.features}>
+            {venueFeatures.map(({ label, value }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <section className={styles.gallerySection} aria-labelledby="gallery-title">
-        <div className={`container ${styles.section}`}>
-          <div className={styles.sectionHeading}>
-            <h2 id="gallery-title">Salondan kareler</h2>
+        <section className={styles.album} aria-labelledby="album-title">
+          <div className={styles.albumIntro}>
+            <h2 id="album-title">Sahneden <em>masalara</em></h2>
+            <Link href="/galeri" className={styles.textLink}>Tüm fotoğraflar <ArrowUpRight size={18} aria-hidden="true" /></Link>
           </div>
-          <Link href="/galeri" className={styles.galleryCard} aria-label="Fotoğraf galerisini aç">
-            <div className={styles.galleryMedia}>
-              <Image src={receptionPhoto} alt="Çiçeklerle süslenmiş davet masaları ve orkestra sahnesi"
-                fill loading="lazy" placeholder="blur" sizes="(max-width: 1200px) 100vw, 1120px" />
-            </div>
-            <span>Fotoğraf galerisini aç <ArrowUpRight size={17} aria-hidden="true" /></span>
-          </Link>
-        </div>
-      </section>
-
-      <section className={`container ${styles.section}`} aria-labelledby="atmosphere-title">
-        <div className={styles.sectionHeading}>
-          <h2 id="atmosphere-title">Salonun farklı atmosferleri</h2>
-        </div>
-        <AtmosphereSwitcher />
-      </section>
+          <div className={styles.spread}>
+            <figure className={styles.overviewPhoto}>
+              <div className={styles.photo}>
+                <Image src={panorama} alt="Köşk Düğün Salonu’nun panoramik oturma düzeni"
+                  fill loading="lazy" placeholder="blur" sizes="(max-width: 640px) 100vw, (max-width: 1300px) 56vw, 680px" />
+              </div>
+              <figcaption>Salonun genel görünümü</figcaption>
+            </figure>
+            <figure className={styles.tablePhoto}>
+              <div className={styles.photo}>
+                <Image src={table} alt="Sıcak aydınlatma altında çiçek vazosu ve beyaz sandalyeler"
+                  fill loading="lazy" placeholder="blur" sizes="(max-width: 640px) 50vw, (max-width: 1300px) 34vw, 415px" />
+              </div>
+              <figcaption>Masa düzeni</figcaption>
+            </figure>
+            <figure className={styles.stagePhoto}>
+              <div className={styles.photo}>
+                <Image src={stage} alt="Dans pistinden nikâh sahnesine bakış"
+                  fill loading="lazy" placeholder="blur" sizes="(max-width: 640px) 50vw, (max-width: 1300px) 34vw, 415px" />
+              </div>
+              <figcaption>Pist ve nikâh sahnesi</figcaption>
+            </figure>
+          </div>
+        </section>
+      </div>
 
       <section className={styles.visit} aria-labelledby="visit-title">
-        <div className="container">
-          <h2 id="visit-title">Salonu yerinde görün</h2>
-          <p>Davet tarihinizi paylaşın, müsaitliği öğrenin ve salonu gezmek için randevu isteyin.</p>
-          <Link href="/iletisim#randevu-formu" className={styles.primary}>
-            Ziyaret talebi oluştur <ArrowUpRight size={18} aria-hidden="true" />
-          </Link>
+        <div className={`${styles.wrap} ${styles.visitLayout}`}>
+          <div className={styles.visitIntro}>
+            <h2 id="visit-title">Köşk’te buluşalım.</h2>
+            <p>Salonu gezin, davet tarihinizi ve hazırlıklarınızı birlikte konuşalım.</p>
+          </div>
+          <address className={styles.contact}>
+            <div><MapPin size={20} aria-hidden="true" /><p>Gülveren, Kutluhan Sk. No: 2/2,<br />06960 Polatlı / Ankara</p></div>
+            <a href="tel:+905382969079"><Phone size={18} aria-hidden="true" /> 0538 296 90 79</a>
+            <Link href="/iletisim#randevu-formu" className={`btn-enquiry ${styles.appointment}`}>
+              Ziyaret talebi gönder <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </address>
         </div>
       </section>
-    </>
+    </div>
   );
 }

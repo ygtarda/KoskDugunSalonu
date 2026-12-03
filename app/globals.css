@@ -7,11 +7,13 @@
   --font-script: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
 
   /* 6-Color Curated Luxury Neutral Palette */
-  --color-sand: #FAF8F5;
+  --brand-sand: #FAF8F5;
+  --brand-anthracite: #2C2826;
+  --color-sand: var(--brand-sand);
   /* Kum Beyazı - Ana Zemin */
   --color-stone: #E8E4DF;
   /* Taş Gri - İkincil yüzey, nefes çizgileri, yer tutucu zemin */
-  --color-anthracite: #2C2826;
+  --color-anthracite: var(--brand-anthracite);
   /* İsli Antrasit - Birincil metin, başlıklar */
   --color-cashmere: #6F6965;
   /* Kaşmir Gri - İkincil metin, açıklamalar, ince bordürler */
@@ -32,6 +34,10 @@
   --color-text-secondary: #524C48;
   --color-text-muted: var(--color-cashmere);
 
+  --color-action-bg: var(--color-powder);
+  --color-action-text: var(--brand-anthracite);
+  --color-action-hover: color-mix(in srgb, var(--color-action-bg) 78%, var(--brand-sand));
+
   --color-accent-subtle: rgba(212, 181, 158, 0.16);
   --color-accent-glow: rgba(184, 149, 110, 0.22);
 
@@ -46,7 +52,7 @@
   --radius-md: 6px;
   --radius-lg: 8px;
 
-  --transition-smooth: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-smooth: transform .35s cubic-bezier(.16, 1, .3, 1), opacity .35s ease;
 
   /* Safe Area Insets for Modern Mobile Devices (iPhone Notch / Dynamic Island / Bottom Home Bar) */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -492,16 +498,34 @@ textarea:focus-visible {
 }
 
 .btn-primary {
-  background-color: var(--color-champagne);
-  color: #FFFFFF;
-  border-color: var(--color-champagne);
+  background-color: var(--color-action-bg);
+  color: var(--color-action-text);
+  border-color: var(--color-action-bg);
 }
 
 .btn-primary:hover {
-  background-color: #A3825C;
-  border-color: #A3825C;
+  background-color: var(--color-action-hover);
+  border-color: var(--color-action-hover);
+  color: var(--color-action-text);
   transform: translateY(-1px);
 }
+
+.btn-enquiry {
+  background: var(--brand-anthracite);
+  color: var(--brand-sand);
+}
+
+.btn-enquiry:hover {
+  background: var(--color-text-secondary);
+  color: var(--brand-sand);
+}
+
+html.dark .btn-enquiry {
+  background: var(--color-action-bg);
+  color: var(--color-action-text);
+}
+
+html.dark .btn-enquiry:hover { background: var(--color-action-hover); }
 
 .btn-outline {
   background-color: transparent;
@@ -537,7 +561,7 @@ html.dark .btn-outline:hover {
 
 .btn-text:hover {
   border-bottom-color: var(--color-champagne);
-  color: var(--color-champagne);
+  color: var(--color-text-primary);
 }
 
 /* Architectural Card Layout (Gölge yerine nefes çizgileri ve zemin ayrımı) */
@@ -815,7 +839,7 @@ div[class*="owner-panel"] {
 /* Tailwind CSS Utilities */
 @tailwind components;
 @tailwind utilities;
-html { scroll-padding-top: calc(84px + var(--safe-top)); }
+html { scroll-padding-top: calc(var(--site-header-height) + var(--safe-top) + .7rem); }
 html.dark { color-scheme: dark; }
 
 @media (max-width: 760px) {

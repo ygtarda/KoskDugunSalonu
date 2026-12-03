@@ -42,57 +42,115 @@
   line-height: 1.75;
 }
 
-.specsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.5rem;
+.venueSection,
+.airSection {
+  padding-block: clamp(2.75rem, 7vw, 6rem);
 }
 
-.specCard {
-  background: var(--color-surface);
-  border: 1px solid var(--color-stone);
-  border-left: 3.5px solid var(--color-champagne);
-  padding: 1.75rem 1.6rem;
-  border-radius: var(--radius-xs);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-  box-shadow: 0 4px 16px rgba(44, 40, 38, 0.03);
-}
-
-.specCard:hover {
-  transform: translateY(-3px);
-  border-color: var(--color-powder);
-  border-left-color: var(--color-champagne);
-  box-shadow: 0 8px 24px rgba(184, 149, 110, 0.1);
-}
-
-.specIcon {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-xs);
+.venueSection {
   background: var(--color-surface-subtle);
-  border: 1px solid var(--color-stone);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-champagne);
-  margin-bottom: 1.25rem;
 }
 
-.specTitle {
+.venueIntro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.25rem 2rem;
+  padding-bottom: clamp(1.25rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--color-border-accent);
+}
+
+.venueIntro h2,
+.airCopy h2 {
+  margin: 0;
+  color: var(--color-text-primary);
   font-family: var(--font-serif);
-  font-size: 1.3rem;
-  color: var(--color-anthracite);
-  margin-bottom: 0.65rem;
+  font-size: clamp(2rem, 5vw, 4.2rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.capacity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .8rem;
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.capacity strong {
+  font: 400 clamp(2.7rem, 6vw, 5rem)/.95 var(--font-serif);
+  color: var(--color-text-primary);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.venueGroups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  margin-top: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.venueGroup h3 {
+  margin: 0 0 .8rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
   font-weight: 500;
 }
 
-.specDesc {
-  font-size: 0.92rem;
-  color: var(--color-text-secondary);
-  line-height: 1.65;
+.venueGroup dl,
+.airDetails { margin: 0; }
+
+.venueGroup dl > div,
+.airDetails > div {
+  padding: .8rem 0;
+  border-top: 1px solid var(--color-border);
 }
 
-.deepDiveGrid,
+.venueGroup dt,
+.airDetails dt { color: var(--color-text-primary); font-weight: 700; }
+.venueGroup dd,
+.airDetails dd { margin: .25rem 0 0; color: var(--color-text-secondary); font-size: .92rem; }
+
+.airLayout {
+  display: grid;
+  grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr);
+  align-items: center;
+  gap: clamp(1.75rem, 6vw, 5rem);
+}
+
+.airCopy > p {
+  margin: 1rem 0 1.4rem;
+  max-width: 48ch;
+  color: var(--color-text-secondary);
+}
+
+.airFigure { margin: 0; }
+
+.airPhoto {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: clip;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+.airPhoto img { object-fit: cover; object-position: center 62%; }
+.airFigure figcaption { margin-top: .55rem; color: var(--color-text-secondary); font-size: .82rem; }
+
+@media (max-width: 780px) {
+  .airLayout { grid-template-columns: 1fr; }
+  .airPhoto { aspect-ratio: 4 / 3; }
+}
+
+@media (max-width: 640px) {
+  .venueGroups { grid-template-columns: 1fr; }
+}
+
 .deepDiveGridReversed {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -116,35 +174,6 @@
   color: var(--color-anthracite);
   margin-bottom: 1.25rem;
   font-weight: 400;
-}
-
-.problemSolutionBox {
-  margin-top: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.boxItem {
-  background: var(--color-surface);
-  border: 1px solid var(--color-stone);
-  border-left: 3px solid var(--color-powder);
-  padding: 1.5rem 1.8rem;
-  border-radius: var(--radius-xs);
-}
-
-.boxItem h4 {
-  font-family: var(--font-serif);
-  font-size: 1.18rem;
-  color: var(--color-anthracite);
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-}
-
-.boxItem p {
-  font-size: 0.94rem;
-  color: var(--color-text-secondary);
-  line-height: 1.65;
 }
 
 .suiteFeaturesList {
@@ -242,10 +271,6 @@
 }
 
 @media (max-width: 1024px) {
-  .specsGrid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .deepDiveGrid,
   .deepDiveGridReversed {
     grid-template-columns: 1fr;
     gap: 2.5rem;
@@ -253,10 +278,6 @@
 }
 
 @media (max-width: 640px) {
-  .specsGrid {
-    grid-template-columns: 1fr;
-  }
-
   .deepDiveContent {
     width: 100%;
     max-width: 100%;
