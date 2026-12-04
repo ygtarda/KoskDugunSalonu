@@ -1,3 +1,4 @@
+import ScrollRevealProvider from '@/components/ScrollRevealProvider';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -58,6 +59,7 @@ const blogSchema = {
 export default function RehberPage() {
   return (
     <div className={styles.rehberPage}>
+      <ScrollRevealProvider />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }}
@@ -239,12 +241,11 @@ export default function RehberPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
                   <Wind size={18} style={{ color: 'var(--color-champagne)' }} />
                   <h3 style={{ fontSize: '1.05rem', color: 'var(--color-anthracite)', margin: 0, fontWeight: 600 }}>
-                    2. Yüksek Tavan ve Endüstriyel Havalandırma
+                    2. Yüksek Tavan, Klima ve Pencereler
                   </h3>
                 </div>
                 <p style={{ fontSize: '0.92rem', color: 'var(--color-text-secondary)', lineHeight: '1.65', margin: 0 }}>
-                  1.000 kişinin bir arada olduğu bir gecede salonun oksijeni hızla tükenir. Tavan yüksekliği en az 5 metre olmalı 
-                  ve %100 taze hava beslemeli endüstriyel iklimlendirme santrali sürekli devrede kalmalıdır.
+                  Mekânı ziyaret ederken tavan yüksekliğini, klimaları ve pencerelerin açılıp açılmadığını kontrol edin.
                 </p>
               </div>
 
@@ -252,12 +253,11 @@ export default function RehberPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
                   <ShieldCheck size={18} style={{ color: 'var(--color-champagne)' }} />
                   <h3 style={{ fontSize: '1.05rem', color: 'var(--color-anthracite)', margin: 0, fontWeight: 600 }}>
-                    3. Otomatik Devreye Giren Jeneratör Altyapısı
+                    3. Elektrik Kesintilerine Hazırlık
                   </h3>
                 </div>
                 <p style={{ fontSize: '0.92rem', color: 'var(--color-text-secondary)', lineHeight: '1.65', margin: 0 }}>
-                  Beklenmedik bir şebeke arızasında salonun karanlıkta kalması ve müziğin durması kabustur. Otomatik devreye giren 
-                  kesintisiz jeneratör, hem ışık hem ses hem de klimaları saniyeler içinde devralmalıdır.
+                  Mekânda jeneratör olup olmadığını ve elektrik kesintisinde nasıl devreye alındığını sorun.
                 </p>
               </div>
 
@@ -265,12 +265,11 @@ export default function RehberPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
                   <Car size={18} style={{ color: 'var(--color-champagne)' }} />
                   <h3 style={{ fontSize: '1.05rem', color: 'var(--color-anthracite)', margin: 0, fontWeight: 600 }}>
-                    4. Salona Bitişik Otopark & Engelsiz Giriş
+                    4. Park İmkânı ve Salon Girişi
                   </h3>
                 </div>
                 <p style={{ fontSize: '0.92rem', color: 'var(--color-text-secondary)', lineHeight: '1.65', margin: 0 }}>
-                  Şehir merkezinde park yeri aramak davetlileri yorar. Salona özel geniş ve ücretsiz otopark ile yaşlı ya da 
-                  bebek arabalı konuklar için merdivensiz düz giriş konforun anahtarıdır.
+                  Konukların nerede park edebileceğini ve giriş güzergâhının ihtiyaçlarına uygunluğunu önceden kontrol edin.
                 </p>
               </div>
 
@@ -291,12 +290,11 @@ export default function RehberPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
                   <Sparkles size={18} style={{ color: 'var(--color-champagne)' }} />
                   <h3 style={{ fontSize: '1.05rem', color: 'var(--color-anthracite)', margin: 0, fontWeight: 600 }}>
-                    6. Menü Tadımı & Sıcak Servis Güvencesi
+                    6. Menü ve Servis Kapsamı
                   </h3>
                 </div>
                 <p style={{ fontSize: '0.92rem', color: 'var(--color-text-secondary)', lineHeight: '1.65', margin: 0 }}>
-                  Yemekli veya ikramlı davetlerde menülerin önceden tadılması, taze meşrubat ve hijyenik servis mutfağı olmazsa olmazdır. 
-                  Servis personelinin güler yüzlü ve kalabalık kadrolu olması gerekir.
+                  Menü seçeneklerini, ikram kapsamını ve servis saatlerini rezervasyon öncesinde netleştirin.
                 </p>
               </div>
             </div>

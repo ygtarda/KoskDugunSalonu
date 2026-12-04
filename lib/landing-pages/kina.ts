@@ -1,3 +1,4 @@
+import { venueParking, venueBridalRoom } from '@/lib/venue-details';
 import type { LandingPageData } from './types';
 
 export const kinaPage: LandingPageData = {
@@ -5,7 +6,7 @@ export const kinaPage: LandingPageData = {
   keyword: 'Polatlı kına gecesi salonu',
   metaTitle: 'Polatlı Kına Gecesi Salonu | 800 Kişilik Ferah Salon – Köşk',
   metaDescription:
-    'Polatlı kına gecesi salonu: 500–800 kişilik ferah salon, kadife kına tahtı, yöresel oyun havaları, gelin hazırlık odası ve otopark. Hemen randevu alın.',
+    'Polatlı kına gecesi salonu: 500–800 kişilik ferah salon, kadife kına tahtı, yöresel oyun havaları, gelin hazırlık odası ve salon önünde park imkânı. Hemen randevu alın.',
   keywords: [
     'Polatlı kına gecesi salonu',
     'Polatlı kına salonu',
@@ -36,7 +37,7 @@ export const kinaPage: LandingPageData = {
     { label: 'Kına Kapasitesi', value: '500 – 800 Kişi' },
     { label: 'Merasim', value: 'Kadife Kına Tahtı' },
     { label: 'Eğlence', value: 'Canlı Müzik & DJ' },
-    { label: 'Gelin Alanı', value: 'Özel Hazırlık Odası' },
+    { label: 'Gelin Alanı', value: 'Gelin Odası' },
   ],
   sections: [
     {
@@ -69,7 +70,7 @@ export const kinaPage: LandingPageData = {
     {
       h2: 'Kına Gecesi Davetlisi İçin Konfor',
       paragraphs: [
-        'Kına gecelerinde yaş aralığı geniştir: büyükanneler, anneler, teyzeler ve çocuklar aynı salonda buluşur. Engelsiz ve düz ayak giriş, salon bitişiğindeki geniş otopark ve dört mevsim çalışan iklimlendirme bu davetli kitlesi için önemlidir. Elektrik kesintisinde müzik ve aydınlatma aksamasın diye otomatik jeneratör devrededir.',
+        venueParking,
         'Gece boyunca ikram servisi, taze meşrubat ve pasta ile devam eder. Fotoğraf ve kamera ekibi, merasimin en duygusal anlarını kayıt altına alır. Kına paketinin kapsamını [hizmetler sayfasındaki kına bölümünde](/hizmetler#kina) görebilir, salonun ışıklı sahne görüntülerini ise [galeride](/galeri) inceleyebilirsiniz.',
       ],
     },
@@ -93,9 +94,9 @@ export const kinaPage: LandingPageData = {
         'Kına gecelerinde genellikle 500 ile 800 kişi arasında davetli ağırlanır. Davetli sayınız daha azsa salon, samimi bir ortam oluşacak şekilde düzenlenir.',
     },
     {
-      question: 'Gelin için ayrı bir hazırlık odası var mı?',
+      question: 'Gelin odası var mı?',
       answer:
-        'Evet. Gelin hanım ve ailesi için konforlu bir hazırlık ve dinlenme odası bulunur. Kına öncesi hazırlıklar kalabalık salondan ayrı, sakin bir alanda yapılabilir.',
+        venueBridalRoom,
     },
     {
       question: 'Kına gecesinde canlı müzik ve oyun havaları mümkün mü?',

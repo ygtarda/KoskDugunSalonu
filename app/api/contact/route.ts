@@ -1,3 +1,4 @@
+import { getBookingNameError } from '@/lib/booking-name';
 import { NextResponse } from 'next/server';
 import { sendNotificationEmail } from '@/lib/email';
 import { saveSubmission, getAllSubmissions, updateSubmissionEmailStatus } from '@/lib/submissions';
@@ -402,6 +403,9 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const nameError = getBookingNameError(typeof rawBody.fullName === 'string' ? rawBody.fullName : '');
+    if (nameError) return NextResponse.json({ error: nameError }, { status: 400 });
 
     const payloadData: BookingSubmissionPayload = {
       fullName: sanitizedFullName,

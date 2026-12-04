@@ -246,20 +246,21 @@ const PL_CSS = [
   ".pl-card[data-on='0'] .pl-print{transform:scale(.9);filter:saturate(.7) brightness(.96)}",
   ".pl-shot{position:relative;aspect-ratio:1;overflow:hidden;background:#d9d5cc}",
   ".pl-shot img, .pl-shot .pl-img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block;pointer-events:none}",
-  ".pl-note{height:46px;display:flex;align-items:center;justify-content:center;padding:0 6px;font:italic 400 15px/1.1 var(--font-serif, ui-serif),Georgia,'Times New Roman',serif;color:#3b3833;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+  ".pl-note{min-height:54px;display:grid;place-items:center;padding:8px 4px;text-align:center;font:italic 400 15px/1.2 var(--font-serif, ui-serif),Georgia,'Times New Roman',serif;color:#3b3833;text-wrap:balance;overflow-wrap:anywhere}",
   ".pl-peg{position:absolute;left:50%;top:0;width:10px;height:26px;margin-left:-5px;border-radius:2px;background:linear-gradient(90deg,#c9a67a,#e3c9a1 45%,#b8915f);box-shadow:0 2px 3px rgba(0,0,0,.25)}",
   ".pl-peg::after{content:'';position:absolute;left:4px;top:8px;width:2px;height:7px;background:rgba(80,60,30,.45);border-radius:1px}",
   ".pl-bar{position:absolute;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,90px);bottom:clamp(20px,4vh,44px);display:flex;align-items:center;gap:clamp(8px,2vw,16px);cursor:default;max-width:calc(100vw - 32px);box-sizing:border-box}",
   ".pl-cap{min-width:0;flex:1;overflow:hidden}",
   ".pl-cap>*{display:block;animation:pl-in .55s cubic-bezier(.2,.8,.2,1) both}",
-  ".pl-title{font:500 clamp(16px,2vw,24px)/1.15 var(--font-serif, ui-serif),Georgia,'Times New Roman',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-  ".pl-sub{margin-top:4px;font:400 13px/1.4 var(--font-sans, ui-sans-serif),system-ui,sans-serif;color:var(--pl-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+  ".pl-title{font:500 clamp(16px,2vw,24px)/1.15 var(--font-serif, ui-serif),Georgia,'Times New Roman',serif;overflow-wrap:anywhere}",
+  ".pl-sub{margin-top:4px;font:400 13px/1.4 var(--font-sans, ui-sans-serif),system-ui,sans-serif;color:var(--pl-muted);overflow-wrap:anywhere}",
   ".pl-count{font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:var(--pl-muted);flex-shrink:0}",
   ".pl-count b{color:var(--pl-ink);font-weight:500}",
   ".pl-btn{appearance:none;width:44px;height:44px;min-width:44px;min-height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--pl-line);background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;transition:background .2s ease,color .2s ease}",
   ".pl-btn:hover{background:var(--pl-ink);color:var(--pl-bg)}",
   ".pl-btn:focus-visible{outline:2px solid var(--pl-ink);outline-offset:2px}",
   ".pl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
+  "@media (max-width:560px){.pl-bar{display:grid;grid-template-columns:1fr auto auto}.pl-cap{grid-column:1/-1}}",
   "@keyframes pl-in{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}",
   "@media (prefers-reduced-motion:reduce){.pl-cap>*{animation:none}.pl-print{transition:none}}",
 ].join('\n');
@@ -286,7 +287,6 @@ export default function PolaroidLineCarousel({
   const [dragging, setDragging] = React.useState(false);
   const [size, setSize] = React.useState({ w: 1200, h: 800, cw: cardWidth });
   const rootRef = React.useRef(null as HTMLDivElement | null);
-  const pathRef = React.useRef(null as SVGPathElement | null);
   const cards = React.useRef([] as (HTMLDivElement | null)[]);
   const sim = React.useRef({ off: 0, vel: 0, target: 0, a: [] as number[], w: [] as number[] });
   const drag = React.useRef(null as null | { x: number; off: number; lx: number; lt: number; v: number; moved: boolean });
@@ -372,7 +372,6 @@ export default function PolaroidLineCarousel({
         el.style.transform = 'translate(' + (x - cw / 2).toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + a.toFixed(4) + 'rad)';
         el.style.zIndex = String(i === near ? n + 1 : n - Math.abs(i - near));
       }
-      pathRef.current?.setAttribute('d', 'M0 ' + y0 + ' Q' + w / 2 + ' ' + (y0 + 2 * o.sag) + ' ' + w + ' ' + y0);
       if (near !== activeRef.current) {
         activeRef.current = near;
         setActive(near);
@@ -455,6 +454,8 @@ export default function PolaroidLineCarousel({
   };
 
   const s = slides[active] || {};
+  const ropeY = topOffset ?? Math.max(25, Math.min(50, size.h * 0.08));
+  const ropePath = `M0 ${ropeY} Q${size.w / 2} ${ropeY + 2 * sag} ${size.w} ${ropeY}`;
 
   return (
     <div
@@ -482,7 +483,7 @@ export default function PolaroidLineCarousel({
     >
       <style dangerouslySetInnerHTML={{ __html: PL_CSS }} />
       <svg className="pl-string" aria-hidden="true">
-        <path ref={pathRef} fill="none" stroke={string} strokeWidth="1.5" />
+        <path d={ropePath} fill="none" stroke={string} strokeWidth="1.5" />
       </svg>
       {slides.map((sl, i) => (
         <div key={i} className="pl-card" data-i={i} data-on={i === active ? '1' : '0'} ref={(el) => void (cards.current[i] = el)} aria-hidden={i === active ? undefined : true}>
@@ -495,6 +496,8 @@ export default function PolaroidLineCarousel({
                     src={srcs[i]}
                     alt={sl.alt || sl.title || ''}
                     draggable={false}
+                    loading="lazy"
+                    decoding="async"
                     style={{ objectPosition: sl.objectPosition || 'center' }}
                   />
                 ) : (
@@ -502,8 +505,8 @@ export default function PolaroidLineCarousel({
                     src={srcs[i]}
                     alt={sl.alt || sl.title || ''}
                     fill
-                    sizes="(max-width: 768px) 240px, 320px"
-                    loading={Math.abs(i - active) <= 3 ? 'eager' : 'lazy'}
+                    sizes={`${Math.max(1, size.cw - 20)}px`}
+                    loading="lazy"
                     placeholder={sl.blurDataURL ? 'blur' : 'empty'}
                     blurDataURL={sl.blurDataURL}
                     draggable={false}

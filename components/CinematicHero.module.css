@@ -169,6 +169,11 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+@media (min-width: 1025px) {
+  .foldLeft,
+  .foldRight { width: clamp(36rem, 60vw, 72rem); }
+}
+
 @media (max-width: 1024px) {
   .foldLeft { left: -22%; top: -29%; }
   .foldRight { right: -27%; bottom: -27%; }

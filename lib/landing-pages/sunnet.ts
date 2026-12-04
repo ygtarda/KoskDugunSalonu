@@ -1,3 +1,4 @@
+import { venueParking, venueAir, venueGenerator } from '@/lib/venue-details';
 import type { LandingPageData } from './types';
 
 export const sunnetPage: LandingPageData = {
@@ -5,7 +6,7 @@ export const sunnetPage: LandingPageData = {
   keyword: 'Polatlı sünnet düğünü salonu',
   metaTitle: 'Polatlı Sünnet Düğünü Salonu | Köşk Düğün Salonu Polatlı',
   metaDescription:
-    'Polatlı sünnet düğünü salonu: 500–1.000 kişilik kolonsuz salon, sünnet tahtı, karşılama sahnesi, canlı orkestra, geleneksel ikram, geniş otopark. Randevu alın.',
+    'Polatlı sünnet düğünü salonu: 500–1.000 kişilik kolonsuz salon, sünnet tahtı, karşılama sahnesi, canlı orkestra, geleneksel ikram, salon önünde park imkânı. Randevu alın.',
   keywords: [
     'Polatlı sünnet salonu',
     'Polatlı sünnet düğünü salonu',
@@ -43,7 +44,7 @@ export const sunnetPage: LandingPageData = {
       h2: 'Sünnet Şölenlerinin Kendine Özgü İhtiyaçları',
       paragraphs: [
         'Sünnet düğünlerinde davetli listesi çoğu zaman düğünle yarışacak kadar kalabalıktır; çünkü aile, akraba ve komşuların neredeyse tamamı davet edilir. Ancak düğünden farklı olarak salonda çok sayıda çocuk bulunur, ikram servisinin kalabalık bir masaya hızlı yetişmesi gerekir ve tören merkezindeki çocuğun gün boyu rahat ettirilmesi önceliklidir. Bu yüzden salon seçimi, yalnızca kapasiteyle değil, yerleşimin güvenliğiyle de ilgilidir.',
-        'Köşk’ün kolonsuz ve geniş aralıklı yerleşimi, çocukların masalar arasında güvenle dolaşabilmesine imkân verir; kolon ya da dar geçit riski yoktur. Yüksek tavan ve düzenli havalandırma, çocuklu ve kalabalık bir salonda hava kalitesinin düşmesini önler. Salonun genel mimarisini [salon sayfamızdan](/salon) inceleyebilirsiniz.',
+        venueAir,
       ],
     },
     {
@@ -63,14 +64,14 @@ export const sunnetPage: LandingPageData = {
       h2: 'İkram ve Menü Seçenekleri',
       paragraphs: [
         'Sünnet şölenlerinde yemek, geleneksel davetin bir parçasıdır. Yemekli (kavurma veya tavuk) seçenekler ile pastalı ikram arasında ailenin bütçesine ve beklentisine uygun olanı seçebilirsiniz. Kalabalık bir davette servisin hızlı ve düzenli olması için masa planı ve servis akışı birlikte kurgulanır; böylece son masadaki misafir de ilk masadaki kadar çabuk ağırlanır.',
-        'Çocuklara uygun ikram seçenekleri ve taze meşrubat servisi de planlanabilir. İkram düzeni ve menü tadımı hakkındaki ayrıntıları keşif randevusunda birlikte konuşuruz.',
+        'Davetiniz için sunulan yemek ve ikram seçeneklerini görüşmek üzere bizimle iletişime geçebilirsiniz.',
       ],
     },
     {
       h2: 'Kalabalık Davetliler İçin Otopark ve Erişim',
       paragraphs: [
-        'Sünnet düğünlerinde onlarca araç aynı anda gelir. Salonun bitişiğindeki geniş özel otopark sayesinde park sorunu yaşanmaz. Düz ayak ve engelsiz giriş, yaşlı ve bebek arabalı aileler ile tekerlekli sandalye kullanan misafirler için rahat bir erişim sağlar.',
-        'Elektrik kesintisi riskine karşı otomatik jeneratör sistemi devrede olduğundan tören ve müzik hiçbir koşulda yarıda kalmaz. Paket kapsamı için [hizmetler sayfasındaki sünnet bölümüne](/hizmetler#sunnet) bakabilirsiniz.',
+        venueParking,
+        venueAir + ' ' + venueGenerator,
       ],
     },
     {

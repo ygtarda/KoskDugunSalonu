@@ -337,8 +337,8 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
                     <strong className={styles.statPillVal}>Yüksek & Ferah</strong>
                   </div>
                   <div className={styles.statPill}>
-                    <span className={styles.statPillLabel}>Otopark</span>
-                    <strong className={styles.statPillVal}>Geniş & Rahat</strong>
+                    <span className={styles.statPillLabel}>Park</span>
+                    <strong className={styles.statPillVal}>Salon önü</strong>
                   </div>
                 </div>
 

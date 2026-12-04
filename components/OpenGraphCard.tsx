@@ -314,7 +314,7 @@ export function OpenGraphCard({
             <svg width="10" height="10" viewBox="0 0 10 10" style={{ marginRight: 8 }}>
               <path d="M5 0 L10 5 L5 10 L0 5 Z" fill="#B8956E" />
             </svg>
-            Yüksek Tavan & Havalandırma
+            Yüksek Tavan & Klima
           </div>
           <div
             style={{

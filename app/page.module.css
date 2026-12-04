@@ -39,7 +39,7 @@
 .features dt { color: var(--color-text-secondary); font-size: .76rem; margin-bottom: .25rem; }
 .features dd { font-weight: 700; margin: 0; line-height: 1.35; }
 
-.album { padding-block: clamp(2.85rem, 8vw, 7.5rem); }
+.album { padding-block: clamp(2rem, 5vw, 4rem); }
 
 .albumIntro {
   display: flex;
@@ -47,12 +47,12 @@
   align-items: end;
   justify-content: space-between;
   gap: .6rem 1rem;
-  margin-bottom: clamp(1.2rem, 3.2vw, 2.5rem);
+  margin-bottom: clamp(.85rem, 2vw, 1.4rem);
 }
 
-.album h2, .visit h2 { font-size: clamp(2.65rem, 6.25vw, 5.7rem); line-height: .99; }
+.album h2 { font-size: clamp(1.85rem, 4vw, 3.25rem); line-height: 1.08; }
+.visit h2 { font-size: clamp(2.65rem, 6.25vw, 5.7rem); line-height: .99; }
 
-.album h2 em { font-weight: inherit; }
 .textLink, .appointment, .contact > a {
   display: inline-flex;
   align-items: center;
@@ -72,8 +72,8 @@
 
 .spread {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-  grid-template-areas: "overview table" "overview stage";
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: "overview table stage";
   align-items: stretch;
   gap: clamp(.8rem, 2.4vw, 2rem);
 }
@@ -85,13 +85,13 @@
 
 .photo {
   position: relative;
-  aspect-ratio: 16 / 8;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-sm);
   flex: 1;
   overflow: clip;
   background: var(--color-border);
 }
 
-.overviewPhoto .photo { aspect-ratio: 5 / 6; }
 .photo img { object-fit: cover; object-position: 50% 67%; }
 .spread figcaption { margin-top: .5rem; font-size: .8rem; color: var(--color-text-secondary); }
 
@@ -137,16 +137,17 @@
 }
 
 @media (max-width: 640px) {
-  .overview { padding-block: 2.1rem; gap: 1rem; }
+  .overview { padding-block: var(--mobile-section-space); gap: 1rem; }
+  .overview h2, .album h2, .visit h2 { font-size: var(--mobile-section-title); line-height: 1.1; }
   .features { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1rem; }
   .features > div { border-top: 1px solid var(--color-border); padding-block: .6rem; }
-  .album { padding-block: 2.5rem; }
+  .album { padding-block: var(--mobile-section-space); }
   .albumIntro { align-items: flex-start; flex-direction: column; gap: .35rem; margin-bottom: 1rem; }
   .spread { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "overview overview" "table stage"; gap: 1rem .7rem; }
-  .spread .photo { aspect-ratio: 4 / 5; }
-  .spread .overviewPhoto .photo { aspect-ratio: 4 / 3; }
+  .spread .photo { aspect-ratio: 4 / 3; }
+  .spread .overviewPhoto .photo { aspect-ratio: 16 / 9; }
   .spread figcaption { line-height: 1.35; }
-  .visitLayout { grid-template-columns: minmax(0, 1fr); padding-block: 2.45rem; }
+  .visitLayout { grid-template-columns: minmax(0, 1fr); padding-block: var(--mobile-section-space); }
   .contact { padding-left: 0; padding-top: .75rem; border: 0; border-top: 1px solid var(--color-border-accent); }
   .contact .appointment { width: 100%; min-height: 48px; justify-content: space-between; }
 }

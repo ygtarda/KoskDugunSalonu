@@ -3,12 +3,15 @@
    Polatlı Köşk Düğün Salonu
    ========================================================================== */
 
+.formContainer,
+.successCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--contact-card-padding);
+}
+
 .formContainer {
-  background: var(--color-surface, #FFFFFF);
-  border: 1px solid var(--color-stone, #E8E4DF);
-  border-radius: var(--radius-md, 6px);
-  box-shadow: 0 10px 30px rgba(44, 40, 38, 0.05);
-  padding: clamp(1.75rem, 2.5vw, 2.25rem);
   position: relative;
   height: 100%; /* Sol kartla tam eşit yükseklik */
   min-height: 560px; /* Form boyutunun adımlarda asla bozulmaması için taban yükseklik */
@@ -20,44 +23,27 @@
 }
 
 /* Form Header */
-.formHeader {
-  margin-bottom: 1.25rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--color-stone, #E8E4DF);
+.formHeader,
+.successHeader {
+  margin-bottom: var(--contact-card-heading-gap);
+  padding-bottom: var(--contact-card-heading-gap);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.formEyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-champagne, #B8956E);
-  margin-bottom: 0.35rem;
-}
-
-.eyebrowDot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background-color: var(--color-champagne, #B8956E);
-}
-
-.formTitle {
+.formTitle,
+.successTitle {
+  margin: 0 0 .35rem;
+  color: var(--color-text-primary);
   font-family: var(--font-serif);
-  font-size: clamp(1.45rem, 2vw, 1.85rem);
+  font-size: var(--contact-card-title);
   font-weight: 500;
-  color: var(--color-anthracite, #2C2826);
   line-height: 1.25;
-  margin-bottom: 0.35rem;
-  letter-spacing: -0.01em;
 }
 
 .formSubtitle {
-  font-size: 0.88rem;
-  color: var(--color-text-secondary, #524C48);
+  margin: 0;
+  font-size: .9rem;
+  color: var(--color-text-secondary);
   line-height: 1.5;
 }
 
@@ -115,87 +101,74 @@
 /* ==========================================================================
    3-Step Progress Indicator
    ========================================================================== */
-.progressBarWrapper {
-  margin-bottom: 1.75rem;
-}
-
 .stepsList {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .3rem;
+  margin: 0 0 clamp(1.15rem, 3vw, 1.65rem);
+  padding: .3rem;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
 }
 
 .stepItem {
   display: flex;
   align-items: center;
-  gap: 0.60rem;
-  position: relative;
-  z-index: 2;
-  background: var(--color-surface, #FFFFFF);
-  padding: 0 0.25rem;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: .84rem;
+  font-weight: 600;
 }
 
 .stepBadge {
-  width: 30px;
-  height: 30px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  height: 22px;
+  border: 1px solid var(--color-border);
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.80rem;
-  font-weight: 600;
-  border: 1.5px solid var(--color-stone, #E8E4DF);
-  background: var(--color-surface-subtle, #F4F1EC);
-  color: var(--color-cashmere, #7A7471);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.stepBadgeActive {
+.stepItem[aria-current="step"] {
   background: var(--color-action-bg);
-  border-color: var(--color-action-bg);
   color: var(--color-action-text);
-  box-shadow: 0 4px 10px rgba(184, 149, 110, 0.3);
 }
 
-.stepBadgeCompleted {
-  background: var(--color-anthracite, #2C2826);
-  border-color: var(--color-anthracite, #2C2826);
-  color: #FFFFFF;
+.stepItem[aria-current="step"] .stepBadge {
+  border-color: currentColor;
 }
 
-.stepTextWrapper {
-  display: flex;
-  flex-direction: column;
+.stepItem[data-completed] {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
 }
 
-.stepTitle {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--color-anthracite, #2C2826);
+.stepItem[data-completed] .stepBadge { border-color: transparent; }
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
-.stepTitleActive {
-  color: var(--color-champagne, #B8956E);
-}
-
-/* Connecting Line between steps */
-.stepConnector {
-  flex: 1;
-  height: 2px;
-  background: var(--color-stone, #E8E4DF);
-  margin: 0 0.5rem;
-  position: relative;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.stepConnectorFill {
-  height: 100%;
-  background: var(--color-champagne, #B8956E);
-  transform-origin: left;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+.stepHeading {
+  margin: 0 0 .85rem;
+  color: var(--color-text-primary);
+  font: 500 clamp(1.15rem, 2.2vw, 1.45rem)/1.2 var(--font-serif);
+  scroll-margin-top: calc(var(--site-header-height) + var(--safe-top) + 1rem);
 }
 
 /* ==========================================================================
@@ -229,9 +202,36 @@
 /* ==========================================================================
    Clear & Robust Field Layout (No Label Overlaps)
    ========================================================================== */
+.contactFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .95rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.contactFields .fieldGroup { margin: 0; min-width: 0; }
+.nameField { grid-column: 1 / -1; }
+
+.optionalLabel {
+  color: var(--color-text-secondary);
+  font-size: .75rem;
+  font-weight: 400;
+}
+
+.fieldIcon {
+  position: absolute;
+  inset-inline-start: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.contactInput .textInput { padding-inline-start: 2.5rem; }
+
 .fieldGridDouble {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.15rem;
 }
 
@@ -329,14 +329,14 @@
 
 .selectTrigger {
   width: 100%;
-  height: 48px;
+  height: 50px;
   padding: 0 2.5rem 0 1rem;
   font-size: 0.92rem;
   font-family: var(--font-sans);
   color: var(--color-anthracite, #2C2826);
-  background: var(--color-surface, #FFFFFF);
-  border: 1px solid var(--color-stone, #E8E4DF);
-  border-radius: var(--radius-xs, 2px);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -420,14 +420,14 @@
 
 .dateTrigger {
   width: 100%;
-  height: 48px;
+  height: 50px;
   padding: 0 2.5rem 0 1rem;
   font-size: 0.92rem;
   font-family: var(--font-sans);
   color: var(--color-anthracite, #2C2826);
-  background: var(--color-surface, #FFFFFF);
-  border: 1px solid var(--color-stone, #E8E4DF);
-  border-radius: var(--radius-xs, 2px);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -799,9 +799,9 @@
   font-size: 0.92rem;
   font-family: var(--font-sans);
   color: var(--color-anthracite, #2C2826);
-  background: var(--color-surface, #FFFFFF);
-  border: 1px solid var(--color-stone, #E8E4DF);
-  border-radius: var(--radius-xs, 2px);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   resize: vertical;
   line-height: 1.55;
   transition: opacity .2s ease;
@@ -845,8 +845,12 @@
 }
 
 .previewItem {
-  font-size: 0.82rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: .82rem;
 }
+
+.previewDate { grid-column: 1 / -1; }
 
 .previewLabel {
   color: var(--color-cashmere, #7A7471);
@@ -864,82 +868,50 @@
    ========================================================================== */
 .stepActions {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: auto; /* Butonları hep en alta kilitler */
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--color-stone, #E8E4DF);
+  gap: .7rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
 }
 
-.btnBack {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.70rem 1.25rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--color-anthracite, #2C2826);
-  background: var(--color-surface-subtle, #F4F1EC);
-  border: 1px solid var(--color-stone, #E8E4DF);
-  border-radius: var(--radius-xs, 2px);
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-  font-family: var(--font-sans);
-}
-
-.btnBack:hover {
-  background-color: var(--color-stone, #E8E4DF);
-}
-
-.btnNext {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  padding: 0.70rem 1.5rem;
-  font-size: 0.90rem;
-  font-weight: 600;
-  color: var(--color-action-text);
-  background: var(--color-action-bg);
-  border: 1px solid var(--color-action-bg);
-  border-radius: var(--radius-xs, 2px);
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(184, 149, 110, 0.25);
-  transition: transform 0.2s ease, opacity 0.2s ease;
-  font-family: var(--font-sans);
-  margin-left: auto;
-}
-
-.btnNext:hover {
-  background-color: var(--color-action-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(184, 149, 110, 0.35);
-}
-
+.btnBack,
+.btnNext,
 .submitBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.70rem 1.5rem;
-  font-size: 0.90rem;
-  font-weight: 600;
-  color: var(--color-action-text);
-  background: var(--color-action-bg);
-  border: 1px solid var(--color-action-bg);
-  border-radius: var(--radius-xs, 2px);
+  gap: .55rem;
+  min-height: 48px;
+  padding: .65rem .9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font: 700 .88rem/1.3 var(--font-sans);
+  text-align: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(184, 149, 110, 0.25);
-  transition: transform 0.2s ease, opacity 0.2s ease;
-  font-family: var(--font-sans);
-  margin-left: auto;
 }
 
-.submitBtn:hover:not(:disabled) {
-  background-color: var(--color-action-hover);
-  transform: translateY(-1px);
+.btnBack {
+  color: var(--color-text-primary);
+  background: var(--color-surface);
 }
+.btnBack:hover { background: var(--color-surface-subtle); }
+
+.btnNext,
+.submitBtn {
+  flex: 1;
+  justify-content: space-between;
+  padding-inline: 1rem;
+  color: var(--color-bg);
+  background: var(--color-text-primary);
+  border-color: transparent;
+}
+
+.btnNext:hover,
+.submitBtn:hover:not(:disabled) {
+  background: var(--color-text-secondary);
+}
+
+.stepActions svg { flex-shrink: 0; }
 
 .submitBtn:disabled {
   opacity: 0.8;
@@ -974,135 +946,94 @@
    Receipt Card (Success State - Tam Yükseklikte Ortalı)
    ========================================================================== */
 .successCard {
-  background: var(--color-surface, #FFFFFF);
-  border: 1px solid var(--color-stone, #E8E4DF);
-  border-top: 3px solid var(--color-champagne, #B8956E);
-  border-radius: var(--radius-md, 6px);
-  padding: clamp(1.75rem, 3vw, 2.5rem);
-  text-align: center;
-  height: 100%;
-  min-height: 560px;
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
-  justify-content: center;
+  animation: stepFadeIn .35s ease;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .successCard,
+  .stepContent { animation: none; }
+}
+
+.successHeader {
+  display: flex;
   align-items: center;
-  animation: stepFadeIn 0.35s ease;
-  box-sizing: border-box;
+  gap: .75rem;
 }
 
 .successIconWrapper {
-  width: 60px;
-  height: 60px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
   border-radius: 50%;
-  background: rgba(184, 149, 110, 0.12);
-  border: 2px solid var(--color-powder, #D4B59E);
-  color: var(--color-champagne, #B8956E);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 1.15rem;
+  background: var(--color-accent-subtle);
+  color: var(--color-text-primary);
 }
 
-.successTitle {
-  font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 2.2vw, 1.95rem);
-  font-weight: 500;
-  color: var(--color-anthracite, #2C2826);
-  margin-bottom: 0.45rem;
-}
+.successTitle { margin-bottom: 0; }
 
 .successSubtitle {
-  font-size: 0.94rem;
-  color: var(--color-text-secondary, #524C48);
-  max-width: 480px;
-  margin: 0 auto 1.5rem auto;
+  margin: 0 0 1.25rem;
+  color: var(--color-text-secondary);
   line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .receiptBox {
-  background: var(--color-surface-subtle, #F4F1EC);
-  border: 1px dashed var(--color-powder, #D4B59E);
-  border-radius: var(--radius-sm, 4px);
-  padding: 1.25rem;
-  width: 100%;
-  max-width: 440px;
-  margin: 0 auto 1.5rem auto;
-  text-align: left;
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: clamp(.85rem, 2vw, 1.2rem);
 }
 
-.receiptTitle {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-cashmere, #7A7471);
-  margin-bottom: 0.75rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--color-stone, #E8E4DF);
-}
+.receiptTitle { margin-bottom: .55rem; font-size: .9rem; font-weight: 700; }
 
 .receiptGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.65rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem 1rem;
+  margin: 0;
 }
+.receiptGrid > div { border-top: 1px solid var(--color-border); padding-top: .6rem; }
+.receiptLabel { font-size: .78rem; color: var(--color-text-secondary); }
+.receiptValue { margin: .15rem 0 0; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
 
-.receiptLabel {
-  font-size: 0.70rem;
-  color: var(--color-cashmere, #7A7471);
-  display: block;
+.receiptActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  margin-top: auto;
+  padding-top: 1rem;
 }
-
-.receiptValue {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--color-anthracite, #2C2826);
-}
-
-.whatsappForwardBtn {
-  display: inline-flex;
+.receiptActions :is(a, button) {
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  background: var(--color-action-bg);
-  color: var(--color-action-text);
-  padding: 0.65rem 1.4rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  border-radius: var(--radius-xs, 2px);
+  gap: .45rem;
+  min-height: 48px;
+  padding: .65rem .6rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  font: 700 .87rem/1.3 var(--font-sans);
+  text-align: center;
   text-decoration: none;
-  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.28);
-  transition: transform 0.2s ease, opacity 0.2s ease;
-  margin-bottom: 1rem;
-}
-
-.whatsappForwardBtn:hover {
-  background: var(--color-action-hover);
-  transform: translateY(-1px);
-}
-
-.resetBtn {
-  background: var(--color-surface, #FFFFFF);
-  border: 1.5px solid var(--color-champagne, #B8956E);
-  color: var(--color-anthracite, #2C2826);
-  padding: 0.7rem 1.4rem;
-  font-size: 0.86rem;
-  font-weight: 600;
-  border-radius: var(--radius-xs, 4px);
   cursor: pointer;
-  transition: transform 0.25s ease, opacity 0.25s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0.5rem auto 0 auto;
-  box-shadow: 0 2px 6px rgba(44, 40, 38, 0.05);
 }
+.receiptActions svg { flex: none; }
+.receiptActions .resetBtn {
+  border-color: var(--color-border-accent);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+}
+.receiptActions .resetBtn:hover { background: var(--color-accent-subtle); }
+.receiptActions :is(a, button):focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
 
-.resetBtn:hover {
-  background-color: var(--color-action-bg);
-  color: var(--color-action-text);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(184, 149, 110, 0.25);
+@media (max-width: 520px) {
+  .receiptActions { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
 }
 
 .submitErrorAlert {
@@ -1225,27 +1156,9 @@
     min-height: 36px;
   }
 
-  .stepActions {
-    flex-direction: column;
-    gap: 0.75rem;
-    width: 100%;
-  }
-
-  .btnBack,
-  .btnNext,
-  .submitBtn,
-  .actionBtnPrev,
-  .actionBtnNext,
-  .actionBtnSubmit {
-    width: 100%;
-    min-height: 48px;
-    margin-left: 0;
-    justify-content: center;
-    box-sizing: border-box;
-  }
-
-  .stepItem { flex-direction: column; gap: .3rem; }
-  .stepConnector { align-self: flex-start; margin-top: 15px; }
+  .contactFields { grid-template-columns: minmax(0, 1fr); }
+  .stepItem { gap: .25rem; font-size: .76rem; }
+  .stepBadge { flex-basis: 19px; height: 19px; }
 
   .capacityTiers {
     grid-template-columns: 1fr;
@@ -1257,7 +1170,6 @@
   }
 
   .formContainer {
-    padding: 1.25rem 0.85rem;
     min-height: auto;
   }
 }
@@ -1287,18 +1199,12 @@
 /* ==========================================================================
    Comprehensive Dark Mode Rules for Booking Form
    ========================================================================== */
-:global(html.dark) .formContainer {
-  background: var(--color-surface);
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-}
-
-:global(html.dark) .textInput,
+:global(html.dark) .textInput:not(.inputValid),
 :global(html.dark) .dateTrigger,
 :global(html.dark) .selectTrigger {
-  background: var(--color-surface);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: var(--color-anthracite);
+  background: var(--color-surface-subtle);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
 }
 
 :global(html.dark) .textInput:focus,
@@ -1408,17 +1314,6 @@
 
 :global(html.dark) .dayDisabled {
   color: #55504C;
-}
-
-:global(html.dark) .resetBtn {
-  background: var(--color-surface);
-  border-color: var(--color-champagne);
-  color: var(--color-anthracite);
-}
-
-:global(html.dark) .resetBtn:hover {
-  background-color: var(--color-champagne);
-  color: #12100F;
 }
 
 :global(html.dark) .receiptCard,

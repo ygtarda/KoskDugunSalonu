@@ -1,3 +1,4 @@
+import { venueParking, venueAir, venueGenerator, venueBridalRoom } from '@/lib/venue-details';
 import type { LandingPageData } from './types';
 
 export const dugunPage: LandingPageData = {
@@ -5,24 +6,24 @@ export const dugunPage: LandingPageData = {
   keyword: 'Polatlı düğün salonu',
   metaTitle: 'Polatlı Düğün Salonu | 1.000 Kişilik Kapalı Salon – Köşk',
   metaDescription:
-    'Polatlı düğün salonu arayanlar için 1.000 kişilik kolonsuz, yüksek tavanlı, otoparklı kapalı salon. Kapasite, hizmet kapsamı, SSS ve keşif randevusu alın.',
+    'Polatlı düğün salonu arayanlar için 1.000 kişilik kolonsuz, yüksek tavanlı, önünde park imkânı olan kapalı salon. Kapasite, hizmet kapsamı, SSS ve keşif randevusu alın.',
   keywords: [
     'Polatlı düğün salonu',
     'Polatlı düğün mekanı',
     'Polatlı kapalı düğün salonu',
     'Polatlı 1000 kişilik düğün salonu',
     'Polatlı düğün salonu fiyatları',
-    'Polatlı otoparklı düğün salonu',
+    'Polatlı park imkânı olan düğün salonu',
     'Polatlı düğün salonu önerileri',
   ],
   ogTitle: 'Polatlı Düğün Salonu',
-  ogSubtitle: '1.000 kişilik kolonsuz, yüksek tavanlı ve otoparklı kapalı düğün salonu',
+  ogSubtitle: '1.000 kişilik kolonsuz, yüksek tavanlı ve önünde park imkânı olan kapalı düğün salonu',
   ogTag: 'POLATLI DÜĞÜN SALONU',
   breadcrumbLabel: 'Polatlı Düğün Salonu',
   eyebrow: 'Polatlı · Kapalı Düğün Salonu',
   h1: 'Polatlı Düğün Salonu: 1.000 Kişilik Kolonsuz Kapalı Salon',
   lead:
-    'Polatlı düğün salonu ararken en çok sorulan üç şey aynıdır: davetlilerimiz sığacak mı, havası rahat olacak mı, arabalarını nereye bırakacaklar? Köşk Düğün Salonu bu üç soruya tek bir yapıda cevap verir: 1.000 kişiye kadar kolonsuz kapalı salon, 6,5 metrelik yüksek tavan ve misafirlere ayrılmış geniş özel otopark.',
+    'Polatlı düğün salonu ararken en çok sorulan üç şey aynıdır: davetlilerimiz sığacak mı, havası rahat olacak mı, arabalarını nereye bırakacaklar? Köşk Düğün Salonu bu üç soruya tek bir yapıda cevap verir: 1.000 kişiye kadar kolonsuz kapalı salon, 6,5 metrelik yüksek tavan ve salon önünde park imkânı.',
   heroImage: '/images/venue/kosk-ana-balo-salonu-genel-perspektif.webp',
   heroAlt: 'Polatlı Köşk Düğün Salonu kolonsuz ana salon genel görünümü',
   gallery: [
@@ -39,14 +40,14 @@ export const dugunPage: LandingPageData = {
     { label: 'Kapasite', value: '800 – 1.000 Kişi' },
     { label: 'Salon Tipi', value: 'Kolonsuz Kapalı Salon' },
     { label: 'Tavan Yüksekliği', value: '6,5 Metre' },
-    { label: 'Otopark', value: 'Geniş Özel Otopark' },
+    { label: 'Otopark', value: 'Salon Önünde Park İmkânı' },
   ],
   sections: [
     {
       h2: 'Neden Polatlı’da Köşk’ü Seçmelisiniz?',
       paragraphs: [
         'Polatlı’da düğünler genellikle geniş ailelerin, komşuların ve iş çevresinin bir araya geldiği kalabalık organizasyonlardır. Bu ölçekte bir davette salonun mimarisi, menüden ya da süslemeden daha belirleyici olabilir. Kolonların arkasında kalan masalar, dar geçişler ve sıkışık bir dans pisti, davetlilerin gece boyunca hatırlayacağı şeyler arasına girer. Köşk Düğün Salonu’nun tasarımı bu sorunları baştan ortadan kaldırmak üzere kurgulanmıştır.',
-        'Salon yaklaşık 1.200 m² kolonsuz bir alana yayılır. Görüşü kesen hiçbir taşıyıcı eleman olmadığı için sahnede, dans pistinde veya gelin yolunda olan biten, en uzak masadan bile rahatça izlenir. 6,5 metrelik tavan yüksekliği ise hem sesin salonda dengeli yayılmasına hem de kalabalık bir davette havanın bunaltıcı hale gelmemesine yardımcı olur. Salonun mimari ayrıntılarını [salon sayfamızda](/salon) ayrıca inceleyebilirsiniz.',
+        'Salonumuz 1.000 kişilik, kolonsuz ve 6,5 metre tavan yüksekliğine sahip bir kapalı salondur.',
         'Polatlı’da en iyi düğün salonunu seçmek her çift için farklı kriterlere dayanır; biz kriterleri sıralayıp kararı size bırakıyoruz. Kapasite, kolon durumu, havalandırma, elektrik kesintisine karşı güvence, otopark ve gelin odası gibi başlıklar kıyaslamanın en sağlam zemini. Bu başlıkların her birini bu sayfada somut bilgilerle bulabilirsiniz.',
       ],
     },
@@ -66,14 +67,14 @@ export const dugunPage: LandingPageData = {
     {
       h2: 'Hizmet Kapsamı',
       paragraphs: [
-        'Düğün paketi, yalnızca salonun kiralanmasından ibaret değildir. Gelin yolu süslemesi, ilk dans için sis bulutu efekti, profesyonel sahne aydınlatması, canlı orkestra ve ses sistemi altyapısı, kamera ve fotoğraf çekimi, katlı pasta merasimi ve ikram servisi paketin standart bileşenleridir. Yemekli (kavurma veya tavuk) ya da pastalı ikram seçenekleri arasından davetinize uygun olanı seçebilirsiniz; yemekli organizasyonlarda menü tadımı da planlanır.',
-        'Gelin ve damat için ayrı bir hazırlık ve dinlenme odası bulunur. Elektrik kesintilerine karşı kesintisiz çalışan otomatik jeneratör sistemi sayesinde ışık, müzik ve havalandırma gece boyunca aksamaz. Paketlerin tam listesi için [hizmetler sayfasındaki düğün bölümüne](/hizmetler#dugun) göz atabilirsiniz; bu sayfada ise karar sürecinize yardımcı olacak ek ayrıntıları paylaşıyoruz.',
+        'Davetiniz için sunulan yemek ve ikram seçeneklerini görüşmek üzere bizimle iletişime geçebilirsiniz.',
+        venueBridalRoom + ' ' + venueGenerator,
       ],
     },
     {
-      h2: 'Otopark ve Ulaşım: Polatlı’da Otoparklı Düğün Salonu',
+      h2: 'Otopark ve Ulaşım: Salon Önünde Park İmkânı',
       paragraphs: [
-        'Düğün günü davetlilerin en sık yaşadığı sıkıntılardan biri park yeri bulamamaktır. Salonumuzun bitişiğinde misafirlere ayrılmış geniş bir özel otopark bulunur; araçlar caddeye taşmaz, davetliler salona yürüyerek kısa sürede ulaşır. Salon girişi, fuaye ve lavabolar düz ayak ve engelsiz olduğu için yaşlı, bebek arabalı ya da tekerlekli sandalye kullanan misafirler de rahat eder.',
+        venueParking,
         'Salonun adresi Gülveren, Kutluhan Sk. No: 2/2, 06960 Polatlı / Ankara’dır. Ulaşım ve konum ayrıntıları için [iletişim sayfamızı](/iletisim) kullanabilirsiniz.',
       ],
     },
@@ -92,11 +93,11 @@ export const dugunPage: LandingPageData = {
       bullets: [
         'Salonda kolon var mı, tüm masalardan sahne görünüyor mu?',
         'Kalabalık davette havalandırma ve iklimlendirme nasıl çalışıyor?',
-        'Elektrik kesintisinde jeneratör otomatik devreye giriyor mu?',
-        'Misafirler için ayrılmış otopark var mı, kapasitesi yeterli mi?',
-        'Gelin ve damat için ayrı hazırlık odası sunuluyor mu?',
-        'Dışarıdan catering, fotoğrafçı veya süsleme ekibi getirmek mümkün mü?',
-        'Menü tadımı yapılıyor mu, sözleşmede neler kapsam dahilinde?',
+        'Salonda jeneratör var mı?',
+        'Misafirler nerede park edebilir?',
+        'Gelin odası var mı?',
+        'Dışarıdan yemek, fotoğraf veya süsleme hizmeti almak için koşulları önceden salonla görüşmek gerekir.',
+        'Sözleşmede hangi hizmetler yer alıyor?',
       ],
     },
   ],
@@ -112,24 +113,24 @@ export const dugunPage: LandingPageData = {
         'Fiyat; davetli sayısı, menü tercihi, ek hizmetler ve düğün tarihine göre değişir. Bu nedenle sabit bir liste yerine ihtiyaçlarınıza göre hazırlanmış, kalemleri net bir teklif sunuyoruz. Teklif almak için keşif randevusu oluşturabilir ya da telefonla ulaşabilirsiniz.',
     },
     {
-      question: 'Salonun otoparkı var mı, misafirler park sorunu yaşar mı?',
+      question: 'Misafirler araçlarını nereye park edebilir?',
       answer:
-        'Evet. Salonun bitişiğinde misafirlere özel geniş bir otopark bulunur. Davetliler araçlarını rahatça park edip salona kısa sürede ulaşır. Salon girişi düz ayak ve engelsizdir.',
+        venueParking,
     },
     {
       question: 'Düğünden ne kadar önce rezervasyon yaptırmalıyız?',
       answer:
-        'İlkbahar, yaz ve sonbahar hafta sonları yoğun olduğu için düğün tarihinizden birkaç ay önce yer ayırtmanızı öneririz. Tarih belirlendikten sonra resmi sözleşme imzalanır ve kapora alınır, kalan bakiye düğün haftasında planlanabilir.',
+        'Tarih, rezervasyon ve ödeme koşullarını öğrenmek için bizimle iletişime geçebilirsiniz.',
     },
     {
       question: 'Kapalı salonda havalandırma yeterli mi?',
       answer:
-        'Salon 6,5 metre tavan yüksekliğine ve düzenli havalandırma altyapısına sahiptir. Dört mevsim çalışan iklimlendirme sayesinde kalabalık davetlerde bile basıklık hissedilmez; elektrik kesintisinde otomatik jeneratör devreye girer.',
+        venueAir + ' ' + venueGenerator,
     },
     {
-      question: 'Yemek ve pasta seçenekleri neler, menü tadımı yapılıyor mu?',
+      question: 'Yemek ve pasta seçeneklerini nasıl öğrenebilirim?',
       answer:
-        'Yemekli (kavurma veya tavuk) ya da pastalı ikram seçenekleri sunulur. Yemekli organizasyonlarda düğünden önce çift ve aileleri için menü tadımı planlanır; böylece menüyü damak tadınıza göre birlikte netleştiririz.',
+        'Davetiniz için sunulan yemek ve ikram seçeneklerini görüşmek üzere bizimle iletişime geçebilirsiniz.',
     },
   ],
   serviceAnchor: 'dugun',

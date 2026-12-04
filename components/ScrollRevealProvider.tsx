@@ -8,7 +8,7 @@ export default function ScrollRevealProvider() {
 
   useEffect(() => {
     // Only run in browser with IntersectionObserver
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     // Elements to automatically animate with scroll reveal
     const targetSelectors = [
@@ -42,7 +42,7 @@ export default function ScrollRevealProvider() {
       }
     );
 
-    elements.forEach((el, index) => {
+    elements.forEach((el) => {
       // Add initial state if not already revealed
       if (!el.classList.contains('is-revealed')) {
         el.classList.add('reveal-init');

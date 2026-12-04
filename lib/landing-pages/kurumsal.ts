@@ -1,3 +1,4 @@
+import { venueParking, venueAir, venueGenerator } from '@/lib/venue-details';
 import type { LandingPageData } from './types';
 
 export const kurumsalPage: LandingPageData = {
@@ -36,7 +37,7 @@ export const kurumsalPage: LandingPageData = {
     { label: 'Kurumsal Kapasite', value: '400 – 1.000 Kişi' },
     { label: 'Teknik Altyapı', value: 'Projeksiyon & Kürsü' },
     { label: 'İkram', value: 'Yemekli veya Kokteyl' },
-    { label: 'Erişim', value: 'Geniş Otopark' },
+    { label: 'Erişim', value: 'Salon Önünde Park İmkânı' },
   ],
   sections: [
     {
@@ -70,8 +71,8 @@ export const kurumsalPage: LandingPageData = {
     {
       h2: 'Konuk Ağırlama: Otopark, Erişim ve Konfor',
       paragraphs: [
-        'Kurumsal etkinliklerde konukların büyük kısmı kendi araçlarıyla ve aynı saatte gelir. Salon bitişiğindeki geniş özel otopark, yönetici ve misafirlerin giriş çıkışını sorunsuz kılar. Düz ayak, engelsiz giriş ve lavabolar, tüm katılımcılar için erişilebilir bir ortam sağlar.',
-        'Dört mevsim çalışan iklimlendirme ve yüksek tavan, uzun süren toplantı ya da gala gecelerinde konukların rahat etmesine yardımcı olur. Otomatik jeneratör sistemi, elektrik kesintilerine karşı programın akışını korur.',
+        venueParking,
+        venueAir + ' ' + venueGenerator,
       ],
     },
     {

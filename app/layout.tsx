@@ -11,12 +11,11 @@ export const viewport: Viewport = {
     { media: '(prefers-color-scheme: dark)', color: '#131110' },
   ],
 };
-import { Fraunces, DM_Sans, Cinzel, Cormorant_Garamond } from 'next/font/google';
+import { Fraunces, DM_Sans, Cinzel } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingContactBar from '@/components/FloatingContactBar';
-import ScrollRevealProvider from '@/components/ScrollRevealProvider';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -36,14 +35,7 @@ const cinzel = Cinzel({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--next-font-royal',
-  display: 'swap',
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '600'],
-  style: ['normal', 'italic'],
-  variable: '--next-font-cormorant',
+  preload: false,
   display: 'swap',
 });
 
@@ -54,7 +46,7 @@ export const metadata: Metadata = {
     template: '%s | Köşk Düğün Salonu Polatlı',
   },
   description:
-    'Polatlı Ankara’da 1.000 kişilik ferah kapalı düğün salonu, yüksek tavanı, güçlü havalandırması ve rahat salon düzeniyle Köşk Düğün Salonu.',
+    'Polatlı Ankara’da 1.000 kişilik ferah kapalı düğün salonu, yüksek tavanı, klimaları ve açılabilir pencereleri ve rahat salon düzeniyle Köşk Düğün Salonu.',
   alternates: {
     canonical: '/',
   },
@@ -126,14 +118,6 @@ const localBusinessSchema = {
   url: 'https://koskdugunsalonu.com',
   telephone: '+905382969079',
   sameAs: ['https://share.google/Ut9Fd72yIZ5c9Tg4P'],
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '4.9',
-    bestRating: '5.0',
-    worstRating: '1.0',
-    ratingCount: '128',
-    reviewCount: '128',
-  },
   priceRange: '₺₺',
   image: [
     'https://koskdugunsalonu.com/images/polatli-kapali-dugun-salonu-ana-salon.webp',
@@ -177,7 +161,7 @@ const localBusinessSchema = {
     },
     {
       '@type': 'LocationFeatureSpecification',
-      name: 'Yüksek Tavan ve Düzenli Havalandırma',
+      name: 'Yüksek Tavan, Klima ve Açılabilir Pencereler',
       value: true,
     },
     {
@@ -187,17 +171,12 @@ const localBusinessSchema = {
     },
     {
       '@type': 'LocationFeatureSpecification',
-      name: 'Gelin ve Damat Özel Hazırlık Odası',
+      name: 'Gelin Odası',
       value: true,
     },
     {
       '@type': 'LocationFeatureSpecification',
-      name: 'Geniş Misafir Otoparkı',
-      value: true,
-    },
-    {
-      '@type': 'LocationFeatureSpecification',
-      name: 'Kesintisiz Jeneratör Güvencesi',
+      name: 'Jeneratör',
       value: true,
     },
   ],
@@ -211,7 +190,7 @@ export default function RootLayout({
   return (
     <html
       lang="tr"
-      className={`${fraunces.variable} ${dmSans.variable} ${cinzel.variable} ${cormorant.variable}`}
+      className={`${fraunces.variable} ${dmSans.variable} ${cinzel.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -230,7 +209,6 @@ export default function RootLayout({
         <a href="#main-content" className="sr-only-skip">
           İçeriğe Atla
         </a>
-        <ScrollRevealProvider />
         <Header />
         <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />

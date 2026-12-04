@@ -32,7 +32,7 @@ const services = [
     image: weddingPhoto,
     alt: 'Köşk’te sahne ışıkları altında ilk dans',
     description: 'Nikâh, ilk dans ve kutlama için aynı salonda buluşun. 1.000 kişilik kolonsuz salonun masa düzenini davetli listenize göre görüşelim.',
-    topics: ['İlk dans ve sahne düzeni', 'Gelin ve damat hazırlık odası', 'Yemekli ve pastalı ikram seçenekleri'],
+    topics: ['İlk dans ve sahne düzeni', 'Gelin odası', 'Yemekli ve pastalı ikram seçenekleri'],
   },
   {
     id: 'kina',
@@ -126,7 +126,7 @@ export default function HizmetlerPage() {
                 <Link href={`/iletisim?paket=${service.id}#concierge-booking-form`} className={`btn-enquiry ${styles.offer}`}>
                   Bu davet için teklif iste <ArrowUpRight size={18} aria-hidden="true" />
                 </Link>
-                <details className={styles.details}>
+                <details className={`animated-disclosure ${styles.details}`}>
                   <summary>Planlanabilecek ayrıntılar <ChevronDown size={17} aria-hidden="true" /></summary>
                   <ul>{service.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
                 </details>
@@ -137,7 +137,7 @@ export default function HizmetlerPage() {
         <div className={styles.more}>
           <Link href="/salon">Salon olanakları <ArrowUpRight size={16} aria-hidden="true" /></Link>
           <Link href="/galeri">Fotoğraf galerisi <ArrowUpRight size={16} aria-hidden="true" /></Link>
-          <Link href="/rehber">Davet planlama rehberi <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link href="/sss">Sıkça sorulan sorular <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
       </section>
     </>

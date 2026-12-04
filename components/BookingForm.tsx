@@ -11,6 +11,9 @@ import {
   CheckCircle2,
   AlertCircle,
   MessageSquare,
+  UserRound,
+  Phone,
+  Mail,
   Users,
   ArrowRight,
   RotateCcw,
@@ -20,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import styles from './BookingForm.module.css';
+import { getBookingNameError } from '@/lib/booking-name';
 
 // Event Type Options
 const EVENT_TYPES = [
@@ -30,6 +34,12 @@ const EVENT_TYPES = [
   'Mezuniyet Kutlaması',
   'Kurumsal Davet & Gala',
 ];
+
+const BOOKING_STEPS = [
+  { label: 'İletişim', title: 'Size nasıl ulaşalım?' },
+  { label: 'Davet', title: 'Davetinizi planlayın' },
+  { label: 'Onay', title: 'Talebinizi gözden geçirin' },
+] as const;
 
 // Hizmetler sayfasından gelen parametrelerle eşleşme haritası
 const PACKAGE_PARAM_MAP: Record<string, { eventType: string; defaultGuests: number }> = {
@@ -101,7 +111,15 @@ export default function BookingForm() {
   const paketParam = searchParams.get('paket');
 
   // Current Step: 1, 2, or 3
-  const [currentStep, setCurrentStep] = useState<number>(1);
+  const [currentStep, setCurrentStep] = useState(1);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(currentStep);
+  const activeStep = BOOKING_STEPS[currentStep - 1];
+
+  useEffect(() => {
+    if (previousStep.current !== currentStep) stepHeading.current?.focus();
+    previousStep.current = currentStep;
+  }, [currentStep]);
 
   // Form State
   const [fullName, setFullName] = useState('');
@@ -224,6 +242,11 @@ export default function BookingForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const receiptHeading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (isSuccess) receiptHeading.current?.focus();
+  }, [isSuccess]);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Refs
@@ -260,13 +283,7 @@ export default function BookingForm() {
   const validateField = (name: string, value: any): string => {
     switch (name) {
       case 'fullName':
-        if (!value || value.trim().length < 3) {
-          return 'Lütfen adınızı ve soyadınızı belirtin.';
-        }
-        if (!value.trim().includes(' ')) {
-          return 'Lütfen adınızla birlikte soyadınızı da yazın.';
-        }
-        return '';
+        return getBookingNameError(value || '');
       case 'phone': {
         const digits = (value || '').replace(/\D/g, '');
         if (!digits) {
@@ -467,65 +484,57 @@ export default function BookingForm() {
   if (isSuccess) {
     return (
       <div className={styles.successCard} id="booking-receipt-card">
-        <div className={styles.successIconWrapper}>
-          <CheckCircle2 size={32} strokeWidth={2.2} />
-        </div>
-
-        <div className={styles.formEyebrow}>
-          <span className={styles.eyebrowDot} />
-          <span>Talep Kaydı Alındı</span>
-        </div>
-        <h2 className={styles.successTitle}>Keşif & Teklif Talebiniz İletildi</h2>
+        <header className={styles.successHeader}>
+          <div className={styles.successIconWrapper}>
+            <CheckCircle2 size={24} aria-hidden="true" />
+          </div>
+          <h2 ref={receiptHeading} tabIndex={-1} className={styles.successTitle}>Talebiniz alındı</h2>
+        </header>
         <p className={styles.successSubtitle}>
-          Sayın <strong>{fullName}</strong>, organizasyon danışmanımız müsaitlik takvimini inceleyip{' '}
-          <strong>{phone}</strong> numaranızdan sizinle iletişime geçecektir.
+          <strong>{fullName}</strong>, takvimi kontrol edip <strong>{phone}</strong> numaranızdan size ulaşacağız.
         </p>
 
         {/* Receipt Box */}
         <div className={styles.receiptBox}>
           <div className={styles.receiptTitle}>Kayıt Özeti</div>
-          <div className={styles.receiptGrid}>
+          <dl className={styles.receiptGrid}>
             <div>
-              <span className={styles.receiptLabel}>Organizasyon Türü</span>
-              <span className={styles.receiptValue}>{eventType}</span>
+              <dt className={styles.receiptLabel}>Organizasyon Türü</dt>
+              <dd className={styles.receiptValue}>{eventType}</dd>
             </div>
             <div>
-              <span className={styles.receiptLabel}>Tarih & Seans</span>
-              <span className={styles.receiptValue}>
+              <dt className={styles.receiptLabel}>Tarih & Seans</dt>
+              <dd className={styles.receiptValue}>
                 {formattedDateStr} · {timeSlot === 'aksam' ? 'Akşam (19:00 - 23:00)' : 'Gündüz (12:00 - 16:00)'}
-              </span>
+              </dd>
             </div>
             <div>
-              <span className={styles.receiptLabel}>Davetli Sayısı</span>
-              <span className={styles.receiptValue}>{guestCount} Kişi</span>
+              <dt className={styles.receiptLabel}>Davetli Sayısı</dt>
+              <dd className={styles.receiptValue}>{guestCount} Kişi</dd>
             </div>
             <div>
-              <span className={styles.receiptLabel}>İletişim Numarası</span>
-              <span className={styles.receiptValue}>{phone}</span>
+              <dt className={styles.receiptLabel}>İletişim Numarası</dt>
+              <dd className={styles.receiptValue}>{phone}</dd>
             </div>
-          </div>
+          </dl>
         </div>
 
-        <a
-          href={`https://wa.me/905382969079?text=${whatsappText}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.whatsappForwardBtn}
-          id="whatsapp-receipt-action-btn"
-        >
-          <MessageSquare size={17} />
-          <span>Bilgilerimi WhatsApp ile İlet</span>
-        </a>
-
-        <button
-          type="button"
-          onClick={handleReset}
-          className={styles.resetBtn}
-          id="booking-form-reset-btn"
-        >
-          <RotateCcw size={14} style={{ display: 'inline', marginRight: '6px' }} />
-          Yeni Bir Randevu Talebi Oluştur
-        </button>
+        <div className={styles.receiptActions}>
+          <a
+            href={`https://wa.me/905382969079?text=${whatsappText}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-enquiry"
+            id="whatsapp-receipt-action-btn"
+          >
+            <MessageSquare size={17} aria-hidden="true" />
+            Bilgileri WhatsApp ile ilet
+          </a>
+          <button type="button" onClick={handleReset} className={styles.resetBtn} id="booking-form-reset-btn">
+            <RotateCcw size={17} aria-hidden="true" />
+            Yeni randevu talebi
+          </button>
+        </div>
       </div>
     );
   }
@@ -535,13 +544,9 @@ export default function BookingForm() {
     <div className={styles.formContainer} id="concierge-booking-form">
       {/* Header */}
       <header className={styles.formHeader}>
-        <div className={styles.formEyebrow}>
-          <span className={styles.eyebrowDot} />
-          <span>Kişiye Özel Davet Planlaması</span>
-        </div>
-        <h2 className={styles.formTitle}>Keşif Randevusu & Teklif Formu</h2>
+        <h2 className={styles.formTitle}>Randevu ve teklif talebi</h2>
         <p className={styles.formSubtitle}>
-          Davet bilgilerinizi paylaşın, tarih ve teklif talebinizi iletin.
+          Salon ziyareti veya davetiniz için bir talep oluşturun.
         </p>
         {selectedPackageBadge && (
           <div className={styles.selectedPackageAlert}>
@@ -578,185 +583,136 @@ export default function BookingForm() {
         />
       </div>
 
-      {/* 3-Step Progress Bar */}
-      <div className={styles.progressBarWrapper}>
-        <div className={styles.stepsList}>
-          {/* Step 1 */}
-          <div className={styles.stepItem} aria-current={currentStep === 1 ? 'step' : undefined}>
-            <div
-              className={`${styles.stepBadge} ${currentStep === 1
-                  ? styles.stepBadgeActive
-                  : currentStep > 1
-                    ? styles.stepBadgeCompleted
-                    : ''
-                }`}
+      <ol className={styles.stepsList} aria-label="Talep adımları" role="list">
+        {BOOKING_STEPS.map(({ label }, index) => {
+          const step = index + 1;
+          const completed = step < currentStep;
+          return (
+            <li
+              key={label}
+              className={styles.stepItem}
+              aria-current={step === currentStep ? 'step' : undefined}
+              data-completed={completed || undefined}
             >
-              {currentStep > 1 ? <Check size={16} strokeWidth={2.5} /> : '1'}
-            </div>
-            <div className={styles.stepTextWrapper}>
-              <span className={`${styles.stepTitle} ${currentStep === 1 ? styles.stepTitleActive : ''}`}>
-                İletişim
+              <span className={styles.stepBadge} aria-hidden="true">
+                {completed ? <Check size={15} strokeWidth={2.5} /> : step}
               </span>
-            </div>
-          </div>
-
-          {/* Connector 1-2 */}
-          <div className={styles.stepConnector}>
-            <div
-              className={styles.stepConnectorFill}
-              style={{ transform: `scaleX(${Number(currentStep > 1)})` }}
-            />
-          </div>
-
-          {/* Step 2 */}
-          <div className={styles.stepItem} aria-current={currentStep === 2 ? 'step' : undefined}>
-            <div
-              className={`${styles.stepBadge} ${currentStep === 2
-                  ? styles.stepBadgeActive
-                  : currentStep > 2
-                    ? styles.stepBadgeCompleted
-                    : ''
-                }`}
-            >
-              {currentStep > 2 ? <Check size={16} strokeWidth={2.5} /> : '2'}
-            </div>
-            <div className={styles.stepTextWrapper}>
-              <span className={`${styles.stepTitle} ${currentStep === 2 ? styles.stepTitleActive : ''}`}>
-                Davet
-              </span>
-            </div>
-          </div>
-
-          {/* Connector 2-3 */}
-          <div className={styles.stepConnector}>
-            <div
-              className={styles.stepConnectorFill}
-              style={{ transform: `scaleX(${Number(currentStep === 3)})` }}
-            />
-          </div>
-
-          {/* Step 3 */}
-          <div className={styles.stepItem} aria-current={currentStep === 3 ? 'step' : undefined}>
-            <div
-              className={`${styles.stepBadge} ${currentStep === 3 ? styles.stepBadgeActive : ''
-                }`}
-            >
-              3
-            </div>
-            <div className={styles.stepTextWrapper}>
-              <span className={`${styles.stepTitle} ${currentStep === 3 ? styles.stepTitleActive : ''}`}>
-                Onay
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
+              {label}
+              {completed && <span className={styles.visuallyHidden}> tamamlandı</span>}
+            </li>
+          );
+        })}
+      </ol>
+      <h3 ref={stepHeading} tabIndex={-1} className={styles.stepHeading}>
+        {activeStep.title}
+      </h3>
 
       {/* STEP 1: İletişim Bilgileri */}
       {currentStep === 1 && (
         <div className={styles.stepContent} key="step-1">
-          <div className={styles.stepBody}>
-            <div className={styles.fieldGridDouble}>
-              {/* Ad Soyad */}
-              <div className={styles.fieldGroup}>
-                <label htmlFor="field-fullName" className={styles.fieldLabel}>
-                  <span>
-                    Adınız ve Soyadınız <span className={styles.reqStar}>*</span>
+          <div className={styles.contactFields}>
+            {/* Ad Soyad */}
+            <div className={`${styles.fieldGroup} ${styles.nameField}`}>
+              <label htmlFor="field-fullName" className={styles.fieldLabel}>
+                <span>
+                  Adınız <span className={styles.reqStar}>*</span>
+                </span>
+              </label>
+              <div className={`${styles.inputWrapper} ${styles.contactInput}`}>
+                <UserRound size={17} className={styles.fieldIcon} aria-hidden="true" />
+                <input
+                  type="text"
+                  id="field-fullName"
+                  aria-invalid={Boolean(touched.fullName && errors.fullName)}
+                  aria-describedby={touched.fullName && errors.fullName ? 'error-fullName' : undefined}
+                  name="fullName"
+                  className={`${styles.textInput} ${touched.fullName && errors.fullName
+                      ? styles.inputError
+                      : touched.fullName && !errors.fullName && fullName
+                        ? styles.inputValid
+                        : ''
+                    }`}
+                  placeholder="Örn. Selin"
+                  value={fullName}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    if (touched.fullName) {
+                      setErrors((prev) => ({
+                        ...prev,
+                        fullName: validateField('fullName', e.target.value),
+                      }));
+                    }
+                  }}
+                  onBlur={() => handleBlur('fullName', fullName)}
+                  autoComplete="name"
+                />
+                {touched.fullName && !errors.fullName && fullName && (
+                  <span className={styles.inputIconRight} style={{ color: '#2E7D4F' }}>
+                    <Check size={18} />
                   </span>
-                </label>
-                <div className={styles.inputWrapper}>
-                  <input
-                    type="text"
-                    id="field-fullName"
-                    aria-invalid={Boolean(touched.fullName && errors.fullName)}
-                    aria-describedby={touched.fullName && errors.fullName ? 'error-fullName' : undefined}
-                    name="fullName"
-                    className={`${styles.textInput} ${touched.fullName && errors.fullName
-                        ? styles.inputError
-                        : touched.fullName && !errors.fullName && fullName
-                          ? styles.inputValid
-                          : ''
-                      }`}
-                    placeholder="Örn: Selin Yılmaz"
-                    value={fullName}
-                    onChange={(e) => {
-                      setFullName(e.target.value);
-                      if (touched.fullName) {
-                        setErrors((prev) => ({
-                          ...prev,
-                          fullName: validateField('fullName', e.target.value),
-                        }));
-                      }
-                    }}
-                    onBlur={() => handleBlur('fullName', fullName)}
-                    autoComplete="name"
-                  />
-                  {touched.fullName && !errors.fullName && fullName && (
-                    <span className={styles.inputIconRight} style={{ color: '#2E7D4F' }}>
-                      <Check size={18} />
-                    </span>
-                  )}
-                </div>
-                {touched.fullName && errors.fullName && (
-                  <div id="error-fullName" className={styles.errorMessage} role="alert">
-                    <AlertCircle size={13} />
-                    <span>{errors.fullName}</span>
-                  </div>
                 )}
               </div>
+              {touched.fullName && errors.fullName && (
+                <div id="error-fullName" className={styles.errorMessage} role="alert">
+                  <AlertCircle size={13} />
+                  <span>{errors.fullName}</span>
+                </div>
+              )}
+            </div>
 
-              {/* Telefon */}
-              <div className={styles.fieldGroup}>
-                <label htmlFor="field-phone" className={styles.fieldLabel}>
-                  <span>
-                    Telefon Numaranız <span className={styles.reqStar}>*</span>
+            {/* Telefon */}
+            <div className={styles.fieldGroup}>
+              <label htmlFor="field-phone" className={styles.fieldLabel}>
+                <span>
+                  Telefon <span className={styles.reqStar}>*</span>
+                </span>
+              </label>
+              <div className={`${styles.inputWrapper} ${styles.contactInput}`}>
+                <Phone size={17} className={styles.fieldIcon} aria-hidden="true" />
+                <input
+                  type="tel"
+                  id="field-phone"
+                  aria-invalid={Boolean(touched.phone && errors.phone)}
+                  aria-describedby={touched.phone && errors.phone ? 'error-phone' : undefined}
+                  name="phone"
+                  className={`${styles.textInput} ${touched.phone && errors.phone
+                      ? styles.inputError
+                      : touched.phone && !errors.phone && phone
+                        ? styles.inputValid
+                        : ''
+                    }`}
+                  placeholder="0532 000 00 00"
+                  value={phone}
+                  onChange={handlePhoneChange}
+                  onBlur={() => handleBlur('phone', phone)}
+                  autoComplete="tel"
+                />
+                {touched.phone && !errors.phone && phone && (
+                  <span className={styles.inputIconRight} style={{ color: '#2E7D4F' }}>
+                    <Check size={18} />
                   </span>
-                </label>
-                <div className={styles.inputWrapper}>
-                  <input
-                    type="tel"
-                    id="field-phone"
-                    aria-invalid={Boolean(touched.phone && errors.phone)}
-                    aria-describedby={touched.phone && errors.phone ? 'error-phone' : undefined}
-                    name="phone"
-                    className={`${styles.textInput} ${touched.phone && errors.phone
-                        ? styles.inputError
-                        : touched.phone && !errors.phone && phone
-                          ? styles.inputValid
-                          : ''
-                      }`}
-                    placeholder="0532 000 00 00"
-                    value={phone}
-                    onChange={handlePhoneChange}
-                    onBlur={() => handleBlur('phone', phone)}
-                    autoComplete="tel"
-                  />
-                  {touched.phone && !errors.phone && phone && (
-                    <span className={styles.inputIconRight} style={{ color: '#2E7D4F' }}>
-                      <Check size={18} />
-                    </span>
-                  )}
-                </div>
-                {touched.phone && errors.phone && (
-                  <div id="error-phone" className={styles.errorMessage} role="alert">
-                    <AlertCircle size={13} />
-                    <span>{errors.phone}</span>
-                  </div>
                 )}
               </div>
+              {touched.phone && errors.phone && (
+                <div id="error-phone" className={styles.errorMessage} role="alert">
+                  <AlertCircle size={13} />
+                  <span>{errors.phone}</span>
+                </div>
+              )}
             </div>
 
             {/* E-posta (Opsiyonel) */}
             <div className={styles.fieldGroup}>
               <label htmlFor="field-email" className={styles.fieldLabel}>
-                E-posta adresiniz (isteğe bağlı)
+                E-posta <span className={styles.optionalLabel}>İsteğe bağlı</span>
               </label>
-              <div className={styles.inputWrapper}>
+              <div className={`${styles.inputWrapper} ${styles.contactInput}`}>
+                <Mail size={17} className={styles.fieldIcon} aria-hidden="true" />
                 <input
                   type="email"
                   id="field-email"
-                    aria-invalid={Boolean(touched.email && errors.email)}
-                    aria-describedby={touched.email && errors.email ? 'error-email' : undefined}
+                  aria-invalid={Boolean(touched.email && errors.email)}
+                  aria-describedby={touched.email && errors.email ? 'error-email' : undefined}
                   name="email"
                   className={`${styles.textInput} ${touched.email && errors.email
                       ? styles.inputError
@@ -802,8 +758,8 @@ export default function BookingForm() {
               onClick={handleProceedToStep2}
               id="step-1-next-btn"
             >
-              <span>Davet Detaylarına İlerle</span>
-              <ArrowRight size={16} />
+              <span>Davet bilgilerine geç</span>
+              <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -1134,7 +1090,7 @@ export default function BookingForm() {
               id="step-2-back-btn"
             >
               <ChevronLeft size={16} />
-              <span>Geri Dön</span>
+              <span>Geri</span>
             </button>
             <button
               type="button"
@@ -1142,7 +1098,7 @@ export default function BookingForm() {
               onClick={handleProceedToStep3}
               id="step-2-next-btn"
             >
-              <span>Notlar & Onaya İlerle</span>
+              <span>Özeti incele</span>
               <ArrowRight size={16} />
             </button>
           </div>
@@ -1188,7 +1144,7 @@ export default function BookingForm() {
                     {eventType} · {guestCount} Kişi
                   </span>
                 </div>
-                <div className={styles.previewItem} style={{ gridColumn: 'span 2' }}>
+                <div className={`${styles.previewItem} ${styles.previewDate}`}>
                   <span className={styles.previewLabel}>Seçilen Tarih & Seans</span>
                   <span className={styles.previewValue}>
                     {formattedDateStr} · {timeSlot === 'aksam' ? '🌙 Akşam Seansı (19:00 – 23:00)' : '☀️ Gündüz Seansı (12:00 – 16:00)'}
@@ -1217,7 +1173,7 @@ export default function BookingForm() {
               id="step-3-back-btn"
             >
               <ChevronLeft size={16} />
-              <span>Geri Dön</span>
+              <span>Geri</span>
             </button>
             <button
               type="submit"

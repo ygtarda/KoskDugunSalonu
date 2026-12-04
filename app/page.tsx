@@ -11,7 +11,7 @@ const venueFeatures = [
   { label: 'Kapasite', value: '1.000 kişilik' },
   { label: 'Salon düzeni', value: 'Kolonsuz kapalı alan' },
   { label: 'Tavan yüksekliği', value: '6,5 metre' },
-  { label: 'Misafirler için', value: 'Geniş özel otopark' },
+  { label: 'Misafirler için', value: 'Salon önünde park imkânı' },
 ];
 
 export default function HomePage() {
@@ -34,28 +34,28 @@ export default function HomePage() {
 
         <section className={styles.album} aria-labelledby="album-title">
           <div className={styles.albumIntro}>
-            <h2 id="album-title">Sahneden <em>masalara</em></h2>
+            <h2 id="album-title">Sahneden masalara</h2>
             <Link href="/galeri" className={styles.textLink}>Tüm fotoğraflar <ArrowUpRight size={18} aria-hidden="true" /></Link>
           </div>
           <div className={styles.spread}>
             <figure className={styles.overviewPhoto}>
               <div className={styles.photo}>
                 <Image src={panorama} alt="Köşk Düğün Salonu’nun panoramik oturma düzeni"
-                  fill loading="lazy" placeholder="blur" sizes="(max-width: 640px) 100vw, (max-width: 1300px) 56vw, 680px" />
+                  fill loading="lazy" placeholder="blur" sizes="(max-width: 640px) 90vw, (max-width: 1310px) 30vw, 390px" />
               </div>
               <figcaption>Salonun genel görünümü</figcaption>
             </figure>
             <figure className={styles.tablePhoto}>
               <div className={styles.photo}>
                 <Image src={table} alt="Sıcak aydınlatma altında çiçek vazosu ve beyaz sandalyeler"
-                  fill loading="lazy" placeholder="blur" sizes="(max-width: 640px) 50vw, (max-width: 1300px) 34vw, 415px" />
+                  fill loading="lazy" placeholder="blur" sizes="(max-width: 640px) 45vw, (max-width: 1310px) 30vw, 390px" />
               </div>
               <figcaption>Masa düzeni</figcaption>
             </figure>
             <figure className={styles.stagePhoto}>
               <div className={styles.photo}>
                 <Image src={stage} alt="Dans pistinden nikâh sahnesine bakış"
-                  fill loading="lazy" placeholder="blur" sizes="(max-width: 640px) 50vw, (max-width: 1300px) 34vw, 415px" />
+                  fill loading="lazy" placeholder="blur" sizes="(max-width: 640px) 45vw, (max-width: 1310px) 30vw, 390px" />
               </div>
               <figcaption>Pist ve nikâh sahnesi</figcaption>
             </figure>

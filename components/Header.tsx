@@ -75,7 +75,7 @@ export default function Header() {
       <header className={`${styles.header} ${hidden && !menuOpen ? styles.hidden : ''}`}>
         <div className={`container ${styles.inner}`}>
           <Link href="/" className={styles.brand} aria-label="Köşk Düğün Salonu ana sayfa">
-            <Image src="/kosk_logo.jpg" alt="" width={48} height={48} sizes="(max-width: 760px) 39px, 48px" />
+            <Image src="/kosk_logo.jpg" alt="" width={48} height={48} loading="eager" sizes="(max-width: 760px) 39px, 48px" />
             <span>Köşk<span>Düğün Salonu</span></span>
           </Link>
           <nav className={styles.desktopNav} aria-label="Ana menü">{navigationLinks}</nav>
@@ -92,7 +92,7 @@ export default function Header() {
         onClose={() => setMenuOpen(false)}>
         <div className={styles.drawerHeader}>
           <div className={styles.drawerIdentity}>
-            <Image src="/kosk_logo.jpg" alt="" width={40} height={40} sizes="40px" />
+            <Image src="/kosk_logo.jpg" alt="" width={40} height={40} loading="lazy" sizes="40px" />
             <div>
               <h2 id="mobile-menu-title">Köşk</h2>
               <span>Düğün Salonu</span>

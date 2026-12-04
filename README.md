@@ -20,7 +20,7 @@ Polatlı ve Ankara genelinde yerel aramalarda (*"Polatlı düğün salonu"*, *"A
   - Sol ve sağ kanatlara simetrik navigasyon menüsü dağıtıldı.
   - Sayfa en üstteyken saydam, scroll indikçe (60px+) `backdrop-filter: blur(18px)` cam efekti (frosted glass) ve altın bordür ile yumuşak geçiş yapar.
 - **Kritik Kısıtlama Uyumu (Bahçe/Açık Alan Referansı Yok):**
-  - Tüm metinler ve görsel mimari kapalı salon niteliklerine odaklandı: 1000 kişilik ferah iç mekân, 6.20 metre akustik tavan, %100 taze hava VRF iklimlendirmesi, 2 bağımsız VIP gelin-damat süiti, 250 araçlık otopark ve 400 kVA jeneratör.
+  - Tüm metinler ve görsel mimari kapalı salon niteliklerine odaklandı: 1000 kişilik ferah iç mekân, 6,5 metre tavan, klima, açılabilir pencereler, gelin odası, salon önünde park imkânı ve jeneratör.
 
 ---
 

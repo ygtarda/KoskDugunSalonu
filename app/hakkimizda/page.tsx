@@ -1,31 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import dynamic from 'next/dynamic';
+import foyer from '@/public/images/venue/kosk-karsilama-panosu-sovale-dekoru.webp';
+import DeferredTimeline from '@/components/DeferredTimeline';
 import { CalendarCheck, MessageSquare } from 'lucide-react';
 import Breadcrumb from '@/components/Breadcrumb';
 
 import { buildPageMetadata } from '@/lib/og';
-
-const Timeline = dynamic(() => import('@/components/ui/timeline'), {
-  ssr: false,
-  loading: () => (
-    <div
-      style={{
-        minHeight: '400px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: 'var(--color-surface-subtle)',
-        color: 'var(--color-cashmere)',
-        fontSize: '0.95rem',
-        letterSpacing: '0.05em',
-      }}
-    >
-      <span>Köşk Düğün Salonu zaman tüneli yükleniyor...</span>
-    </div>
-  ),
-});
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Hakkımızda | Polatlı Köşk Düğün Salonu Hikayesi ve Felsefesi',
@@ -106,12 +87,13 @@ export default function HakkimizdaPage() {
         >
           <div style={{ position: 'relative', width: '100%', aspectRatio: '4/3', borderRadius: 'var(--radius-xs)', overflow: 'hidden', boxShadow: '0 12px 32px rgba(44, 40, 38, 0.08)', border: '1px solid var(--color-stone)' }}>
             <Image
-              src="/images/venue/kosk-karsilama-panosu-sovale-dekoru.webp"
+              src={foyer}
               alt="Köşk Düğün Salonu Giriş Fuayesi ve Karşılama Şövale Dekoru"
               fill
               style={{ objectFit: 'cover' }}
               sizes="(max-width: 1024px) 100vw, 50vw"
-              priority
+              loading="lazy"
+              placeholder="blur"
             />
           </div>
 
@@ -129,7 +111,7 @@ export default function HakkimizdaPage() {
             </p>
             <p style={{ color: 'var(--color-text-secondary)', marginBottom: '1.5rem', lineHeight: '1.75' }}>
               Bu eksikliği gidermek için yola çıktık: Kolonsuz ve ferah salon yapımız,
-              yüksek tavanımız, geniş özel otoparkımız ve güçlü havalandırma sistemimizle tüm davetlilere ferah
+              yüksek tavanımız, klimalarımız ve açılabilir pencerelerimizle tüm davetlilere ferah
               bir ortam sunuyoruz. Salonda kolon bulunmaması ve geniş dans pistimiz sayesinde kalabalık
               davetlerde bile herkes eğlenceyi rahatça takip edebilir.
             </p>
@@ -158,7 +140,7 @@ export default function HakkimizdaPage() {
       </section>
 
       {/* Köşk Düğün Salonu Kilometre Taşları & Hikayemiz Zaman Tüneli */}
-      <Timeline
+      <DeferredTimeline
         title="Köşk Hikayesi & Kilometre Taşları"
         periodLabel="2010 — 2026"
       />

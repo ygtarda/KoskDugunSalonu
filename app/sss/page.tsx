@@ -1,3 +1,4 @@
+import { venueParking, venueAir, venueGenerator, venueBridalRoom, outsideServices } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import FaqAccordion, { FaqItem } from '@/components/FaqAccordion';
@@ -10,7 +11,7 @@ import { buildPageMetadata } from '@/lib/og';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Sıkça Sorulan Sorular & Misafir Yorumları | Polatlı Köşk Düğün Salonu',
   description:
-    'Polatlı Köşk Düğün Salonu kapasite, rezervasyon süreci, iklimlendirme, otopark olanakları ve Google Haritalar doğrulanmış gerçek çift yorumları.',
+    'Polatlı Köşk Düğün Salonu kapasite, rezervasyon süreci, klima, park imkânı ve Google Haritalar yorumları.',
   canonicalPath: '/sss',
   keywords: [
     'Polatlı düğün salonu yorumları',
@@ -27,42 +28,37 @@ const faqItems: FaqItem[] = [
   {
     question: 'Salonun tam kapasitesi nedir ve oturma düzeni nasıldır?',
     answer:
-      'Köşk Düğün Salonu 1.200 m² kolonsuz ve geniş bir kapalı alana sahiptir. Salonda görüşü engelleyen kolon bulunmadığından tüm masalardan sahne ve dans pisti rahatça görünür. Yuvarlak masalarla 800 ila 1.000 misafiri son derece ferah şekilde ağırlayabiliyoruz. Masalar ve pist arasında davetlilerin rahatça hareket edebileceği geniş aralıklar bırakılmaktadır.',
+      'Salonumuz kolonsuzdur ve 1.000 kişiye kadar davetli ağırlayabilir. Masa düzenini davetli sayınıza göre görüşebiliriz.',
   },
   {
-    question: 'Kapalı salonunuzda havalandırma sistemi nasıl çalışır?',
+    question: 'Salonda klima ve açılabilir pencere var mı?',
     answer:
-      'Yüksek tavanlı yapımız ve düzenli havalandırma sistemimiz sayesinde salonumuzda hava sirkülasyonu sürekli sağlanır. Kalabalık davetlerde dahi salon havası temiz ve ferah kalır. Dört mevsim çalışan iklimlendirme altyapısıyla yazın serin, kışın ideal oda sıcaklığında konforlu bir ortam sunulur; basıklık ve havasızlık yaşanmaz.',
+      venueAir,
   },
   {
     question: 'Rezervasyon ve sözleşme süreci nasıl işler? Ne kadar önceden yer ayırtmalıyız?',
     answer:
-      'Özellikle ilkbahar, yaz ve sonbahar hafta sonları yoğun talep gördüğünden, düğün tarihinizden birkaç ay öncesinde rezervasyon yaptırmanızı öneririz. Tarih belirleme sonrasında karşılıklı şartları güvenceye alan resmi bir sözleşme imzalanır ve kapora bedeli alınır. Kalan bakiye ise düğün haftasında planlanabilir.',
+      'Tarih, rezervasyon ve ödeme koşullarını öğrenmek için bizimle iletişime geçebilirsiniz.',
   },
   {
-    question: 'Elektrik kesintisi veya arıza durumunda bir güvenceniz var mı?',
+    question: 'Salonda jeneratör var mı?',
     answer:
-      'Evet. Salonumuzda elektrik kesintilerine karşı tam otomatik kesintisiz jeneratör sistemi bulunmaktadır. Olası bir şebeke kesintisinde sistem anında devreye girerek salon aydınlatmasını, müzik ve havalandırmayı aksatmadan devam ettirir; düğününüz hiçbir kesintiye uğramaz.',
+      venueGenerator,
   },
   {
     question: 'Dışarıdan catering, fotoğrafçı veya organizasyon şirketi getirebilir miyiz?',
     answer:
-      'Salonumuz lezzetli ve taze menüleri, fotoğraf/kamera çekimi ve müzik ekibiyle eksiksiz hizmet verir. Ancak özel bir catering firması, fotoğrafçı ya da süsleme ekibiyle çalışmak isterseniz, salon düzenimize ve hijyen kurallarımıza uymak koşuluyla memnuniyetle esneklik sağlıyoruz.',
+      outsideServices,
   },
   {
-    question: 'Gelin ve damat için özel hazırlık odası var mı?',
+    question: 'Salonda gelin odası var mı?',
     answer:
-      'Evet, salonumuzda gelin ve damadımıza tahsis edilen konforlu bir hazırlık ve dinlenme odası mevcuttur. Düğün öncesinde çiftimizin rahatça dinlenebileceği, giyinebileceği ve son hazırlıklarını yapabileceği ferah bir alandır.',
+      venueBridalRoom,
   },
   {
-    question: 'Davetlilerimiz için otopark ve engelli erişimi mevcut mu?',
+    question: 'Davetliler araçlarını nereye park edebilir?',
     answer:
-      'Salonumuzun hemen bitişiğinde misafirlerimize özel geniş ve ücretsiz otoparkımız bulunmaktadır; konuklarınız park sorunu yaşamaz. Ayrıca salon girişimiz, fuayemiz ve lavabolarımız; tekerlekli sandalye, bebek arabası ve yaşlı misafirlerimizin konforla ulaşabileceği şekilde düz ayak ve engelsizdir.',
-  },
-  {
-    question: 'Menü tadımı yapıyor musunuz?',
-    answer:
-      'Yemekli organizasyonlarımızda düğün öncesi çiftimiz ve aileleri için menü tadımı planlıyoruz. Ana yemek, ara sıcak, meze ve pasta alternatiflerini önceden deneyimleyerek davet gününe özel damak tadınıza uygun reçeteleri birlikte netleştiriyoruz.',
+      venueParking,
   },
 ];
 
@@ -176,7 +172,7 @@ export default function SssPage() {
               Google Haritalar Değerlendirmeleri
             </h2>
             <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.96rem', lineHeight: 1.6 }}>
-              Köşk Düğün Salonu’nda davetlerini gerçekleştiren çiftlerimizin ve misafirlerimizin doğrudan Google üzerinden paylaştığı onaylı yorumlar.
+              Köşk Düğün Salonu’nda davetlerini gerçekleştiren çiftlerimizin ve misafirlerimizin Google Haritalar’da paylaştığı yorumları işletme profilimizden inceleyebilirsiniz.
             </p>
           </div>
 

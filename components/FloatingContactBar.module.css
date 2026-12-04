@@ -153,12 +153,14 @@
   }
 
   .actionButton {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    min-height: 48px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
   }
+
+  .actionButton > svg { width: 22px; height: 22px; }
 
   .actionButton:active {
     transform: scale(0.92);
@@ -168,7 +170,7 @@
     display: none; /* Hide tooltips on touch devices */
   }
 
-  .hideOnMobileHome,
+  .hideNearFooter,
   .hideOnContact {
     display: none !important;
   }

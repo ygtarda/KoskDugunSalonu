@@ -1,3 +1,4 @@
+import { venueParking, venueAir, venueGenerator } from '@/lib/venue-details';
 import type { LandingPageData } from './types';
 
 export const nisanPage: LandingPageData = {
@@ -5,7 +6,7 @@ export const nisanPage: LandingPageData = {
   keyword: 'Polatlı nişan salonu',
   metaTitle: 'Polatlı Nişan ve Söz Salonu | Köşk Düğün Salonu Polatlı',
   metaDescription:
-    'Polatlı nişan salonu ve söz töreni mekanı: 300–600 kişilik ferah salon, nişan tagı, fotoğraf köşesi, pasta merasimi ve otopark. Keşif randevusu alın!',
+    'Polatlı nişan salonu ve söz töreni mekanı: 300–600 kişilik ferah salon, nişan tagı, fotoğraf köşesi, pasta merasimi ve salon önünde park imkânı. Keşif randevusu alın!',
   keywords: [
     'Polatlı nişan salonu',
     'Polatlı söz salonu',
@@ -37,7 +38,7 @@ export const nisanPage: LandingPageData = {
     { label: 'Nişan / Söz Kapasitesi', value: '300 – 600 Kişi' },
     { label: 'Ortam', value: 'Sıcak ve Şık Ambiyans' },
     { label: 'Fotoğraf', value: 'Özel Konsept Köşesi' },
-    { label: 'Otopark', value: 'Geniş Özel Otopark' },
+    { label: 'Otopark', value: 'Salon Önünde Park İmkânı' },
   ],
   sections: [
     {
@@ -72,8 +73,8 @@ export const nisanPage: LandingPageData = {
     {
       h2: 'Neden Köşk? Nişan Gününe Özel Avantajlar',
       paragraphs: [
-        'Nişanlarda davetliler çoğunlukla ailenin yaşlı bireylerinden çocuklara kadar geniş bir yaş aralığındadır. Engelsiz, düz ayak giriş; geniş otopark; ferah ve iklimlendirmeli salon bu nedenle nişan günü için de belirleyicidir. Salonun bitişiğindeki özel otopark sayesinde misafirler park derdi yaşamaz.',
-        'Yüksek tavan ve düzenli havalandırma, kalabalık bir nişanda dahi salon havasının ferah kalmasını sağlar. Elektrik kesintisi riskine karşı otomatik jeneratör devrede olduğundan tören ve müzik aksamaz. Hizmet kapsamının tamamını [hizmetler sayfasındaki nişan bölümünde](/hizmetler#nisan) görebilirsiniz.',
+        venueParking,
+        venueAir + ' ' + venueGenerator,
       ],
     },
     {
@@ -103,7 +104,7 @@ export const nisanPage: LandingPageData = {
     {
       question: 'Nişanda pasta ve ikram servisi nasıl işliyor?',
       answer:
-        'Kutlama pastası merasimi ve taze ikram ile meşrubat servisi paket kapsamındadır. Yemekli bir nişan planlıyorsanız menü seçenekleri ve tadım için keşif randevusunda detayları konuşabilirsiniz.',
+        'Davetiniz için sunulan yemek ve ikram seçeneklerini görüşmek üzere bizimle iletişime geçebilirsiniz.',
     },
     {
       question: 'Nişan salonu fiyatı nasıl belirleniyor?',

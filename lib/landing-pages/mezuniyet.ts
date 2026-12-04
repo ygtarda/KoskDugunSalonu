@@ -1,3 +1,4 @@
+import { venueParking, venueAir, venueGenerator } from '@/lib/venue-details';
 import type { LandingPageData } from './types';
 
 export const mezuniyetPage: LandingPageData = {
@@ -5,7 +6,7 @@ export const mezuniyetPage: LandingPageData = {
   keyword: 'Polatlı mezuniyet balosu mekanı',
   metaTitle: 'Polatlı Mezuniyet Balosu Mekanı | Köşk Düğün Salonu Polatlı',
   metaDescription:
-    'Polatlı mezuniyet balosu mekanı: sahne, projeksiyon, ses ve ışık altyapısı, 400–1.000 kişilik kolonsuz salon ve geniş otopark. Okullar için randevu alın.',
+    'Polatlı mezuniyet balosu mekanı: sahne, projeksiyon, ses ve ışık altyapısı, 400–1.000 kişilik kolonsuz salon ve salon önünde park imkânı. Okullar için randevu alın.',
   keywords: [
     'Polatlı mezuniyet balosu mekanı',
     'Polatlı mezuniyet töreni salonu',
@@ -36,7 +37,7 @@ export const mezuniyetPage: LandingPageData = {
     { label: 'Mezuniyet Kapasitesi', value: '400 – 1.000 Kişi' },
     { label: 'Sahne', value: 'Geniş Sahne & Işık' },
     { label: 'Görüntü', value: 'Büyük Projeksiyon' },
-    { label: 'Otopark', value: 'Geniş Özel Otopark' },
+    { label: 'Otopark', value: 'Salon Önünde Park İmkânı' },
   ],
   sections: [
     {
@@ -70,8 +71,8 @@ export const mezuniyetPage: LandingPageData = {
     {
       h2: 'Ulaşım, Otopark ve Güvenli Ortam',
       paragraphs: [
-        'Mezuniyet gecelerinde yüzlerce araç kısa sürede aynı anda gelir; salonun bitişiğindeki geniş özel otopark bu yoğunluğu karşılayacak şekilde kullanılır. Düz ayak ve engelsiz giriş, yaşlı aile bireylerinin de rahat katılımını sağlar.',
-        'Yüksek tavan ve düzenli havalandırma, kalabalık bir salonda dans edilen bir gecede dahi hava kalitesini korur. Kesintisiz otomatik jeneratör sistemi, tören ya da gösteri sırasında oluşabilecek elektrik kesintilerine karşı güvence sağlar. Mezuniyet ve kurumsal etkinlik paket kapsamını [hizmetler sayfasında](/hizmetler#kurumsal) inceleyebilirsiniz.',
+        venueParking,
+        venueAir + ' ' + venueGenerator,
       ],
     },
     {

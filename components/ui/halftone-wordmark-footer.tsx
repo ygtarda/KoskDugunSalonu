@@ -312,17 +312,19 @@ export default function HalftoneWordmarkFooter({
     let px = -1e5
     let py = -1e5
     let raf = 0
-    let visible = true
+    let visible = false
+    let needsLayout = true
     let awake = true
     let ring = { x: 0, y: 0, t: -1 }
     // Flat arrays: x, y, vx, vy, hx, hy, r per dot.
     let dots = new Float32Array(0)
     let count = 0
-    let grainTile = null as HTMLCanvasElement | null
+    let grainPattern: CanvasPattern | null = null
     const ink = hwfHex(opts.current.colors.ink) || [239, 236, 230]
     const warm = hwfHex(opts.current.colors.warm) || [184, 149, 110]
 
     const layout = () => {
+      needsLayout = false
       const o = opts.current
       const rect = root.getBoundingClientRect()
       // Guarantee valid non-zero dimensions even during early mount
@@ -463,18 +465,20 @@ export default function HalftoneWordmarkFooter({
       count = tmp.length / 7
 
       // A fixed tile of print grain, drawn once and laid over every frame.
-      grainTile = document.createElement("canvas")
-      grainTile.width = 256
-      grainTile.height = 256
-      const g = grainTile.getContext("2d")
-      if (g) {
-        const id = g.createImageData(256, 256)
-        for (let i = 0; i < id.data.length; i += 4) {
-          const v = Math.random() * 255
-          id.data[i] = id.data[i + 1] = id.data[i + 2] = v
-          id.data[i + 3] = Math.random() < 0.5 ? 0 : 255
+      if (!grainPattern && o.grain > 0) {
+        const tile = document.createElement("canvas")
+        tile.width = tile.height = 256
+        const grain = tile.getContext("2d")
+        if (grain) {
+          const pixels = grain.createImageData(256, 256)
+          for (let i = 0; i < pixels.data.length; i += 4) {
+            const value = Math.random() * 255
+            pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value
+            pixels.data[i + 3] = Math.random() < 0.5 ? 0 : 255
+          }
+          grain.putImageData(pixels, 0, 0)
+          grainPattern = ctx.createPattern(tile, "repeat")
         }
-        g.putImageData(id, 0, 0)
       }
       awake = true
     }
@@ -497,7 +501,7 @@ export default function HalftoneWordmarkFooter({
         let vy = dots[j + 3]
         const hx = dots[j + 4]
         const hy = dots[j + 5]
-        if (!reduced) {
+        if (!reduced && (r > 0 || ringAge < 900)) {
           if (ringAge < 900) {
             const dx = hx - ring.x
             const dy = hy - ring.y
@@ -539,32 +543,27 @@ export default function HalftoneWordmarkFooter({
         ctx.fill()
       }
 
-      if (grainTile && o.grain > 0) {
+      if (grainPattern && o.grain > 0) {
         ctx.globalAlpha = Math.min(1, o.grain) * 0.09
         ctx.globalCompositeOperation = "overlay"
-        const pattern = ctx.createPattern(grainTile, "repeat")
-        if (pattern) {
-          ctx.fillStyle = pattern
-          ctx.fillRect(0, 0, w, h)
-        }
+        ctx.fillStyle = grainPattern
+        ctx.fillRect(0, 0, w, h)
         ctx.globalAlpha = 1
         ctx.globalCompositeOperation = "source-over"
       }
       // Sleep once everything is home and nothing is pushing.
-      awake = moving || ringAge < 900 || px > -1e4
+      awake = moving || ringAge < 900
     }
 
     const loop = (now: number) => {
       raf = 0
       if (!visible) return
+      if (needsLayout) layout()
       draw(now)
       if (awake) raf = requestAnimationFrame(loop)
     }
 
     const wake = () => {
-      if (count === 0 || dots.length === 0) {
-        layout()
-      }
       awake = true
       if (!raf && visible) raf = requestAnimationFrame(loop)
     }
@@ -574,7 +573,7 @@ export default function HalftoneWordmarkFooter({
       return [e.clientX - b.left, e.clientY - b.top]
     }
     const onMove = (e: PointerEv) => {
-      if (!opts.current.interactive) return
+      if (!opts.current.interactive || reduced) return
       const p = toLocal(e)
       px = p[0]
       py = p[1]
@@ -593,29 +592,20 @@ export default function HalftoneWordmarkFooter({
       wake()
     }
 
-    layout()
-    draw(performance.now())
-    wake()
-
     root.addEventListener("pointermove", onMove)
     root.addEventListener("pointerleave", onLeave)
     root.addEventListener("pointerdown", onDown)
 
     const ro = new ResizeObserver(() => {
-      layout()
+      needsLayout = true
       wake()
     })
     ro.observe(root)
 
     const io = new IntersectionObserver((entries) => {
       visible = entries[0] ? entries[0].isIntersecting : true
-      if (visible) {
-        if (count === 0 || dots.length === 0) {
-          layout()
-        }
-        wake()
-      }
-    })
+      if (visible) wake()
+    }, { rootMargin: "180px 0px" })
     io.observe(root)
 
     // A web font that lands late re-sets the word in its real face.
@@ -623,7 +613,7 @@ export default function HalftoneWordmarkFooter({
     if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         if (!alive) return
-        layout()
+        needsLayout = true
         wake()
       })
     }

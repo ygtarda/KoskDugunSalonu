@@ -55,7 +55,7 @@ const galleryItems: GalleryItem[] = [
     category: 'salon',
     categoryName: 'Kapalı Salon & Mimari',
     title: '1.000 Kişilik Düğün Salonu Panoramik Bakış',
-    description: '1.200 m² kolonsuz ferah salon yapısı, kristal avizeler ve geniş dans pistini merkezine alan görkemli mimari yerleşim.',
+    description: 'Kolonsuz ferah salon yapısı, kristal avizeler ve geniş dans pistini merkezine alan görkemli mimari yerleşim.',
     src: '/images/venue/kosk-ana-balo-salonu-genel-perspektif.webp',
     blurDataURL: anaBaloSalonuGenelPerspektifPhoto.blurDataURL,
     aspectRatio: '3/4',
@@ -378,7 +378,7 @@ const venueSlides: Slide[] = [
   {
     image: '/images/venue/kosk-ana-balo-salonu-genel-perspektif.webp',
     title: '1.000 Kişilik Balo Salonu',
-    caption: '1.200 m² kolonsuz geniş alan, kristal avizeler ve kesintisiz görüş ferahlığı.',
+    caption: 'Kolonsuz geniş alan, kristal avizeler ve kesintisiz görüş ferahlığı.',
     alt: 'Köşk Düğün Salonu 1.000 Kişilik Kolonsuz Kapalı Balo Salonu',
     objectPosition: 'center 40%',
   },
@@ -462,7 +462,7 @@ const venueSlides: Slide[] = [
   {
     image: '/images/venue/kosk-ana-salon-kusursuz-simetri.webp',
     title: 'Yüksek Tavan Ferahlığı',
-    caption: '6.5 metre tavan yüksekliği ve güçlü havalandırmayla havadar atmosfer.',
+    caption: '6,5 metre tavan yüksekliğine sahip salon.',
     alt: 'Köşk Düğün Salonu Yüksek Tavan ve Kolonsuz Salon Simetrisi',
     objectPosition: 'center 40%',
   },

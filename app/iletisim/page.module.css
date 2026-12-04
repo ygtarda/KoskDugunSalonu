@@ -68,8 +68,11 @@
 
 /* Üst Kısım: Yan yana, eşit yükseklik. Form belirgin şekilde daha geniş (1fr 1.45fr) */
 .topCardsGrid {
+  --contact-card-padding: clamp(1.4rem, 2.5vw, 2.25rem);
+  --contact-card-title: clamp(1.35rem, 1.8vw, 1.65rem);
+  --contact-card-heading-gap: 1rem;
   display: grid;
-  grid-template-columns: 1fr 1.45fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
   gap: 2rem;
   align-items: stretch; /* İki kartın yüksekliğini birbirine tam eşitler */
   margin-bottom: 2rem;
@@ -77,11 +80,10 @@
 
 /* Sol Kart: Doğrudan İletişim Kanalları */
 .contactInfoCard {
-  background: var(--color-surface, #FFFFFF);
-  border: 1px solid var(--color-stone, #E8E4DF);
-  border-radius: var(--radius-md, 6px);
-  padding: clamp(1.75rem, 2.5vw, 2.25rem);
-  box-shadow: 0 10px 30px rgba(44, 40, 38, 0.05);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--contact-card-padding);
   display: flex;
   flex-direction: column;
   justify-content: space-between; /* İçeriği kartın boyuna dengeli yayar */
@@ -89,14 +91,15 @@
 }
 
 .infoCardHeader {
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--color-stone, #E8E4DF);
+  margin-bottom: var(--contact-card-heading-gap);
+  padding-bottom: var(--contact-card-heading-gap);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .infoCardTitle {
   font-family: var(--font-serif);
-  font-size: 1.40rem;
+  font-size: var(--contact-card-title);
+  line-height: 1.25;
   font-weight: 500;
   color: var(--color-anthracite, #2C2826);
   margin-bottom: 0.35rem;
@@ -194,8 +197,10 @@
 .channelHint {
   display: block;
   font-size: 0.78rem;
-  color: var(--color-cashmere, #7A7471);
-  margin-top: 0.2rem;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: .9rem;
+  line-height: 1.5;
 }
 
 /* Sağ Kolon: Form Wrapper (Yükseklik %100) */
@@ -305,10 +310,10 @@
 @media (max-width: 600px) {
   .pageWrapper { padding-top: .3rem; }
   .heroSection { text-align: left; padding-block: .75rem 1.3rem; }
-  .heroTitle { font-size: clamp(1.95rem, 8vw, 2.5rem); line-height: 1.08; text-wrap: balance; }
+  .heroTitle { font-size: var(--mobile-page-title); line-height: 1.08; text-wrap: balance; }
   .heroEyebrow { color: var(--color-text-secondary); font-size: .69rem; letter-spacing: .1em; }
   .heroSubtitle { margin: 0; font-size: .95rem; }
-  .topCardsGrid { gap: 1.25rem; }
+  .topCardsGrid { --contact-card-padding: clamp(1rem, 4.2vw, 1.5rem); gap: 1.25rem; }
   .infoCardHeader { margin-bottom: .6rem; padding-bottom: .65rem; }
 
   .mapCardHeader {
@@ -323,7 +328,6 @@
     justify-content: center;
   }
 
-  .contactInfoCard,
   .fullWidthMapCard {
     padding: clamp(1.25rem, 3.5vw, 1.75rem);
   }
@@ -337,11 +341,6 @@
 /* ==========================================================================
    Comprehensive Dark Mode Overrides for İletişim Page
    ========================================================================== */
-:global(html.dark) .contactInfoCard {
-  background: var(--color-surface);
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
 :global(html.dark) .channelItem:hover {
   background-color: var(--color-surface-subtle);
   border-color: rgba(255, 255, 255, 0.1);

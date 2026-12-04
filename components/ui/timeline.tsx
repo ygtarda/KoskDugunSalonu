@@ -134,7 +134,7 @@ export const defaultMilestones: MilestoneItem[] = [
     year: "2018",
     month: "Eylül",
     category: "Sıfır Aksaklık",
-    content: "Tam otomatik jeneratör desteği ve endüstriyel havalandırma sistemiyle davetlerde sıfır aksaklık standardını tescilledik.",
+    content: "Salonda elektrik kesintileri için jeneratör bulunur. Salonda klimalar ve geniş, açılabilir pencereler bulunur. Tavan yüksekliği 6,5 metredir.",
     side: "bottom",
   },
   {
@@ -142,7 +142,7 @@ export const defaultMilestones: MilestoneItem[] = [
     year: "2021",
     month: "Kasım",
     category: "Konfor & Otopark",
-    content: "Geniş özel otoparkımız, VIP karşılama fuayesi ve gelin-damat hazırlık süitimizle ailelerin tüm konfor ihtiyaçlarını tamamladık.",
+    content: "Salonun önünde araç park etmeye uygun geniş bir alan var. Salonda düğün öncesi hazırlıklar için gelin odası bulunur.",
     side: "top",
   },
   {

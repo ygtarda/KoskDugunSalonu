@@ -140,7 +140,7 @@ export default function IletisimPage() {
                   <div className={styles.channelDetails}>
                     <span className={styles.channelLabel}>Salon Adresi</span>
                     <span className={styles.channelValue}>{EXACT_ADDRESS}</span>
-                    <span className={styles.channelHint}>Misafirleriniz için geniş ve ücretsiz otopark mevcuttur. Park sorunu yaşanmaz.</span>
+                    <span className={styles.channelHint}>Salonun önünde araç park etmeye uygun geniş bir alan var.</span>
                   </div>
                 </div>
 

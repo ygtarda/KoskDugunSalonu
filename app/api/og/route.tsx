@@ -42,7 +42,7 @@ const REHBER_ARTICLES: Record<string, { title: string; subtitle: string; tag: st
   },
   'kapali-dugun-salonunda-havadar-ortam-ve-ses-duzeni': {
     title: 'Kapalı Salonda Havadar Ortam & Akustik Ses',
-    subtitle: '6.5 Metre Tavan, Endüstriyel Taze Hava ve Uğultusuz Ses Sistemi',
+    subtitle: '6,5 Metre Tavan, Klima ve Açılabilir Pencereler',
     tag: 'DÜĞÜN REHBERİ · İKLİMLENDİRME & SES',
   },
 };
