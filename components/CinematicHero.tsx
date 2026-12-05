@@ -10,6 +10,8 @@ import styles from './CinematicHero.module.css';
 export default function CinematicHero() {
   const artwork = useRef<HTMLDivElement>(null);
 
+  const ringArtwork = useRef<HTMLImageElement>(null);
+
   function followLight(event: PointerEvent<HTMLElement>) {
     if (event.pointerType !== 'mouse' || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
@@ -18,11 +20,15 @@ export default function CinematicHero() {
     const y = (event.clientY - bounds.top) / bounds.height - 0.5;
     artwork.current?.style.setProperty('--light-x', `${x * 74}px`);
     artwork.current?.style.setProperty('--light-y', `${y * 54}px`);
+    ringArtwork.current?.style.setProperty('--ring-x', `${x * 4}px`);
+    ringArtwork.current?.style.setProperty('--ring-y', `${y * 4}px`);
   }
 
   function centerLight() {
     artwork.current?.style.removeProperty('--light-x');
     artwork.current?.style.removeProperty('--light-y');
+    ringArtwork.current?.style.removeProperty('--ring-x');
+    ringArtwork.current?.style.removeProperty('--ring-y');
   }
 
   return (
@@ -34,7 +40,7 @@ export default function CinematicHero() {
       </div>
 
       <div className={styles.content}>
-        <Image className={styles.rings} src={rings} alt="" width={48} height={32}
+        <Image ref={ringArtwork} className={styles.rings} src={rings} alt="" width={48} height={32}
           priority loading="eager" sizes="(max-width: 382px) 26px, (max-width: 705px) 6.8vw, 48px" />
         <p className={styles.location}>Polatlı, Ankara</p>
         <h1 id="home-title">Köşk <em>Düğün Salonu</em></h1>

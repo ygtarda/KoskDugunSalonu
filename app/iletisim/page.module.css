@@ -149,20 +149,10 @@
   transition: all 0.2s ease;
 }
 
-.channelItem:hover .channelIcon {
-  border-color: var(--color-champagne, #B8956E);
-  background-color: var(--color-surface);
-}
-
 .whatsappIcon {
   background: rgba(37, 211, 102, 0.08);
   border-color: rgba(37, 211, 102, 0.25);
   color: #1E9E4B;
-}
-
-.channelItem:hover .whatsappIcon {
-  border-color: #25D366;
-  background: rgba(37, 211, 102, 0.15);
 }
 
 .channelDetails {
@@ -288,14 +278,107 @@
 /* ==========================================================================
    Responsive Adaptations
    ========================================================================== */
+.compactLabel,
+.compactParking { display: none; }
+
+@media (width > 960px) {
+  .channelItem:hover .channelIcon {
+    border-color: var(--color-champagne, #B8956E);
+    background-color: var(--color-surface);
+  }
+
+  .channelItem:hover .whatsappIcon {
+    border-color: #25D366;
+    background: rgba(37, 211, 102, 0.15);
+  }
+
+  :global(html.dark) .channelIcon {
+    background: var(--color-surface-subtle);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  :global(html.dark) .channelItem:hover .channelIcon {
+    border-color: var(--color-champagne);
+    background-color: var(--color-surface);
+  }
+}
+
 @media (max-width: 960px) {
   .topCardsGrid {
-    grid-template-columns: 1fr;
-    gap: 2rem;
+    --contact-card-padding: clamp(.95rem, 3vw, 1.35rem);
+    --contact-card-title: clamp(1.25rem, 3vw, 1.5rem);
+    --contact-card-heading-gap: .65rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
   }
 
   .contactInfoCard {
     height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .contactInfoCard .infoCardHeader,
+  .channelList .desktopAddress,
+  .channelList .channelLabel,
+  .channelList .channelValue,
+  .channelList .channelHint { display: none; }
+
+  .channelList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    border-block: 1px solid var(--color-border);
+  }
+
+  .channelList .channelItem {
+    position: relative;
+    justify-content: center;
+    min-height: 48px;
+    gap: .45rem;
+    padding: .35rem .25rem;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .channelList .channelItem + .channelItem::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: .75rem;
+    border-inline-start: 1px solid var(--color-border);
+  }
+
+  .channelList .channelIcon {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-primary);
+  }
+
+  .channelList .channelIcon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .channelList .channelDetails { flex: 0 1 auto; }
+
+  .compactLabel,
+  .channelList .channelValuePhone {
+    display: block;
+    color: var(--color-text-primary);
+    font: 650 clamp(.78rem, 2.8vw, .92rem)/1.25 var(--font-sans);
+    white-space: nowrap;
+  }
+
+  .compactParking {
+    display: block;
+    margin: .4rem 0 0;
+    color: var(--color-text-secondary);
+    font-size: .85rem;
   }
 
   .formColumn {
@@ -313,8 +396,6 @@
   .heroTitle { font-size: var(--mobile-page-title); line-height: 1.08; text-wrap: balance; }
   .heroEyebrow { color: var(--color-text-secondary); font-size: .69rem; letter-spacing: .1em; }
   .heroSubtitle { margin: 0; font-size: .95rem; }
-  .topCardsGrid { --contact-card-padding: clamp(1rem, 4.2vw, 1.5rem); gap: 1.25rem; }
-  .infoCardHeader { margin-bottom: .6rem; padding-bottom: .65rem; }
 
   .mapCardHeader {
     flex-direction: column;
@@ -332,10 +413,6 @@
     padding: clamp(1.25rem, 3.5vw, 1.75rem);
   }
 
-  .channelItem {
-    padding: 0.75rem 0.65rem;
-    min-height: 48px;
-  }
 }
 
 /* ==========================================================================
@@ -344,16 +421,6 @@
 :global(html.dark) .channelItem:hover {
   background-color: var(--color-surface-subtle);
   border-color: rgba(255, 255, 255, 0.1);
-}
-
-:global(html.dark) .channelIcon {
-  background: var(--color-surface-subtle);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-:global(html.dark) .channelItem:hover .channelIcon {
-  border-color: var(--color-champagne);
-  background-color: var(--color-surface);
 }
 
 :global(html.dark) .fullWidthMapCard {

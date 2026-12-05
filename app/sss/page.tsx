@@ -2,9 +2,9 @@ import { venueParking, venueAir, venueGenerator, venueBridalRoom, outsideService
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import FaqAccordion, { FaqItem } from '@/components/FaqAccordion';
-import GoogleReviewsWidget from '@/components/GoogleReviewsWidget';
+import { GOOGLE_BUSINESS_URL } from '@/data/reviews';
 import Breadcrumb from '@/components/Breadcrumb';
-import { CalendarCheck, HelpCircle, MessageSquare } from 'lucide-react';
+import { ArrowUpRight, CalendarCheck, HelpCircle, MessageSquare } from 'lucide-react';
 
 import { buildPageMetadata } from '@/lib/og';
 
@@ -136,48 +136,14 @@ export default function SssPage() {
         <FaqAccordion items={faqItems} />
       </section>
 
-      {/* SSS Altında Doğrudan Google Yorumları Bölümü */}
-      <section
-        style={{
-          borderTop: '1px solid var(--color-stone)',
-          paddingTop: '3.5rem',
-          paddingBottom: '4.5rem',
-          backgroundColor: 'var(--color-surface)',
-        }}
-      >
-        <div className="container">
-          <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 2.5rem auto' }}>
-            <span
-              style={{
-                fontSize: '0.78rem',
-                letterSpacing: '0.15em',
-                textTransform: 'uppercase',
-                color: 'var(--color-champagne)',
-                fontWeight: 600,
-                display: 'block',
-                marginBottom: '0.4rem',
-              }}
-            >
-              Gerçek Misafir Deneyimleri
-            </span>
-            <h2
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(1.8rem, 3vw, 2.4rem)',
-                color: 'var(--color-anthracite)',
-                fontWeight: 500,
-                marginBottom: '0.5rem',
-              }}
-            >
-              Google Haritalar Değerlendirmeleri
-            </h2>
-            <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.96rem', lineHeight: 1.6 }}>
-              Köşk Düğün Salonu’nda davetlerini gerçekleştiren çiftlerimizin ve misafirlerimizin Google Haritalar’da paylaştığı yorumları işletme profilimizden inceleyebilirsiniz.
-            </p>
-          </div>
-
-          <GoogleReviewsWidget />
-        </div>
+      <section className="container" aria-label="Misafir yorumları">
+        <a href={GOOGLE_BUSINESS_URL} target="_blank" rel="noopener noreferrer"
+          className="btn btn-outline" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '.5rem 1rem' }}>
+          <strong>Misafir yorumları</strong>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.4rem' }}>
+            Google Haritalar’da gör <ArrowUpRight size={16} aria-hidden="true" />
+          </span>
+        </a>
       </section>
 
       {/* Farklı Bir Sorunuz Mu Var? CTA Kutusu */}

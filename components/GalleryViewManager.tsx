@@ -20,12 +20,12 @@ export default function GalleryViewManager({ galleryItems, venueSlides }: {
   galleryItems: GalleryItem[];
   venueSlides: Slide[];
 }) {
-  const [view, setView] = useState<GalleryView>('klasik');
+  const [view, setView] = useState<GalleryView>('vitrin');
 
   useEffect(() => {
     const syncView = () => {
       const query = new URLSearchParams(window.location.search);
-      setView(query.get('gorunum') === 'vitrin' ? 'vitrin' : 'klasik');
+      setView(query.get('gorunum') === 'klasik' ? 'klasik' : 'vitrin');
     };
     syncView();
     window.addEventListener('popstate', syncView);
@@ -47,11 +47,11 @@ export default function GalleryViewManager({ galleryItems, venueSlides }: {
         <div className={styles.heading}>
           <h1>Fotoğraf galerisi</h1>
           <div className={styles.views} role="group" aria-label="Galeri görünümü">
-            <button type="button" aria-pressed={view === 'klasik'} onClick={() => switchView('klasik')}>
-              <Grid2X2 size={16} aria-hidden="true" /> Fotoğraf ızgarası
-            </button>
             <button type="button" aria-pressed={view === 'vitrin'} onClick={() => switchView('vitrin')}>
               <Images size={16} aria-hidden="true" /> Polaroid vitrin
+            </button>
+            <button type="button" aria-pressed={view === 'klasik'} onClick={() => switchView('klasik')}>
+              <Grid2X2 size={16} aria-hidden="true" /> Fotoğraf ızgarası
             </button>
           </div>
         </div>

@@ -31,6 +31,7 @@ const KOSK_FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: '0538 296 90 79', href: 'tel:+905382969079' },
       { label: 'WhatsApp', href: 'https://wa.me/905382969079' },
+      { label: 'Instagram', href: 'https://www.instagram.com/koskdugunsalonu' },
       { label: 'Gülveren, Kutluhan Sk. No: 2/2, 06960 Polatlı / Ankara', href: '/iletisim' },
       { label: 'Randevu ve teklif', href: '/iletisim' },
     ],

@@ -89,6 +89,8 @@
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 2px 3px var(--fold-depth));
+  transform: translate3d(var(--ring-x, 0px), var(--ring-y, 0px), 0);
+  transition: transform .95s cubic-bezier(.15, .7, .23, 1);
 }
 
 .location {
@@ -200,6 +202,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .foldLeft, .foldRight, .light, .explore svg { transition: none; }
+  .foldLeft, .foldRight, .light, .rings, .explore svg { transition: none; }
+  .rings { transform: none; }
   .content { animation: none; }
 }
