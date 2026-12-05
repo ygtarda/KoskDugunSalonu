@@ -116,9 +116,9 @@ export default function HizmetlerPage() {
             <>
               <div className={styles.photo}>
                 <Image src={service.image} alt={service.alt} fill
-                  sizes="(max-width: 760px) 100vw, (max-width: 1200px) 55vw, 610px"
+                  sizes="(max-width: 760px) 89vw, (max-width: 1200px) 49vw, 615px"
                   priority={index === 0} loading={index === 0 ? 'eager' : 'lazy'}
-                  placeholder={index === 0 ? 'empty' : 'blur'} />
+                  placeholder="blur" />
               </div>
               <div className={styles.copy}>
                 <h2>{service.title}</h2>

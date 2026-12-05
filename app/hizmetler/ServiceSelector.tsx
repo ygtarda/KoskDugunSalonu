@@ -29,6 +29,9 @@ export default function ServiceSelector({ options }: { options: Option[] }) {
   }, [options]);
 
   useEffect(() => {
+    // The selected photo is requested immediately, even below a long mobile introduction.
+    const photo = active ? document.getElementById(active)?.querySelector('img') : undefined;
+    if (photo) photo.loading = 'eager';
     const nav = selector.current;
     const selected = nav?.querySelector('[aria-current="true"]');
     if (!nav || !selected || nav.scrollWidth <= nav.clientWidth) return;
@@ -57,7 +60,7 @@ export default function ServiceSelector({ options }: { options: Option[] }) {
         ))}
       </nav>
       {options.map(({ id, content }) => (
-        <article key={id} id={id} className={styles.panel} hidden={active !== null && active !== id}>
+        <article key={id} id={id} className={styles.panel} hidden={(active ?? options[0]?.id) !== id}>
           {content}
         </article>
       ))}

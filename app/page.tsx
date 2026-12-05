@@ -1,10 +1,7 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, MapPin, Phone } from 'lucide-react';
 import CinematicHero from '@/components/CinematicHero';
-import panorama from '@/public/images/venue/kosk-balo-salonu-panoramik-oturma-duzeni.webp';
-import table from '@/public/images/venue/kosk-masa-duzeni-gold-vazo-samdan.webp';
-import stage from '@/public/images/venue/kosk-nikah-kursusu-ve-dans-pisti-acisi.webp';
+import SalonTour from '@/components/SalonTour';
 import styles from './page.module.css';
 
 const venueFeatures = [
@@ -17,50 +14,23 @@ const venueFeatures = [
 export default function HomePage() {
   return (
     <div className={styles.home}>
-      <CinematicHero />
+      <CinematicHero exploreHref="#salon-turu" />
 
       <div className={styles.wrap}>
-        <section className={styles.overview} id="salon-ozellikleri" aria-labelledby="overview-title">
-          <h2 id="overview-title">Köşk’ü keşfedin</h2>
-          <dl className={styles.features}>
-            {venueFeatures.map(({ label, value }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section className={styles.album} aria-labelledby="album-title">
-          <div className={styles.albumIntro}>
-            <h2 id="album-title">Sahneden masalara</h2>
-            <Link href="/galeri" className={styles.textLink}>Tüm fotoğraflar <ArrowUpRight size={18} aria-hidden="true" /></Link>
-          </div>
-          <div className={styles.spread}>
-            <figure className={styles.overviewPhoto}>
-              <div className={styles.photo}>
-                <Image src={panorama} alt="Köşk Düğün Salonu’nun panoramik oturma düzeni"
-                  fill loading="lazy" placeholder="blur" sizes="(max-width: 640px) 90vw, (max-width: 1310px) 30vw, 390px" />
-              </div>
-              <figcaption>Salonun genel görünümü</figcaption>
-            </figure>
-            <figure className={styles.tablePhoto}>
-              <div className={styles.photo}>
-                <Image src={table} alt="Sıcak aydınlatma altında çiçek vazosu ve beyaz sandalyeler"
-                  fill loading="lazy" placeholder="blur" sizes="(max-width: 640px) 45vw, (max-width: 1310px) 30vw, 390px" />
-              </div>
-              <figcaption>Masa düzeni</figcaption>
-            </figure>
-            <figure className={styles.stagePhoto}>
-              <div className={styles.photo}>
-                <Image src={stage} alt="Dans pistinden nikâh sahnesine bakış"
-                  fill loading="lazy" placeholder="blur" sizes="(max-width: 640px) 45vw, (max-width: 1310px) 30vw, 390px" />
-              </div>
-              <figcaption>Pist ve nikâh sahnesi</figcaption>
-            </figure>
-          </div>
-        </section>
+        <div className={styles.tourScreen}>
+          <SalonTour />
+          <section className={styles.overview} id="salon-ozellikleri" aria-labelledby="overview-title">
+            <h2 id="overview-title">Salon bilgileri</h2>
+            <dl className={styles.features}>
+              {venueFeatures.map(({ label, value }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
       </div>
 
       <section className={styles.visit} aria-labelledby="visit-title">

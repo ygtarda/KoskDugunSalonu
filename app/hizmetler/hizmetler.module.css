@@ -32,7 +32,9 @@
 }
 
 .selector a {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  text-align: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -145,6 +147,7 @@
   .intro h1 { font-size: var(--mobile-page-title); }
   .copy h2 { font-size: var(--mobile-section-title); }
   .panel { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
+  .copy { grid-row: 1; }
   .photo { aspect-ratio: 16 / 10; }
   .intro { margin-bottom: 1.15rem; }
   .offer { width: 100%; min-height: 48px; justify-content: space-between; }
@@ -159,7 +162,7 @@
     scrollbar-color: var(--color-border-accent) transparent;
     overscroll-behavior-inline: contain;
   }
-  .selector a { flex: 0 0 auto; min-inline-size: 126px; white-space: nowrap; }
+  .selector a { flex: 0 0 140px; white-space: nowrap; }
   .selector a:focus-visible { outline-offset: -3px; }
   .more { grid-template-columns: minmax(0, 1fr); padding-inline: .85rem; }
   .more a { padding-inline: 0; }
@@ -171,5 +174,5 @@
 }
 
 @media (max-width: 430px) {
-  .selector a { min-inline-size: 40%; }
+  .selector a { flex-basis: max(126px, 40%); }
 }

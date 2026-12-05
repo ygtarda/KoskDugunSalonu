@@ -1,4 +1,4 @@
-import { venueParking, venueAir, venueGenerator, venueBridalRoom } from '@/lib/venue-details';
+import { venueParking, venueAir, venueGenerator } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { ChevronDown } from 'lucide-react';
@@ -123,7 +123,6 @@ export default function SalonPage() {
                 </details>
               ))}
             </div>
-            <p className={styles.venueNote} id="gelin-odasi" data-salon-motion>{venueBridalRoom}</p>
           </div>
         </section>
       </div>

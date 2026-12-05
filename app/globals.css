@@ -845,7 +845,10 @@ div[class*="owner-panel"] {
 /* Tailwind CSS Utilities */
 @tailwind components;
 @tailwind utilities;
-html { scroll-padding-top: calc(var(--site-header-height) + var(--safe-top) + .7rem); }
+html {
+  --page-scroll-padding: calc(var(--site-header-height) + var(--safe-top) + .7rem);
+  scroll-padding-top: var(--page-scroll-padding);
+}
 html.dark { color-scheme: dark; }
 
 @media (max-width: 760px) {

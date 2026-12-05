@@ -1,0 +1,110 @@
+.tour {
+  padding-block: clamp(2.25rem, 5vw, 4.5rem);
+  border-block-end: 1px solid var(--color-border);
+  scroll-margin-top: var(--site-header-height);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: .8rem 2rem;
+  margin-bottom: 1rem;
+}
+
+.header h2 {
+  margin: 0;
+  font: 450 clamp(1.9rem, 4vw, 3.2rem)/1.1 var(--font-serif);
+}
+
+.options { display: flex; flex-wrap: wrap; gap: .25rem; }
+
+.options button {
+  min-height: 44px;
+  padding: .4rem .75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: .86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.options button:hover { background: var(--color-surface-subtle); }
+.options button[aria-pressed='true'] {
+  background: var(--color-action-bg);
+  color: var(--color-action-text);
+  border-color: var(--color-border-accent);
+}
+
+.view { margin: 0; }
+.photo {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  overflow: clip;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+.photo img { object-fit: cover; object-position: center 55%; }
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-top: .35rem;
+  color: var(--color-text-secondary);
+  font-size: .92rem;
+}
+.caption a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .4rem;
+  color: var(--color-text-primary);
+  font-weight: 650;
+}
+
+@media (max-width: 600px) {
+  .header { align-items: start; flex-direction: column; }
+  .options { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .options button { padding-inline: .45rem; }
+  .photo { aspect-ratio: 4 / 3; }
+}
+
+
+@media (min-width: 961px) {
+  .tour,
+  .view {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .tour {
+    scroll-margin-top: calc(-1 * var(--page-scroll-padding));
+    padding-block: clamp(1rem, 2.75svh, 2rem) .75rem;
+  }
+
+  .photo {
+    flex: 1;
+    min-block-size: 12rem;
+    aspect-ratio: auto;
+  }
+}
+
+
+.preparing { opacity: 0; pointer-events: none; }
+
+.photoStatus {
+  position: absolute;
+  inset-inline-end: .65rem;
+  inset-block-end: .65rem;
+  padding: .2rem .55rem;
+  border-radius: var(--radius-sm);
+  background: rgb(32 25 21 / 85%);
+  color: white;
+  font-size: .8rem;
+}

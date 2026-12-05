@@ -1,0 +1,23 @@
+.reviews {
+  max-width: 860px;
+  margin: .55rem auto 0;
+  text-align: end;
+}
+
+.reviews a {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  color: var(--color-text-secondary);
+  font-size: .9rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.reviews a:hover { color: var(--color-text-primary); }
+.reviews a svg { flex: none; }
+
+@media (max-width: 600px) {
+  .reviews { text-align: start; }
+}

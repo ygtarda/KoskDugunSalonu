@@ -5,14 +5,16 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowUpRight, Grid2X2, Images } from 'lucide-react';
 import type { Slide } from '@/components/ui/polaroid-line-carousel';
-import GalleryLightbox, { type GalleryItem } from '@/components/GalleryLightbox';
+import type { GalleryItem } from '@/components/GalleryLightbox';
 import Breadcrumb from '@/components/Breadcrumb';
 import styles from './GalleryViewManager.module.css';
 
 // Bundle with the gallery during hot reload so an older tab cannot request a stale carousel chunk.
 const PolaroidLineCarousel = process.env.NODE_ENV === 'development'
   ? (require('@/components/ui/polaroid-line-carousel') as typeof import('@/components/ui/polaroid-line-carousel')).default
-  : dynamic(() => import('@/components/ui/polaroid-line-carousel'), { ssr: false });
+  : dynamic(() => import('@/components/ui/polaroid-line-carousel'));
+
+const GalleryLightbox = dynamic(() => import('@/components/GalleryLightbox'), { ssr: false });
 
 type GalleryView = 'vitrin' | 'klasik';
 
@@ -21,10 +23,27 @@ export default function GalleryViewManager({ galleryItems, venueSlides }: {
   venueSlides: Slide[];
 }) {
   const [view, setView] = useState<GalleryView>('vitrin');
+  const [preview, setPreview] = useState<{ slideIndex: number; trigger: HTMLButtonElement } | null>(null);
+  const previewItems = preview ? venueSlides.flatMap((slide, slideIndex) => {
+    if (!slide.image) return [];
+    const galleryItem = galleryItems.find((item) => item.src === slide.image);
+    return [{
+      ...galleryItem,
+      id: slide.image,
+      src: slide.image,
+      title: slide.title ?? galleryItem?.title ?? 'Salon fotoğrafı',
+      description: slide.caption ?? galleryItem?.description ?? '',
+      category: galleryItem?.category ?? 'salon',
+      categoryName: galleryItem?.categoryName ?? 'Salon',
+      slideIndex,
+    }];
+  }) : [];
+  const previewIndex = previewItems.findIndex((item) => item.slideIndex === preview?.slideIndex);
 
   useEffect(() => {
     const syncView = () => {
       const query = new URLSearchParams(window.location.search);
+      setPreview(null);
       setView(query.get('gorunum') === 'klasik' ? 'klasik' : 'vitrin');
     };
     syncView();
@@ -37,6 +56,7 @@ export default function GalleryViewManager({ galleryItems, venueSlides }: {
     const url = new URL(window.location.href);
     url.searchParams.set('gorunum', nextView);
     window.history.pushState(null, '', url);
+    setPreview(null);
     setView(nextView);
   }
 
@@ -62,6 +82,7 @@ export default function GalleryViewManager({ galleryItems, venueSlides }: {
         <section className={styles.carousel} aria-label="Polaroid fotoğraf vitrini">
           <PolaroidLineCarousel
             className={styles.viewEntrance}
+            onOpenPhoto={(slideIndex, trigger) => setPreview({ slideIndex, trigger })}
             slides={venueSlides.map((slide) => ({
               ...slide,
               blurDataURL: galleryItems.find((item) => item.src === slide.image)?.blurDataURL,
@@ -71,6 +92,11 @@ export default function GalleryViewManager({ galleryItems, venueSlides }: {
         </section>
       ) : (
         <div className={`container ${styles.gridEntrance}`}><GalleryLightbox items={galleryItems} /></div>
+      )}
+
+      {view === 'vitrin' && preview && previewIndex >= 0 && (
+        <GalleryLightbox items={previewItems}
+          preview={{ index: previewIndex, trigger: preview.trigger, onClose: () => setPreview(null) }} />
       )}
 
       <div className="container">

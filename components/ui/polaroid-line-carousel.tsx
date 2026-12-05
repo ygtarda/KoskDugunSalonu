@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Image from 'next/image';
+import { Maximize2 } from 'lucide-react';
 
 /*
  * Polaroid Line Carousel — instant photos pegged to a sagging string. Drag the
@@ -47,6 +48,7 @@ export type PolaroidLineCarouselProps = {
   background?: string;
   ink?: string;
   onChange?: (index: number) => void;
+  onOpenPhoto?: (index: number, trigger: HTMLButtonElement) => void;
   className?: string;
   style?: React.CSSProperties;
   ariaLabel?: string;
@@ -241,10 +243,12 @@ const PL_CSS = [
   ".pl-root[data-drag='1']{cursor:grabbing}",
   ".pl-root:focus-visible{box-shadow:inset 0 0 0 2px var(--pl-ink)}",
   ".pl-string{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}",
-  ".pl-card{position:absolute;left:0;top:0;width:var(--pl-cw);transform-origin:50% 0;will-change:transform;cursor:inherit}",
+  ".pl-card{position:absolute;left:50%;top:0;width:var(--pl-cw);transform-origin:50% 0;will-change:transform;cursor:inherit}",
   ".pl-print{margin-top:10px;background:#fbfaf7;padding:10px 10px 0;box-shadow:0 1px 2px rgba(0,0,0,.12),0 18px 30px -16px rgba(0,0,0,.4);transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s ease}",
   ".pl-card[data-on='0'] .pl-print{transform:scale(.9);filter:saturate(.7) brightness(.96)}",
   ".pl-shot{position:relative;aspect-ratio:1;overflow:hidden;background:#d9d5cc}",
+  ".pl-open{position:absolute;inset:auto .35rem .35rem auto;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgb(32 25 21 / 80%);color:white;cursor:zoom-in}",
+  ".pl-open:focus-visible{outline:2px solid var(--color-champagne);outline-offset:-3px}",
   ".pl-shot img, .pl-shot .pl-img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block;pointer-events:none}",
   ".pl-note{min-height:54px;display:grid;place-items:center;padding:8px 4px;text-align:center;font:italic 400 15px/1.2 var(--font-serif, ui-serif),Georgia,'Times New Roman',serif;color:#3b3833;text-wrap:balance;overflow-wrap:anywhere}",
   ".pl-peg{position:absolute;left:50%;top:0;width:10px;height:26px;margin-left:-5px;border-radius:2px;background:linear-gradient(90deg,#c9a67a,#e3c9a1 45%,#b8915f);box-shadow:0 2px 3px rgba(0,0,0,.25)}",
@@ -277,6 +281,7 @@ export default function PolaroidLineCarousel({
   background = 'var(--color-sand, #FAF8F5)',
   ink = 'var(--color-anthracite, #2C2826)',
   onChange,
+  onOpenPhoto,
   className,
   style,
   ariaLabel = 'Köşk Düğün Salonu Fotoğraf Vitrini',
@@ -314,6 +319,36 @@ export default function PolaroidLineCarousel({
     ro.observe(root);
     return () => ro.disconnect();
   }, [cardWidth]);
+
+  React.useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    let settleTimer: number | undefined;
+
+    function scrollHorizontally(event: WheelEvent) {
+      const delta = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
+      if (!delta || (!event.shiftKey && Math.abs(delta) <= Math.abs(event.deltaY))) return;
+      if (event.ctrlKey || event.metaKey || drag.current) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? size.w : 1;
+      const limit = Math.max(0, (n - 1) * spacing);
+      const state = sim.current;
+      const next = clamp(state.target + delta * unit, 0, limit);
+      if (next === state.target) return;
+      event.preventDefault();
+      state.target = next;
+      lastTouch.current = performance.now();
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        if (!drag.current) goTo(nearestAt(state.target, spacing, n));
+      }, 140);
+    }
+
+    root.addEventListener('wheel', scrollHorizontally, { passive: false });
+    return () => {
+      window.clearTimeout(settleTimer);
+      root.removeEventListener('wheel', scrollHorizontally);
+    };
+  }, [goTo, n, size.w, spacing]);
 
   // keep the target on the active print when the spacing changes
   React.useEffect(() => {
@@ -369,7 +404,7 @@ export default function PolaroidLineCarousel({
         S.a[i] = a;
         S.w[i] = av;
         const y = stringY(x, w, y0, o.sag) - 6;
-        el.style.transform = 'translate(' + (x - cw / 2).toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + a.toFixed(4) + 'rad)';
+        el.style.transform = 'translate(' + (x - w / 2 - cw / 2).toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + a.toFixed(4) + 'rad)';
         el.style.zIndex = String(i === near ? n + 1 : n - Math.abs(i - near));
       }
       if (near !== activeRef.current) {
@@ -467,7 +502,7 @@ export default function PolaroidLineCarousel({
         ['--pl-ink' as string]: ink,
         ['--pl-muted' as string]: 'color-mix(in srgb, var(--pl-ink) 55%, transparent)',
         ['--pl-line' as string]: 'color-mix(in srgb, var(--pl-ink) 18%, transparent)',
-        ['--pl-cw' as string]: size.cw + 'px',
+        ['--pl-cw' as string]: `clamp(150px, 42vw, ${size.cw}px)`,
         ...style,
       }}
       data-drag={dragging ? '1' : '0'}
@@ -486,7 +521,8 @@ export default function PolaroidLineCarousel({
         <path d={ropePath} fill="none" stroke={string} strokeWidth="1.5" />
       </svg>
       {slides.map((sl, i) => (
-        <div key={i} className="pl-card" data-i={i} data-on={i === active ? '1' : '0'} ref={(el) => void (cards.current[i] = el)} aria-hidden={i === active ? undefined : true}>
+        <div key={i} className="pl-card" data-i={i} data-on={i === active ? '1' : '0'} ref={(el) => void (cards.current[i] = el)}
+          style={{ transform: `translate(${i * 108 - 50}%, ${ropeY + sag / 2 - 6}px)` }} aria-hidden={i === active ? undefined : true}>
           <div className="pl-print">
             <div className="pl-shot">
               {srcs[i] ? (
@@ -505,8 +541,10 @@ export default function PolaroidLineCarousel({
                     src={srcs[i]}
                     alt={sl.alt || sl.title || ''}
                     fill
-                    sizes={`${Math.max(1, size.cw - 20)}px`}
-                    loading="lazy"
+                    sizes={`(max-width: 420px) 150px, (max-width: 560px) 215px, ${Math.max(130, cardWidth - 20)}px`}
+                    priority={i === 0}
+                    loading="eager"
+                    fetchPriority={i === 0 ? 'high' : 'low'}
                     placeholder={sl.blurDataURL ? 'blur' : 'empty'}
                     blurDataURL={sl.blurDataURL}
                     draggable={false}
@@ -515,6 +553,12 @@ export default function PolaroidLineCarousel({
                   />
                 )
               ) : null}
+              {onOpenPhoto && sl.image && i === active && (
+                <button type="button" className="pl-open" aria-label={`${sl.title || 'Fotoğraf'} — tam ekran aç`}
+                  aria-haspopup="dialog" onClick={(event) => onOpenPhoto(i, event.currentTarget)}>
+                  <Maximize2 size={15} aria-hidden="true" />
+                </button>
+              )}
             </div>
             <div className="pl-note">{sl.title || ''}</div>
           </div>

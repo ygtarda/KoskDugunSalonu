@@ -16,263 +16,150 @@ interface BookingSubmissionPayload {
   notes?: string;
 }
 
-// Lüks, net ve kurumsal HTML e-posta şablonu oluşturucu
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function detailRow(label: string, value: string): string {
+  return `<tr>
+    <th scope="row" width="38%" align="left" valign="top" style="width:38%;padding:10px 10px 10px 0;border-bottom:1px solid #E7DFD6;font-size:13px;line-height:21px;font-weight:normal;color:#60534F;">${label}</th>
+    <td valign="top" style="padding:10px 0;border-bottom:1px solid #E7DFD6;font-size:15px;line-height:21px;font-weight:bold;color:#302824;overflow-wrap:anywhere;word-wrap:break-word;">${value}</td>
+  </tr>`;
+}
+
 function generateBookingEmailHtml(data: BookingSubmissionPayload, isPreview = false): string {
   const isAksam = data.timeSlot === 'aksam';
   const timeSlotTitle = isAksam ? 'Akşam Seansı' : 'Gündüz Seansı';
   const timeSlotHours = isAksam ? '19:00 – 23:00' : '12:00 – 16:00';
-  const timeSlotIcon = isAksam ? '🌙' : '☀️';
 
-  const cleanPhone = (data.phone || '').replace(/\D/g, '');
+  const cleanPhone = data.phone.replace(/\D/g, '');
   const waPhone = cleanPhone.startsWith('0') ? '9' + cleanPhone : cleanPhone.startsWith('90') ? cleanPhone : '90' + cleanPhone;
   const whatsappUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(
     `Merhaba Sayın ${data.fullName}, Köşk Düğün Salonu'na web sitemiz üzerinden ilettiğiniz ${data.eventType} randevu ve teklif talebinizle ilgili ulaşıyoruz.`
   )}`;
 
-  const submissionDate = new Date().toLocaleDateString('tr-TR', {
+  const submissionDate = new Intl.DateTimeFormat('tr-TR', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-  });
+    timeZone: 'Europe/Istanbul',
+  }).format(new Date());
 
-  // Beyaz zeminli kurumsal Köşk Düğün Salonu logosu (kosk_logo.jpg)
   const logoSrc = isPreview ? '/kosk_logo.jpg' : 'cid:kosk_logo';
+  const fullName = escapeHtml(data.fullName);
+  const eventType = escapeHtml(data.eventType);
+  const requestedDate = escapeHtml(data.formattedDate || 'Belirtilmedi');
+  const phone = `<a href="tel:${cleanPhone}" style="color:#2C2826;text-decoration:underline;">${escapeHtml(data.phone)}</a>`;
+  const email = data.email
+    ? `<a href="mailto:${escapeHtml(data.email)}" style="color:#2C2826;text-decoration:underline;">${escapeHtml(data.email)}</a>`
+    : 'Belirtilmedi';
+  const notes = data.notes?.trim();
+  const noteBody = notes ? escapeHtml(notes).replace(/\r\n|\r|\n/g, '<br>') : 'Misafir tarafından ek not girilmedi.';
+  const headingStyle = "margin:0 0 6px;font-size:17px;line-height:24px;font-weight:bold;color:#542F39;";
 
-  return `<!DOCTYPE html>
+  return `<!doctype html>
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Yeni Rezervasyon ve Keşif Talebi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yeni Randevu ve Teklif Talebi</title>
   <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background-color: #F4F1EC;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      color: #2C2826;
-      -webkit-font-smoothing: antialiased;
-      line-height: 1.6;
+    @media only screen and (max-width: 520px) {
+      .outer { padding: 12px 8px !important; }
+      .inset { padding-left: 20px !important; padding-right: 20px !important; }
+      .title { font-size: 28px !important; line-height: 34px !important; }
     }
-    table { border-collapse: collapse; }
-    img { border: 0; outline: none; text-decoration: none; }
-    a { color: #B8956E; text-decoration: none; }
-    @media only screen and (max-width: 620px) {
-      .container { width: 100% !important; }
-      .content-padding { padding: 24px 18px !important; }
-      .col-responsive { display: block !important; width: 100% !important; margin-bottom: 12px !important; }
-      .btn-responsive { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; margin-bottom: 8px !important; }
+    @media only screen and (max-width: 360px) {
+      .action { display: block !important; }
+      .action-first { padding: 0 0 8px !important; }
     }
   </style>
 </head>
 <body style="margin:0;padding:0;background-color:#F4F1EC;">
-  <!-- Preheader -->
-  <div style="display:none;font-size:1px;color:#F4F1EC;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;">
-    🔔 Yeni Talep: ${data.fullName} — ${data.eventType} (${data.formattedDate || 'Tarih Belirtilmedi'} · ${timeSlotTitle} ${timeSlotHours})
+  <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;">
+    Yeni talep: ${fullName} — ${eventType}, ${requestedDate}, ${timeSlotTitle} (${timeSlotHours})
   </div>
-
-  <table width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="#F4F1EC" style="background-color:#F4F1EC;padding:30px 10px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F4F1EC" style="background-color:#F4F1EC;">
     <tr>
-      <td align="center">
-        <!-- Main Card -->
-        <table class="container" width="600" border="0" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border-radius:8px;overflow:hidden;box-shadow:0 6px 24px rgba(44,40,38,0.08);border:1px solid #E8E4DF;">
-          
-          <!-- Gold Top Accent Line -->
+      <td class="outer" align="center" style="padding:32px 12px;">
+        <!--[if mso]><table role="presentation" width="620" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="width:100%;max-width:620px;table-layout:fixed;background-color:#FFFFFF;border:1px solid #E7DFD6;font-family:Arial,sans-serif;">
           <tr>
-            <td height="5" style="background:linear-gradient(90deg, #D4B59E 0%, #B8956E 50%, #9F7E58 100%);font-size:0;line-height:0;">&nbsp;</td>
+            <td class="inset" align="center" bgcolor="#FFFCF8" style="padding:22px 38px 21px;background-color:#FFFCF8;border-top:3px solid #8D6571;border-bottom:1px solid #E7DFD6;">
+              <img src="${logoSrc}" alt="Köşk Düğün Salonu logosu" width="64" height="64" style="display:block;margin:0 auto 8px;width:64px;height:64px;border:0;border-radius:50%;background-color:#FFFFFF;color:#302824;font-size:10px;">
+              <p style="margin:0;color:#542F39;font-size:15px;line-height:21px;font-weight:bold;">Köşk Düğün Salonu</p>
+              <p style="margin:2px 0 14px;color:#60534F;font-size:13px;line-height:19px;">Polatlı / Ankara</p>
+              <table role="presentation" align="center" width="36" cellpadding="0" cellspacing="0" style="margin:0 auto 12px;"><tr><td height="1" bgcolor="#B69276" style="font-size:0;line-height:0;">&nbsp;</td></tr></table>
+              <h1 class="title" style="margin:0;color:#542F39;font-family:Georgia,serif;font-size:34px;line-height:40px;font-weight:normal;">Yeni Randevu ve Teklif Talebi</h1>
+              <p style="margin:9px 0 0;color:#60534F;font-size:13px;line-height:20px;">Yönetim bildirimi · ${submissionDate}</p>
+              <p style="margin:3px 0 0;color:#60534F;font-size:13px;line-height:20px;">Kaynak: Web sitesi Keşif Randevusu ve Teklif Formu</p>
+            </td>
           </tr>
-
-          <!-- Header / Brand Section -->
           <tr>
-            <td align="center" style="background-color:#2C2826;padding:32px 24px 28px 24px;">
-              <table border="0" cellpadding="0" cellspacing="0" align="center">
+            <td class="inset" style="padding:20px 38px 0;">
+              <h2 style="${headingStyle}">Organizasyon ve seans</h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F5EDF0" style="margin:10px 0 5px;background-color:#F5EDF0;border:1px solid #E8D8DD;border-radius:8px;table-layout:fixed;">
                 <tr>
-                  <td align="center">
-                    <img src="${logoSrc}" alt="Köşk Düğün Salonu" width="66" height="66" style="display:block;margin:0 auto 14px auto;width:66px;height:66px;border-radius:10px;background-color:#FFFFFF;border:1px solid rgba(212,181,158,0.5);box-shadow:0 4px 12px rgba(0,0,0,0.25);" />
-                    <div style="font-family:'Georgia', serif;font-size:22px;letter-spacing:0.18em;color:#FAF8F5;text-transform:uppercase;font-weight:600;margin-bottom:4px;">
-                      KÖŞK DÜĞÜN SALONU
-                    </div>
-                    <div style="font-size:11px;letter-spacing:0.18em;color:#D4B59E;text-transform:uppercase;font-weight:500;">
-                      POLATLI · ANKARA · YÖNETİM BİLDİRİMİ
-                    </div>
+                  <td valign="top" style="padding:13px 9px 13px 12px;overflow-wrap:anywhere;word-wrap:break-word;">
+                    <div style="font-size:13px;line-height:19px;color:#60534F;">Talep edilen tarih</div>
+                    <div style="margin-top:3px;font-size:15px;line-height:21px;font-weight:bold;color:#542F39;">${requestedDate}</div>
+                  </td>
+                  <td valign="top" style="padding:13px 9px 13px 12px;border-left:1px solid #E8D8DD;">
+                    <div style="font-size:13px;line-height:19px;color:#60534F;">Seans ve saat</div>
+                    <div style="margin-top:3px;font-size:15px;line-height:21px;font-weight:bold;color:#542F39;">${timeSlotTitle}</div>
+                    <div style="font-size:14px;line-height:20px;color:#60534F;">${timeSlotHours}</div>
+                  </td>
+                </tr>
+              </table>
+              <table aria-label="Organizasyon bilgileri" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;">
+                ${detailRow('Organizasyon türü', eventType)}
+                ${detailRow('Davetli sayısı', `${data.guestCount} kişi`)}
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="inset" style="padding:20px 38px 0;">
+              <h2 style="${headingStyle}">Misafir iletişimi</h2>
+              <table aria-label="Misafir iletişim bilgileri" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;">
+                ${detailRow('Ad soyad', fullName)}
+                ${detailRow('Telefon numarası', phone)}
+                ${detailRow('E-posta adresi', email)}
+              </table>
+              <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:16px auto 0;">
+                <tr>
+                  <td class="action action-first" align="center" style="padding-right:8px;">
+                    <a href="tel:${cleanPhone}" style="display:inline-block;width:140px;padding:7px 0;text-align:center;mso-padding-alt:0;border:1px solid #542F39;border-radius:6px;background-color:#542F39;color:#FFFFFF;text-decoration:none;font-size:13px;line-height:20px;font-weight:bold;">Misafiri ara</a>
+                  </td>
+                  <td class="action" align="center">
+                    <a href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;width:140px;padding:7px 0;text-align:center;mso-padding-alt:0;border:1px solid #A17C85;border-radius:6px;background-color:#FFFFFF;color:#542F39;text-decoration:none;font-size:13px;line-height:20px;font-weight:bold;">WhatsApp’tan yaz</a>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
-
-          <!-- Notification Alert Ribbon -->
           <tr>
-            <td style="background-color:#FAF8F5;border-bottom:1px solid #E8E4DF;padding:16px 28px;">
-              <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td align="left">
-                    <span style="display:inline-block;background-color:#B8956E;color:#FFFFFF;font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:4px 10px;border-radius:3px;">
-                      YENİ RANDEVU & TEKLİF TALEBİ
-                    </span>
-                  </td>
-                  <td align="right" style="font-size:11.5px;color:#7A7471;">
-                    ${submissionDate}
-                  </td>
-                </tr>
-              </table>
+            <td class="inset" style="padding:20px 38px 24px;">
+              <h2 style="${headingStyle}">Misafir notu ve özel istekler</h2>
+              <div style="margin-top:10px;padding:13px 16px;border-left:3px solid #A17C85;background-color:#F7F3ED;color:#2C2826;font-size:15px;line-height:24px;overflow-wrap:anywhere;word-wrap:break-word;">${noteBody}</div>
             </td>
           </tr>
-
-          <!-- Content Body -->
           <tr>
-            <td class="content-padding" style="padding:32px 32px 24px 32px;">
-              
-              <!-- Greeting / Summary Callout -->
-              <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
-                <tr>
-                  <td style="font-size:15px;color:#524C48;line-height:1.65;">
-                    Web sitenizdeki <strong>Keşif Randevusu & Teklif Formu</strong> üzerinden yeni bir misafir talebi alındı. Detaylar aşağıda net ve doğrulanmış bölümlere ayrılmıştır:
-                  </td>
-                </tr>
-              </table>
-
-              <!-- SECTION 1: Misafir İletişim Bilgileri -->
-              <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom:24px;border:1px solid #E8E4DF;border-radius:6px;overflow:hidden;">
-                <tr>
-                  <td style="background-color:#FAF8F5;padding:12px 18px;border-bottom:1px solid #E8E4DF;">
-                    <span style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#7A7471;">
-                      1. MİSAFİR İLETİŞİM BİLGİLERİ
-                    </span>
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding:18px;">
-                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                      <tr>
-                        <td width="38%" style="padding:8px 0;font-size:13px;color:#7A7471;vertical-align:top;">Ad Soyad:</td>
-                        <td width="62%" style="padding:8px 0;font-size:15.5px;font-weight:700;color:#2C2826;vertical-align:top;">${data.fullName}</td>
-                      </tr>
-                      <tr>
-                        <td style="padding:8px 0;font-size:13px;color:#7A7471;vertical-align:top;border-top:1px solid #F4F1EC;">Telefon Numarası:</td>
-                        <td style="padding:8px 0;font-size:15px;font-weight:600;color:#2C2826;vertical-align:top;border-top:1px solid #F4F1EC;">
-                          <a href="tel:${cleanPhone}" style="color:#2C2826;text-decoration:none;font-weight:700;">
-                            📞 ${data.phone}
-                          </a>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style="padding:8px 0;font-size:13px;color:#7A7471;vertical-align:top;border-top:1px solid #F4F1EC;">E-posta Adresi:</td>
-                        <td style="padding:8px 0;font-size:14px;color:#524C48;vertical-align:top;border-top:1px solid #F4F1EC;">
-                          ${data.email ? `<a href="mailto:${data.email}" style="color:#B8956E;">✉️ ${data.email}</a>` : '<span style="color:#AAA49F;font-style:italic;">Belirtilmedi</span>'}
-                        </td>
-                      </tr>
-                      <!-- Hızlı İletişim Butonları (Ortalanmış ve Üst Satırdan Net Boşluklu) -->
-                      <tr>
-                        <td colspan="2" align="center" style="padding-top:22px;padding-bottom:6px;border-top:1px dashed #E8E4DF;text-align:center;">
-                          <table border="0" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;">
-                            <tr>
-                              <td align="center" style="padding:0 6px;">
-                                <a href="tel:${cleanPhone}" class="btn-responsive" style="display:inline-block;background-color:#2C2826;color:#FFFFFF;padding:10px 20px;border-radius:5px;font-size:13px;font-weight:600;text-decoration:none;">
-                                  📞 Misafiri Ara
-                                </a>
-                              </td>
-                              <td align="center" style="padding:0 6px;">
-                                <a href="${whatsappUrl}" target="_blank" class="btn-responsive" style="display:inline-block;background-color:#1E9E4B;color:#FFFFFF;padding:10px 20px;border-radius:5px;font-size:13px;font-weight:600;text-decoration:none;">
-                                  💬 WhatsApp'tan Yaz
-                                </a>
-                              </td>
-                            </tr>
-                          </table>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- SECTION 2: Davet & Organizasyon Bilgileri -->
-              <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom:24px;border:1px solid #E8E4DF;border-radius:6px;overflow:hidden;">
-                <tr>
-                  <td style="background-color:#FAF8F5;padding:12px 18px;border-bottom:1px solid #E8E4DF;">
-                    <span style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#7A7471;">
-                      2. ORGANİZASYON & SEANS DETAYLARI
-                    </span>
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding:18px;">
-                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                      <tr>
-                        <td width="38%" style="padding:8px 0;font-size:13px;color:#7A7471;vertical-align:top;">Organizasyon Türü:</td>
-                        <td width="62%" style="padding:8px 0;vertical-align:top;">
-                          <span style="display:inline-block;background-color:rgba(212,181,158,0.22);color:#2C2826;border:1px solid #B8956E;padding:3px 10px;border-radius:3px;font-size:13.5px;font-weight:700;">
-                            ${data.eventType}
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style="padding:8px 0;font-size:13px;color:#7A7471;vertical-align:top;border-top:1px solid #F4F1EC;">Talep Edilen Tarih:</td>
-                        <td style="padding:8px 0;font-size:15px;font-weight:700;color:#2C2826;vertical-align:top;border-top:1px solid #F4F1EC;">
-                          📅 ${data.formattedDate || 'Belirtilmedi'}
-                        </td>
-                      </tr>
-                      <!-- SEANS & ZAMAN DİLİMİ (Sade, Net ve Uyumlu Satır) -->
-                      <tr>
-                        <td style="padding:8px 0;font-size:13px;color:#7A7471;vertical-align:top;border-top:1px solid #F4F1EC;">Zaman Dilimi (Seans):</td>
-                        <td style="padding:8px 0;font-size:15px;font-weight:700;color:#2C2826;vertical-align:top;border-top:1px solid #F4F1EC;">
-                          ${timeSlotIcon} ${timeSlotTitle} <span style="font-size:13.5px;font-weight:600;color:#7A7471;">(${timeSlotHours})</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style="padding:8px 0;font-size:13px;color:#7A7471;vertical-align:top;border-top:1px solid #F4F1EC;">Davetli Sayısı:</td>
-                        <td style="padding:8px 0;font-size:15px;font-weight:700;color:#2C2826;vertical-align:top;border-top:1px solid #F4F1EC;">
-                          👥 ${data.guestCount} Kişi
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-              <!-- SECTION 3: Misafir Notu & Özel İstekler -->
-              <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom:20px;border:1px solid #E8E4DF;border-radius:6px;overflow:hidden;">
-                <tr>
-                  <td style="background-color:#FAF8F5;padding:12px 18px;border-bottom:1px solid #E8E4DF;">
-                    <span style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#7A7471;">
-                      3. ÖZEL İSTEKLER & MİSAFİR NOTU
-                    </span>
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding:18px;">
-                    ${
-                      data.notes && data.notes.trim()
-                        ? `<div style="background-color:#FAF8F5;border-left:3px solid #D4B59E;padding:12px 16px;font-size:14px;color:#2C2826;line-height:1.6;font-style:italic;border-radius:0 4px 4px 0;">
-                            "${data.notes.trim()}"
-                          </div>`
-                        : `<span style="font-size:13.5px;color:#AAA49F;font-style:italic;">Misafir tarafından ek not girilmedi.</span>`
-                    }
-                  </td>
-                </tr>
-              </table>
-
+            <td class="inset" bgcolor="#F7F3ED" style="padding:22px 38px;border-top:1px solid #E7DFD6;background-color:#F7F3ED;color:#5E534A;font-size:13px;line-height:21px;">
+              <strong style="color:#2C2826;font-size:14px;">Köşk Düğün Salonu Polatlı</strong><br>
+              Gülveren, Kutluhan Sk. No: 2/2, 06960 Polatlı / Ankara<br>
+              <a href="tel:+905382969079" style="color:#2C2826;text-decoration:underline;">0538 296 90 79</a>
+              <p style="margin:11px 0 0;">Bu e-posta koskdugunsalonu.com web sitesi randevu sistemi tarafından otomatik olarak oluşturulmuştur.</p>
             </td>
           </tr>
-
-          <!-- Footer / Salon Info -->
-          <tr>
-            <td style="background-color:#FAF8F5;border-top:1px solid #E8E4DF;padding:24px 32px;text-align:center;">
-              <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td align="center" style="font-size:12px;color:#7A7471;line-height:1.6;">
-                    <strong>Köşk Düğün Salonu Polatlı</strong><br>
-                    Gülveren, Kutluhan Sk. No: 2/2, 06960 Polatlı / Ankara · Tel: 0538 296 90 79<br>
-                    <span style="font-size:11px;color:#AAA49F;margin-top:6px;display:inline-block;">
-                      Bu e-posta koskdugunsalonu.com web sitesi randevu sistemi tarafından otomatik olarak oluşturulmuştur.
-                    </span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
         </table>
+        <!--[if mso]></td></tr></table><![endif]-->
       </td>
     </tr>
   </table>

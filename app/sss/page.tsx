@@ -4,6 +4,7 @@ import Link from 'next/link';
 import FaqAccordion, { FaqItem } from '@/components/FaqAccordion';
 import { GOOGLE_BUSINESS_URL } from '@/data/reviews';
 import Breadcrumb from '@/components/Breadcrumb';
+import styles from './page.module.css';
 import { ArrowUpRight, CalendarCheck, HelpCircle, MessageSquare } from 'lucide-react';
 
 import { buildPageMetadata } from '@/lib/og';
@@ -131,19 +132,14 @@ export default function SssPage() {
         </div>
       </section>
 
-      {/* SSS Accordion Bölümü */}
-      <section className="container" style={{ paddingBottom: '3.5rem' }}>
+      <section className="container" aria-label="Sorular ve misafir yorumları">
         <FaqAccordion items={faqItems} />
-      </section>
-
-      <section className="container" aria-label="Misafir yorumları">
-        <a href={GOOGLE_BUSINESS_URL} target="_blank" rel="noopener noreferrer"
-          className="btn btn-outline" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '.5rem 1rem' }}>
-          <strong>Misafir yorumları</strong>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.4rem' }}>
-            Google Haritalar’da gör <ArrowUpRight size={16} aria-hidden="true" />
-          </span>
-        </a>
+        <div className={styles.reviews}>
+          <a href={GOOGLE_BUSINESS_URL} target="_blank" rel="noopener noreferrer">
+            Misafir yorumlarını Google Haritalar’da okuyun
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        </div>
       </section>
 
       {/* Farklı Bir Sorunuz Mu Var? CTA Kutusu */}

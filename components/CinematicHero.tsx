@@ -7,7 +7,7 @@ import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import rings from '@/public/images/altin-alyans.webp';
 import styles from './CinematicHero.module.css';
 
-export default function CinematicHero() {
+export default function CinematicHero({ exploreHref = "#salon-ozellikleri" }: { exploreHref?: string }) {
   const artwork = useRef<HTMLDivElement>(null);
 
   const ringArtwork = useRef<HTMLImageElement>(null);
@@ -50,7 +50,7 @@ export default function CinematicHero() {
         </Link>
       </div>
 
-      <a href="#salon-ozellikleri" className={styles.explore}>
+      <a href={exploreHref} className={styles.explore}>
         Salonu keşfet <ArrowDown size={16} aria-hidden="true" />
       </a>
     </section>

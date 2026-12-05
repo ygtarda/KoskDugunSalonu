@@ -22,6 +22,7 @@ export interface GalleryItem {
 
 interface GalleryLightboxProps {
   items: GalleryItem[];
+  preview?: { index: number; trigger: HTMLButtonElement; onClose: () => void };
 }
 
 const categories = [
@@ -33,11 +34,12 @@ const categories = [
   { id: 'masa', label: 'Masa Düzeni & Detaylar' },
 ];
 
-export default function GalleryLightbox({ items }: GalleryLightboxProps) {
+export default function GalleryLightbox({ items, preview }: GalleryLightboxProps) {
   const [activeCategory, setActiveCategory] = useState('all');
-  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
-  const [imgLoading, setImgLoading] = useState(true);
-  const [imgFailed, setImgFailed] = useState(false);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(preview?.index ?? null);
+  const [loadedPhotos, setLoadedPhotos] = useState<Record<string, string>>({});
+  const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
+  const [visibleIdx, setVisibleIdx] = useState<number | null>(null);
 
   // Touch swipe support on mobile
   const touchStartX = useRef<number | null>(null);
@@ -47,29 +49,29 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
     ? items
     : items.filter((item) => item.category === activeCategory);
 
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(preview?.trigger ?? null);
   const modalRef = useRef<HTMLDivElement>(null);
 
   const handleOpen = (idx: number, trigger: HTMLButtonElement) => {
     triggerRef.current = trigger;
     setSelectedIdx(idx);
-    setImgLoading(true);
-    setImgFailed(false);
+    setVisibleIdx(null);
+    setFailedPhotos({});
   };
 
-  const handleClose = () => {
-    setSelectedIdx(null);
-  };
+  const closePreview = preview?.onClose;
+  const handleClose = useCallback(() => {
+    if (closePreview) closePreview();
+    else setSelectedIdx(null);
+  }, [closePreview]);
 
   const handlePrev = useCallback(() => {
     if (selectedIdx === null) return;
-    setImgFailed(false);
     setSelectedIdx((prev) => (prev! > 0 ? prev! - 1 : filteredItems.length - 1));
   }, [selectedIdx, filteredItems.length]);
 
   const handleNext = useCallback(() => {
     if (selectedIdx === null) return;
-    setImgFailed(false);
     setSelectedIdx((prev) => (prev! < filteredItems.length - 1 ? prev! + 1 : 0));
   }, [selectedIdx, filteredItems.length]);
 
@@ -128,7 +130,7 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
     window.addEventListener('keydown', handleKeyDown);
 
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, handlePrev, handleNext]);
+  }, [isOpen, handlePrev, handleNext, handleClose]);
 
   useEffect(() => {
     if (!isOpen || !modalRef.current) return;
@@ -162,19 +164,30 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
     touchEndX.current = null;
   };
 
-  const currentItem = selectedIdx !== null ? filteredItems[selectedIdx] : null;
+  const requestedItem = selectedIdx === null ? null : filteredItems[selectedIdx];
+  const displayIndex = requestedItem && loadedPhotos[requestedItem.id] ? selectedIdx : visibleIdx;
+  const currentItem = (displayIndex === null ? null : filteredItems[displayIndex]) ?? requestedItem;
+  function photoSource(item: GalleryItem) {
+    return failedPhotos[item.src] && item.fallbackSrc ? item.fallbackSrc : item.src;
+  }
 
-  const activeImgSrc = currentItem
-    ? imgFailed
-      ? currentItem.fallbackSrc || currentItem.src
-      : currentItem.src
-    : '';
+  const requestFailed = requestedItem && failedPhotos[photoSource(requestedItem)];
+  const pending = requestedItem && !loadedPhotos[requestedItem.id] && !requestFailed;
 
+  useEffect(() => {
+    if (requestedItem && loadedPhotos[requestedItem.id]) setVisibleIdx(selectedIdx);
+  }, [loadedPhotos, requestedItem, selectedIdx]);
 
+  const stageItems = selectedIdx === null ? [] : Array.from(new Set([
+      displayIndex ?? selectedIdx,
+      selectedIdx,
+      (selectedIdx + 1) % filteredItems.length,
+      (selectedIdx - 1 + filteredItems.length) % filteredItems.length,
+  ])).map((index) => filteredItems[index]).filter(Boolean);
 
   return (
     <div>
-      {/* Category Filter Pills with Right Fade Hint on Mobile */}
+      {!preview && (<>
       <div className={styles.filterBarWrapper}>
         <div className={styles.filterBar}>
           {categories.map((cat) => (
@@ -207,11 +220,11 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
                 src={item.src}
                 alt={item.title}
                 fill
-                sizes="(max-width: 680px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                sizes="(max-width: 680px) 90vw, (max-width: 1024px) 45vw, (max-width: 1200px) 30vw, 370px"
                 className={styles.cardImage}
                 priority={idx === 0}
                 loading={idx === 0 ? 'eager' : 'lazy'}
-                placeholder={idx > 0 && item.blurDataURL ? 'blur' : 'empty'}
+                placeholder={item.blurDataURL ? 'blur' : 'empty'}
                 blurDataURL={item.blurDataURL}
               />
             </div>
@@ -227,8 +240,10 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
         ))}
       </div>
 
+      </>)}
+
       {/* Split Lightbox Modal (Refined Warm Editorial Luxury) */}
-      {currentItem && (
+      {isOpen && currentItem && (
         <div
           ref={modalRef}
           className={styles.lightboxModal}
@@ -245,29 +260,35 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
           <div className={styles.lightboxContainer}>
             {/* Left: Photographic Stage */}
             <div className={styles.lightboxStage}>
-              {imgLoading && (
-                <div className={styles.loadingSpinner}>
+              {pending && (
+                <div className={styles.loadingSpinner} role="status" aria-label="Fotoğraf yükleniyor">
                   <div className={styles.spinnerRing} />
                 </div>
               )}
 
-              <div className={styles.imageCanvas}>
-                <Image
-                  src={activeImgSrc}
-                  alt={currentItem.title}
-                  width={currentItem.aspectRatio === '9/16' ? 1440 : 1920}
-                  height={2560}
-                  sizes="(max-width: 960px) 95vw, 60vw"
-                  className={styles.stageImage}
-                  loading="eager"
-                  onLoad={() => setImgLoading(false)}
-                  onError={() => {
-                    if (!imgFailed) {
-                      setImgFailed(true);
-                    }
-                  }}
-                />
-              </div>
+              {stageItems.map((item) => {
+                const shown = item.id === currentItem.id && Boolean(loadedPhotos[item.id]);
+                const src = loadedPhotos[item.id] || photoSource(item);
+                return (
+                  <div key={item.id} className={shown ? styles.imageCanvas : styles.preparingPhoto}>
+                    <Image
+                      src={src}
+                      alt={shown ? item.title : ''}
+                      width={item.aspectRatio === '9/16' ? 1440 : 1920}
+                      height={2560}
+                      sizes="(max-width: 959px) 92vw, (max-width: 1100px) 61vw, 660px"
+                      className={styles.stageImage}
+                      loading="eager"
+                      fetchPriority={item.id === requestedItem?.id ? 'high' : 'low'}
+                      onLoad={() => setLoadedPhotos((photos) => photos[item.id] ? photos : { ...photos, [item.id]: src })}
+                      onError={() => setFailedPhotos((photos) => photos[src] ? photos : { ...photos, [src]: true })}
+                    />
+                  </div>
+                );
+              })}
+              {requestFailed && (
+                <p className={styles.photoError} role="status">Bu fotoğraf yüklenemedi.</p>
+              )}
 
               {/* Floating Stage Nav Arrows */}
               <button
@@ -302,7 +323,7 @@ export default function GalleryLightbox({ items }: GalleryLightboxProps) {
               <div className={styles.sidebarHeader}>
                 <div className={styles.counterText}>
                   <span className={styles.counterCurrent}>
-                    {String(selectedIdx! + 1).padStart(2, '0')}
+                    {String((displayIndex ?? selectedIdx ?? 0) + 1).padStart(2, '0')}
                   </span>
                   <span className={styles.counterDivider}>/</span>
                   <span className={styles.counterTotal}>

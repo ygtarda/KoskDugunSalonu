@@ -40,7 +40,7 @@ export default function Header() {
         isHidden = false;
       } else if (isHidden) {
         turningPoint = Math.max(turningPoint, position);
-        if (turningPoint - position < 12) return;
+        if (turningPoint - position < 72) return;
         isHidden = false;
       } else {
         turningPoint = Math.min(turningPoint, position);
@@ -52,6 +52,7 @@ export default function Header() {
       setHidden(isHidden);
     }
 
+    updateVisibility();
     window.addEventListener('scroll', updateVisibility, { passive: true });
     return () => window.removeEventListener('scroll', updateVisibility);
   }, [pathname, menuOpen]);

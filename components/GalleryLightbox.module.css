@@ -254,6 +254,7 @@
 .loadingSpinner {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -653,4 +654,22 @@
   background: var(--color-surface-subtle);
   border-color: var(--color-champagne);
   color: var(--color-champagne);
+}
+
+
+.preparingPhoto {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photoError {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: .75rem;
+  margin: 0;
+  text-align: center;
+  color: white;
+  background: rgb(0 0 0 / 75%);
 }
