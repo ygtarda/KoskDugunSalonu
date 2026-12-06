@@ -1,0 +1,32 @@
+.stepper {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: .5rem;
+  align-items: center;
+  padding: .25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.stepper button:hover { background: var(--color-accent-subtle); }
+.selection { display: grid; text-align: center; line-height: 1.2; }
+.selection small { margin-top: .18rem; font-size: .7rem; color: var(--color-text-secondary); }
+@media (prefers-reduced-motion: no-preference) {
+  .selection { animation: enter .25s ease-out; }
+}
+@keyframes enter {
+  from { opacity: .35; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

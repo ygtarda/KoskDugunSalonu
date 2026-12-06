@@ -673,3 +673,52 @@
   color: white;
   background: rgb(0 0 0 / 75%);
 }
+
+@media (min-width: 960px) {
+  .lightboxContainer { border-radius: var(--radius-lg); }
+}
+
+@media (max-width: 680px) {
+  .lightboxModal { padding: 0; }
+  .lightboxContainer {
+    height: 100dvh;
+    max-height: none;
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding-block-start: calc(52px + var(--safe-top));
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .lightboxStage {
+    min-height: 0;
+    max-height: none;
+    height: 100%;
+    padding: .4rem;
+    touch-action: pan-y;
+  }
+
+  .imageCanvas { width: 100%; height: 100%; }
+  .stageImage { max-height: 100%; box-shadow: none; }
+
+  .lightboxSidebar {
+    padding: .75rem 1rem max(1rem, var(--safe-bottom));
+    max-height: 35dvh;
+    overflow-y: auto;
+  }
+
+  .sidebarHeader {
+    position: absolute;
+    inset: var(--safe-top) 0 auto;
+    height: 52px;
+    margin: 0;
+    padding: 0 .85rem;
+    border: 0;
+  }
+
+  .sidebarTitle { margin: 0; font-size: 1.2rem; }
+  .sidebarDesc { margin: .3rem 0 0; font-size: .85rem; }
+  .sidebarCategory,
+  .microStatsRow,
+  .actionCard { display: none; }
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { X, ChevronLeft, ChevronRight, ArrowUpRight, Phone, CalendarCheck } from 'lucide-react';
@@ -25,17 +25,7 @@ interface GalleryLightboxProps {
   preview?: { index: number; trigger: HTMLButtonElement; onClose: () => void };
 }
 
-const categories = [
-  { id: 'all', label: 'Tüm fotoğraflar' },
-  { id: 'salon', label: 'Kapalı Salon & Mimari' },
-  { id: 'sahne', label: 'Sahne & Işık Şovları' },
-  { id: 'dans', label: 'İlk Dans & Özel Anlar' },
-  { id: 'ozel', label: 'Nişan, Nikah & Karşılama' },
-  { id: 'masa', label: 'Masa Düzeni & Detaylar' },
-];
-
 export default function GalleryLightbox({ items, preview }: GalleryLightboxProps) {
-  const [activeCategory, setActiveCategory] = useState('all');
   const [selectedIdx, setSelectedIdx] = useState<number | null>(preview?.index ?? null);
   const [loadedPhotos, setLoadedPhotos] = useState<Record<string, string>>({});
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
@@ -44,16 +34,14 @@ export default function GalleryLightbox({ items, preview }: GalleryLightboxProps
   // Touch swipe support on mobile
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
-
-  const filteredItems = activeCategory === 'all'
-    ? items
-    : items.filter((item) => item.category === activeCategory);
+  const direction = useRef(1);
 
   const triggerRef = useRef<HTMLButtonElement>(preview?.trigger ?? null);
   const modalRef = useRef<HTMLDivElement>(null);
 
   const handleOpen = (idx: number, trigger: HTMLButtonElement) => {
     triggerRef.current = trigger;
+    direction.current = 1;
     setSelectedIdx(idx);
     setVisibleIdx(null);
     setFailedPhotos({});
@@ -67,13 +55,15 @@ export default function GalleryLightbox({ items, preview }: GalleryLightboxProps
 
   const handlePrev = useCallback(() => {
     if (selectedIdx === null) return;
-    setSelectedIdx((prev) => (prev! > 0 ? prev! - 1 : filteredItems.length - 1));
-  }, [selectedIdx, filteredItems.length]);
+    direction.current = -1;
+    setSelectedIdx((prev) => (prev! > 0 ? prev! - 1 : items.length - 1));
+  }, [selectedIdx, items.length]);
 
   const handleNext = useCallback(() => {
     if (selectedIdx === null) return;
-    setSelectedIdx((prev) => (prev! < filteredItems.length - 1 ? prev! + 1 : 0));
-  }, [selectedIdx, filteredItems.length]);
+    direction.current = 1;
+    setSelectedIdx((prev) => (prev! < items.length - 1 ? prev! + 1 : 0));
+  }, [selectedIdx, items.length]);
 
   const isOpen = selectedIdx !== null;
 
@@ -164,9 +154,9 @@ export default function GalleryLightbox({ items, preview }: GalleryLightboxProps
     touchEndX.current = null;
   };
 
-  const requestedItem = selectedIdx === null ? null : filteredItems[selectedIdx];
+  const requestedItem = selectedIdx === null ? null : items[selectedIdx];
   const displayIndex = requestedItem && loadedPhotos[requestedItem.id] ? selectedIdx : visibleIdx;
-  const currentItem = (displayIndex === null ? null : filteredItems[displayIndex]) ?? requestedItem;
+  const currentItem = (displayIndex === null ? null : items[displayIndex]) ?? requestedItem;
   function photoSource(item: GalleryItem) {
     return failedPhotos[item.src] && item.fallbackSrc ? item.fallbackSrc : item.src;
   }
@@ -174,42 +164,23 @@ export default function GalleryLightbox({ items, preview }: GalleryLightboxProps
   const requestFailed = requestedItem && failedPhotos[photoSource(requestedItem)];
   const pending = requestedItem && !loadedPhotos[requestedItem.id] && !requestFailed;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (requestedItem && loadedPhotos[requestedItem.id]) setVisibleIdx(selectedIdx);
   }, [loadedPhotos, requestedItem, selectedIdx]);
 
   const stageItems = selectedIdx === null ? [] : Array.from(new Set([
       displayIndex ?? selectedIdx,
       selectedIdx,
-      (selectedIdx + 1) % filteredItems.length,
-      (selectedIdx - 1 + filteredItems.length) % filteredItems.length,
-  ])).map((index) => filteredItems[index]).filter(Boolean);
+      (selectedIdx + 1) % items.length,
+      (selectedIdx - 1 + items.length) % items.length,
+      (selectedIdx + direction.current * 2 + 2 * items.length) % items.length,
+  ])).map((index) => items[index]).filter(Boolean);
 
   return (
     <div>
       {!preview && (<>
-      <div className={styles.filterBarWrapper}>
-        <div className={styles.filterBar}>
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              aria-pressed={activeCategory === cat.id}
-              className={`${styles.filterBtn} ${activeCategory === cat.id ? styles.filterBtnActive : ''}`}
-              onClick={() => {
-                setActiveCategory(cat.id);
-                setSelectedIdx(null);
-              }}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 16:9 Cinematic Gallery Grid */}
       <div className={styles.galleryGrid}>
-        {filteredItems.map((item, idx) => (
+        {items.map((item, idx) => (
           <div
             key={item.id}
             className={styles.galleryCard}
@@ -327,7 +298,7 @@ export default function GalleryLightbox({ items, preview }: GalleryLightboxProps
                   </span>
                   <span className={styles.counterDivider}>/</span>
                   <span className={styles.counterTotal}>
-                    {String(filteredItems.length).padStart(2, '0')}
+                    {String(items.length).padStart(2, '0')}
                   </span>
                 </div>
                 <button
@@ -344,7 +315,7 @@ export default function GalleryLightbox({ items, preview }: GalleryLightboxProps
               {/* Middle: Title, Description & Salon Overview */}
               <div className={styles.sidebarBody}>
                 <span className={styles.sidebarCategory}>{currentItem.categoryName}</span>
-                <h2 className={styles.sidebarTitle}>{currentItem.title}</h2>
+                <h2 className={styles.sidebarTitle} aria-live="polite">{currentItem.title}</h2>
                 <p className={styles.sidebarDesc}>{currentItem.description}</p>
 
                 {/* Clean Micro Stats (Fitted, No Gimmicks) */}
@@ -373,7 +344,7 @@ export default function GalleryLightbox({ items, preview }: GalleryLightboxProps
                     <span>Telefon ile Arayın</span>
                   </a>
                   <Link
-                    href="/iletisim?paket=dugun"
+                    href="/iletisim#randevu-formu"
                     className={styles.bookingActionBtn}
                     onClick={handleClose}
                   >

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import MobileStepper from '@/components/MobileStepper';
 import styles from './hizmetler.module.css';
 
 interface Option {
@@ -43,9 +44,7 @@ export default function ServiceSelector({ options }: { options: Option[] }) {
     nav.scrollLeft += offset;
   }, [active]);
 
-  function select(event: MouseEvent<HTMLAnchorElement>, id: string) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
+  function select(id: string) {
     if (id === active) return;
     window.history.pushState(null, '', `#${id}`);
     setActive(id);
@@ -56,9 +55,18 @@ export default function ServiceSelector({ options }: { options: Option[] }) {
       <nav ref={selector} className={styles.selector} aria-label="Davet türü">
         {options.map(({ id, label }, index) => (
           <a key={id} href={`#${id}`} aria-current={(active === id || (active === null && index === 0)) ? 'true' : undefined}
-            onClick={(event) => select(event, id)}>{label}</a>
+            onClick={(event) => {
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              select(id);
+            }}>{label}</a>
         ))}
       </nav>
+      <div className={styles.mobileSelector}>
+        <MobileStepper label="Davet türü" labels={options.map(({ label }) => label)}
+          active={Math.max(0, options.findIndex(({ id }) => id === active))}
+          onSelect={(index) => select(options[index].id)} />
+      </div>
       {options.map(({ id, content }) => (
         <article key={id} id={id} className={styles.panel} hidden={(active ?? options[0]?.id) !== id}>
           {content}

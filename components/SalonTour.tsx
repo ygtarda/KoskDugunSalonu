@@ -8,6 +8,7 @@ import panorama from '@/public/images/venue/kosk-balo-salonu-panoramik-oturma-du
 import stage from '@/public/images/venue/kosk-nikah-kursusu-ve-dans-pisti-acisi.webp';
 import floor from '@/public/images/venue/kosk-orkestra-sahnesi-ve-dans-pisti.webp';
 import tables from '@/public/images/venue/kosk-masa-duzeni-gold-vazo-samdan.webp';
+import MobileStepper from './MobileStepper';
 import styles from './SalonTour.module.css';
 
 const views = [
@@ -24,6 +25,10 @@ export default function SalonTour() {
   const [failed, setFailed] = useState<Record<number, boolean>>({});
   const current = ready[active] ? active : displayed;
   const view = views[current];
+  function select(index: number) {
+    setDisplayed(current);
+    setActive(index);
+  }
 
   return (
     <section className={styles.tour} id="salon-turu" aria-labelledby="salon-turu-title">
@@ -31,13 +36,13 @@ export default function SalonTour() {
         <h2 id="salon-turu-title">Salonu keşfedin</h2>
         <div className={styles.options} role="group" aria-label="Salonun farklı açıları">
           {views.map(({ label }, index) => (
-            <button key={label} type="button" aria-pressed={active === index} onClick={() => {
-              setDisplayed(current);
-              setActive(index);
-            }}>
+            <button key={label} type="button" aria-pressed={active === index} onClick={() => select(index)}>
               {label}
             </button>
           ))}
+        </div>
+        <div className={styles.mobileOptions}>
+          <MobileStepper label="Salon açısı" labels={views.map(({ label }) => label)} active={active} onSelect={select} />
         </div>
       </header>
       <figure className={styles.view}>

@@ -242,6 +242,8 @@ const HWF_CSS = `
     letter-spacing: -.025em;
   }
   .site-minimal-footer .hwf-brand span { font-size: .85rem; opacity: .78; }
+  .site-minimal-footer .hwf-brand,
+  .site-minimal-footer .hwf-col h3 { text-align: center; }
   .site-minimal-footer .hwf-col h3 { color: #D4B59E; opacity: 1; margin-bottom: .25rem; }
   .site-minimal-footer .hwf-col a {
     display: inline-flex;

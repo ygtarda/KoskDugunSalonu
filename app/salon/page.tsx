@@ -1,7 +1,8 @@
 import { venueParking, venueAir, venueGenerator } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { ChevronDown } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import hallPhoto from '@/public/images/venue/kosk-salon-genel-yerlesim-ve-ferah-mimari.webp';
 import Breadcrumb from '@/components/Breadcrumb';
 import FaqAccordion, { FaqItem } from '@/components/FaqAccordion';
@@ -94,7 +95,32 @@ export default function SalonPage() {
             <div className={styles.heroTextWrapper} data-salon-motion>
               <h1 id="salon-baslik" className={styles.pageTitle}>Salon mimarisi</h1>
               <p className={styles.pageLead}>Polatlı’da sahneyi ve dans pistini açıkta bırakan kolonsuz bir davet salonu.</p>
+              <ul className={styles.mobileFacts} aria-label="Salonun temel özellikleri">
+                <li><strong>1.000</strong><span>kişi kapasite</span></li>
+                <li><strong>6,5 m</strong><span>tavan yüksekliği</span></li>
+                <li><strong>Kolonsuz</strong><span>kapalı salon</span></li>
+              </ul>
             </div>
+          </div>
+        </section>
+
+        <section className={`container ${styles.mobileOverview}`} aria-labelledby="salon-ozellikleri-baslik">
+          <h2 id="salon-ozellikleri-baslik">Salon özellikleri</h2>
+          <dl>
+            <div><dt>Oturma düzeni</dt><dd>100 masa, masa başına 8 kişi.</dd></div>
+            <div><dt>Davet altyapısı</dt><dd>Sahne, geniş dans pisti ve jeneratör.</dd></div>
+            <div><dt>Havalandırma</dt><dd>Klima ve geniş, açılabilir pencereler.</dd></div>
+            <div><dt>Ulaşım</dt><dd>Salon önünde park imkânı.</dd></div>
+          </dl>
+          <div className={styles.mobileVisit}>
+            <h3>Salonu ziyaret edin</h3>
+            <p>Salon üst katta. Girişin karşısında sahne, önünde geniş dans pisti var. Oturma alanları pistin iki yanında yer alıyor.</p>
+          </div>
+          <div className={styles.mobileLinks}>
+            <Link href="/iletisim#randevu-formu" className="btn btn-enquiry">
+              Salonu yerinde görün <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+            <Link href="/sss">Tüm sık sorulan sorular <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </div>
         </section>
 

@@ -108,3 +108,10 @@
   color: white;
   font-size: .8rem;
 }
+
+
+.mobileOptions { display: none; }
+@media (max-width: 600px) {
+  .header .options { display: none; }
+  .mobileOptions { display: block; width: 100%; }
+}
