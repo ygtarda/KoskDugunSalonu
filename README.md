@@ -1,55 +1,72 @@
-# Köşk Düğün Salonu — Polatlı / Ankara (1000 Kişilik Kapalı Balo Salonu)
+# Köşk Düğün Salonu
 
-Polatlı ve Ankara genelinde yerel aramalarda (*"Polatlı düğün salonu"*, *"Ankara Polatlı düğün salonu"*, *"1000 kişilik düğün salonu"*) üst sıralara odaklı, lüks otel balo salonu estetiğinde, çok sayfalı Next.js web platformu.
+## Ekran seçkisi
 
----
+<table>
+  <tr>
+    <th scope="col">Polaroid vitrin</th>
+    <th scope="col">Koyu tema</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/polaroid-vitrin-ekran-masaustu.jpg"><img src="docs/screenshots/polaroid-vitrin-ekran-masaustu.jpg" alt="Masaüstünde Polaroid fotoğraf vitrini" width="320"></a></td>
+    <td align="center"><a href="docs/screenshots/kosk-alt-bilgi-masaustu.jpg"><img src="docs/screenshots/kosk-alt-bilgi-masaustu.jpg" alt="Koyu temada noktalı KÖŞK yazısı" width="320"></a></td>
+  </tr>
+  <tr>
+    <th scope="col">Mobil salon turu</th>
+    <th scope="col">Mobil fotoğraf penceresi</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/salon-turu-mobil.jpg"><img src="docs/screenshots/salon-turu-mobil.jpg" alt="Telefonda salon turunun seçim şeridi ve salon fotoğrafı" width="160"></a></td>
+    <td align="center"><a href="docs/screenshots/galeri-fotograf-penceresi-mobil.jpg"><img src="docs/screenshots/galeri-fotograf-penceresi-mobil.jpg" alt="Telefonda açık galeri fotoğrafı ve gezinme okları" width="160"></a></td>
+  </tr>
+</table>
 
-## 🏛️ Tasarım Dili ve Mimari Kararlar (Neden Jenerik Değil?)
+## Yerel kurulum
 
-- **Renk Paleti:**
-  - Derin Gece Zümrütü (`#0B1510` / `#112019`)
-  - Doğal Lüks Yüzeyler (`#172A21` / `#1F362B`)
-  - Şampanya & Sıcak Fildişi (`#F8F5EE` / `#E2DFD4`)
-  - Antika Pirinç & Mat Altın Vurgular (`#C5A869` / `#9B7F44`)
-  - *Jenerik kaçınması:* Piyasada sıkça tekrarlanan krem + turuncu/terracotta veya gri SaaS kutu şablonları yerine, beş yıldızlı otel balo salonlarının prestijini yansıtan zümrüt-altın doku kullanıldı.
-- **Tipografi:**
-  - Başlıklar: **Cormorant Garamond** (Karakterli display serif)
-  - Gövde ve Arayüz: **Plus Jakarta Sans** (Okunabilirliği yüksek, modern sans-serif)
-- **Header Mimarisi:**
-  - Logo header'ın **tam yatay ortasında** konumlandırıldı.
-  - Sol ve sağ kanatlara simetrik navigasyon menüsü dağıtıldı.
-  - Sayfa en üstteyken saydam, scroll indikçe (60px+) `backdrop-filter: blur(18px)` cam efekti (frosted glass) ve altın bordür ile yumuşak geçiş yapar.
-- **Kritik Kısıtlama Uyumu (Bahçe/Açık Alan Referansı Yok):**
-  - Tüm metinler ve görsel mimari kapalı salon niteliklerine odaklandı: 1000 kişilik ferah iç mekân, 6,5 metre tavan, klima, açılabilir pencereler, gelin odası, salon önünde park imkânı ve jeneratör.
-
----
-
-## 🗺️ Sayfa Haritası (Çok Sayfalı Yapı)
-
-1. **Anasayfa (`/`)** — 1000 kişilik balo salonu hero'su, mimari nitelikler, organizasyon türleri, fotoğraf seçkisi ve çift referansı.
-2. **Salon & Olanaklar (`/salon`)** — Akustik tavan mühendisliği, çift çevrimli taze hava santralleri, VIP süitler ve teknik altyapı detayları.
-3. **Fotoğraf Galerisi (`/galeri`)** — Kategorili (Salon İçi, Sahne & Işık, Masa Düzeni, Özel Anlar) ve klavye destekli (ESC, Oklar) interaktif Lightbox modalı.
-4. **Hizmetler & Paketler (`/hizmetler`)** — Düğün, Kına, Nişan, Sünnet ve Kurumsal Galalar için detaylı içerik ve şeffaf bütçeleme.
-5. **Hakkımızda (`/hakkimizda`)** — Polatlı'da 15+ yıllık tecrübe, hizmet felsefesi ve güven ilkeleri.
-6. **Müşteri Yorumları (`/referanslar`)** — Gerçek çift deneyimleri, Google 4.9/5 puan vitrini ve memnuniyet oranları.
-7. **Sıkça Sorulan Sorular (`/sss`)** — Erişilebilir akordeon bileşeni ve `FAQPage` Schema.org JSON-LD entegrasyonu.
-8. **İletişim & Keşif Randevusu (`/iletisim`)** — Etkileşimli randevu talep aracı (davetli sayısı slider'ı, tarih, organizasyon seçimi), doğrudan WhatsApp yönlendirmesi, Google Harita ve `ContactPage` Schema.
-9. **Düğün Rehberi & Blog (`/rehber`)** — Polatlı'da salon seçimi, akustik ve masa düzeni üzerine long-tail SEO makaleleri.
-10. **Teknik SEO (`/sitemap.xml` & `/robots.txt`)** — Dinamik üretilen arama motoru dizin dosyaları.
-
----
-
-## 🚀 Projeyi Çalıştırma
+GitHub Actions dağıtımında kullanılan sürüm **Node.js 24**.
 
 ```bash
-# Bağımlılıkları yükleme
-npm install
-
-# Geliştirme sunucusunu başlatma
+npm ci
 npm run dev
+```
 
-# Üretim derlemesi ve başlatma
+Tarayıcıda [localhost:3000](http://localhost:3000) adresini açın. E-posta teslimatını yapılandırmak için [`.env.example`](.env.example) dosyasından yerel bir `.env.local` oluşturun.
+
+```bash
 npm run build
 npm start
 ```
-Sunucu varsayılan olarak `http://localhost:3000` adresinde çalışır.
+
+| Komut | İşlev |
+| --- | --- |
+| `npm run lint` | Next.js lint denetimi |
+| `npm run check:assets` | Görsel ve medya varlığı denetimi |
+| `npm run analyze` | Üretim derlemesi ve `.next/analyze/` altında paket raporları |
+
+## Teknik yapı
+
+- **Uygulama.** Next.js 14 App Router, React 18 ve TypeScript. Rotalar `app/`, ortak arayüz parçaları `components/`, salon bilgileri ve e-posta gönderimi gibi paylaşılan kod `lib/` altında yer alır.
+- **Tasarım.** CSS Modules ve ortak CSS değişkenleri kullanılır. `next/font` üzerinden Fraunces ve DM Sans yüklenir. Alt bilgi tema tercihi `kosk_theme` anahtarıyla saklanır.
+- **Galeri.** `/galeri?gorunum=vitrin` Polaroid vitrini, `/galeri?gorunum=klasik` fotoğraf ızgarasını açar. İki görünüm aynı fotoğraf penceresini kullanır. Geçiş sırasında fotoğraf hazır olduğunda başlık ve sayaç birlikte güncellenir. Pencere klavye oklarını, Escape’i ve yatay dokunma hareketini destekler.
+- **Görseller.** Salon fotoğrafları `public/images/venue/` içinde WebP olarak saklanır. Next.js sunucu dağıtımı, ekran boyutu ve tarayıcı desteğine göre AVIF veya WebP sunabilir. Duyarlı boyutlandırma ve görsel yükleme kuralları [performans dokümanında](PERFORMANCE.md) açıklanır.
+- **Yerel SEO.** Sayfa metaverileri, yapılandırılmış işletme verileri, uygun sayfalarda SSS verileri, `/sitemap.xml` ve `/robots.txt` kullanılır. Misafir yorumları için sitedeki bağlantı Google Haritalar profilini açar.
+
+### Randevu ve e-posta
+
+`/iletisim#randevu-formu` üzerindeki form iletişim, davet ve onay adımlarından oluşur. Form, talebi `POST /api/contact` ile Next.js sunucusuna gönderir. Sunucu alanları doğrular, istek sıklığını sınırlar ve yapılandırılan e-posta sağlayıcısı üzerinden teslimatı dener. Hizmetler sayfasından gelen `paket` parametresi davet türünü önceden seçer.
+
+[`.env.example`](.env.example), alıcı için `CONTACT_RECEIVER_EMAIL`, gönderici için `EMAIL_FROM` ve Resend, SendGrid veya SMTP ayarlarını gösterir. Yerel posta yakalama için örnek SMTP adresi `localhost:1025` olarak verilir.
+
+### Dağıtım
+
+- **Next.js sunucusu.** `npm run build` ve `npm start` ile sunulur. Randevu API’si bu ortamda çalışır ve e-posta teslimatı sağlayıcı yapılandırmasına bağlıdır.
+- **GitHub Pages.** [Dağıtım iş akışı](.github/workflows/deploy.yml), `GITHUB_PAGES=true` ile `out/` dizinine statik çıktı alır ve varlık yollarını [düzeltme betiğiyle](scripts/gh-pages-fix.js) günceller. Statik barındırma `POST /api/contact` çalıştırmadığı için formdan e-posta teslimatı için ayrı bir sunucu dağıtımı gerekir.
+
+### Davet açılış rotaları
+
+- Düğün → `/polatli-dugun-salonu`
+- Kına gecesi → `/polatli-kina-gecesi-salonu`
+- Nişan ve söz → `/polatli-nisan-soz-salonu`
+- Sünnet düğünü → `/polatli-sunnet-dugunu-salonu`
+- Mezuniyet → `/polatli-mezuniyet-balosu-mekani`
+- Kurumsal davet → `/polatli-kurumsal-davet-salonu`
