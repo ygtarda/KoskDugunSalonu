@@ -1,32 +1,89 @@
 .stepper {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
-  gap: .5rem;
+  gap: clamp(0px, 1vw, 8px);
   align-items: center;
-  padding: .25rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-subtle);
+  border-block: 1px solid var(--color-border);
 }
 
-.stepper button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
+.arrow,
+.option {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--color-text-primary);
   cursor: pointer;
 }
-.stepper button:hover { background: var(--color-accent-subtle); }
-.selection { display: grid; text-align: center; line-height: 1.2; }
-.selection small { margin-top: .18rem; font-size: .7rem; color: var(--color-text-secondary); }
-@media (prefers-reduced-motion: no-preference) {
-  .selection { animation: enter .25s ease-out; }
+
+.arrow {
+  display: grid;
+  place-items: center;
 }
-@keyframes enter {
-  from { opacity: .35; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+
+.arrow:disabled { opacity: .3; cursor: default; }
+
+.viewport {
+  position: relative;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent);
+}
+
+.track {
+  position: relative;
+  min-height: 44px;
+}
+
+.ruler {
+  position: absolute;
+  display: flex;
+  column-gap: clamp(12px, 3vw, 22px);
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.slot {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: max-content;
+  transform: translateX(var(--x));
+}
+
+.track[data-measured='false'] .slot { display: none; }
+.track[data-measured='false'] .slot[data-current='true'] {
+  display: block;
+  transform: translateX(-50%);
+}
+
+.option {
+  display: grid;
+  place-items: center;
+  padding: .38rem .15rem;
+  font: 650 .875rem/1.2 var(--font-sans);
+  opacity: .65;
+  white-space: nowrap;
+}
+
+.option[aria-pressed='true'] { opacity: 1; }
+.option:focus-visible { outline-offset: -4px; }
+
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .arrow:not(:disabled):hover { opacity: .65; }
+  .option:hover { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track[data-measured='true'] .slot { transition: transform 320ms cubic-bezier(.22, .75, .28, 1); }
 }

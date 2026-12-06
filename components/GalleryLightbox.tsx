@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
+import { useLayoutEffect, useRef, useState, type TouchEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { X, ChevronLeft, ChevronRight, ArrowUpRight, Phone, CalendarCheck } from 'lucide-react';
@@ -25,338 +25,264 @@ interface GalleryLightboxProps {
   preview?: { index: number; trigger: HTMLButtonElement; onClose: () => void };
 }
 
+type PhotoOpening = NonNullable<GalleryLightboxProps['preview']>;
+
 export default function GalleryLightbox({ items, preview }: GalleryLightboxProps) {
-  const [selectedIdx, setSelectedIdx] = useState<number | null>(preview?.index ?? null);
-  const [loadedPhotos, setLoadedPhotos] = useState<Record<string, string>>({});
-  const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
-  const [visibleIdx, setVisibleIdx] = useState<number | null>(null);
-
-  // Touch swipe support on mobile
-  const touchStartX = useRef<number | null>(null);
-  const touchEndX = useRef<number | null>(null);
-  const direction = useRef(1);
-
-  const triggerRef = useRef<HTMLButtonElement>(preview?.trigger ?? null);
-  const modalRef = useRef<HTMLDivElement>(null);
-
-  const handleOpen = (idx: number, trigger: HTMLButtonElement) => {
-    triggerRef.current = trigger;
-    direction.current = 1;
-    setSelectedIdx(idx);
-    setVisibleIdx(null);
-    setFailedPhotos({});
-  };
-
-  const closePreview = preview?.onClose;
-  const handleClose = useCallback(() => {
-    if (closePreview) closePreview();
-    else setSelectedIdx(null);
-  }, [closePreview]);
-
-  const handlePrev = useCallback(() => {
-    if (selectedIdx === null) return;
-    direction.current = -1;
-    setSelectedIdx((prev) => (prev! > 0 ? prev! - 1 : items.length - 1));
-  }, [selectedIdx, items.length]);
-
-  const handleNext = useCallback(() => {
-    if (selectedIdx === null) return;
-    direction.current = 1;
-    setSelectedIdx((prev) => (prev! < items.length - 1 ? prev! + 1 : 0));
-  }, [selectedIdx, items.length]);
-
-  const isOpen = selectedIdx !== null;
-
-  // Lock the page for the duration of the modal.
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const scrollY = window.scrollY;
-    const originalBodyPosition = document.body.style.position;
-    const originalBodyTop = document.body.style.top;
-    const originalBodyWidth = document.body.style.width;
-    const originalBodyOverflow = document.body.style.overflow;
-    const originalHtmlOverflow = document.documentElement.style.overflow;
-
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.width = '100%';
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.position = originalBodyPosition;
-      document.body.style.top = originalBodyTop;
-      document.body.style.width = originalBodyWidth;
-      document.body.style.overflow = originalBodyOverflow;
-      document.documentElement.style.overflow = originalHtmlOverflow;
-      window.scrollTo(0, scrollY);
-      triggerRef.current?.focus({ preventScroll: true });
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose();
-      if (e.key === 'ArrowLeft') handlePrev();
-      if (e.key === 'ArrowRight') handleNext();
-      if (e.key === 'Tab') {
-        const buttons = modalRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]');
-        if (!buttons?.length) return;
-        const first = buttons[0];
-        const last = buttons[buttons.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, handlePrev, handleNext, handleClose]);
-
-  useEffect(() => {
-    if (!isOpen || !modalRef.current) return;
-
-    const modalEl = modalRef.current;
-    const focusableElements = modalEl.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-
-    if (focusableElements.length > 0) {
-      focusableElements[0].focus();
-    }
-  }, [isOpen]);
-
-  // Touch Swipe handlers
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    touchEndX.current = e.changedTouches[0].clientX;
-    if (touchStartX.current !== null && touchEndX.current !== null) {
-      const diffX = touchStartX.current - touchEndX.current;
-      if (diffX > 50) {
-        handleNext();
-      } else if (diffX < -50) {
-        handlePrev();
-      }
-    }
-    touchStartX.current = null;
-    touchEndX.current = null;
-  };
-
-  const requestedItem = selectedIdx === null ? null : items[selectedIdx];
-  const displayIndex = requestedItem && loadedPhotos[requestedItem.id] ? selectedIdx : visibleIdx;
-  const currentItem = (displayIndex === null ? null : items[displayIndex]) ?? requestedItem;
-  function photoSource(item: GalleryItem) {
-    return failedPhotos[item.src] && item.fallbackSrc ? item.fallbackSrc : item.src;
-  }
-
-  const requestFailed = requestedItem && failedPhotos[photoSource(requestedItem)];
-  const pending = requestedItem && !loadedPhotos[requestedItem.id] && !requestFailed;
-
-  useLayoutEffect(() => {
-    if (requestedItem && loadedPhotos[requestedItem.id]) setVisibleIdx(selectedIdx);
-  }, [loadedPhotos, requestedItem, selectedIdx]);
-
-  const stageItems = selectedIdx === null ? [] : Array.from(new Set([
-      displayIndex ?? selectedIdx,
-      selectedIdx,
-      (selectedIdx + 1) % items.length,
-      (selectedIdx - 1 + items.length) % items.length,
-      (selectedIdx + direction.current * 2 + 2 * items.length) % items.length,
-  ])).map((index) => items[index]).filter(Boolean);
+  const [opened, setOpened] = useState<Omit<PhotoOpening, 'onClose'> | null>(null);
+  const selection = preview ?? opened;
 
   return (
     <div>
-      {!preview && (<>
-      <div className={styles.galleryGrid}>
-        {items.map((item, idx) => (
-          <div
-            key={item.id}
-            className={styles.galleryCard}
-          >
-            {/* 16:9 Cinematic Image Container */}
-            <div className={styles.cardMediaWrapper}>
-              <Image
-                src={item.src}
-                alt={item.title}
-                fill
-                sizes="(max-width: 680px) 90vw, (max-width: 1024px) 45vw, (max-width: 1200px) 30vw, 370px"
-                className={styles.cardImage}
-                priority={idx === 0}
-                loading={idx === 0 ? 'eager' : 'lazy'}
-                placeholder={item.blurDataURL ? 'blur' : 'empty'}
-                blurDataURL={item.blurDataURL}
-              />
-            </div>
-            <div className={styles.cardFooter}>
-              <h2 className={styles.cardTitle}>{item.title}</h2>
-              <button type="button" className={styles.cardActionLink}
-                aria-label={`${item.title} fotoğrafını büyüt`}
-                onClick={(event) => handleOpen(idx, event.currentTarget)}>
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      </>)}
-
-      {/* Split Lightbox Modal (Refined Warm Editorial Luxury) */}
-      {isOpen && currentItem && (
-        <div
-          ref={modalRef}
-          className={styles.lightboxModal}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${currentItem.title} Detay Modalı`}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          {/* Ambient Backdrop */}
-          <div className={styles.lightboxBackdrop} onClick={handleClose} />
-
-          {/* Split Container: Left Photo Stage, Right Editorial Panel */}
-          <div className={styles.lightboxContainer}>
-            {/* Left: Photographic Stage */}
-            <div className={styles.lightboxStage}>
-              {pending && (
-                <div className={styles.loadingSpinner} role="status" aria-label="Fotoğraf yükleniyor">
-                  <div className={styles.spinnerRing} />
-                </div>
-              )}
-
-              {stageItems.map((item) => {
-                const shown = item.id === currentItem.id && Boolean(loadedPhotos[item.id]);
-                const src = loadedPhotos[item.id] || photoSource(item);
-                return (
-                  <div key={item.id} className={shown ? styles.imageCanvas : styles.preparingPhoto}>
-                    <Image
-                      src={src}
-                      alt={shown ? item.title : ''}
-                      width={item.aspectRatio === '9/16' ? 1440 : 1920}
-                      height={2560}
-                      sizes="(max-width: 959px) 92vw, (max-width: 1100px) 61vw, 660px"
-                      className={styles.stageImage}
-                      loading="eager"
-                      fetchPriority={item.id === requestedItem?.id ? 'high' : 'low'}
-                      onLoad={() => setLoadedPhotos((photos) => photos[item.id] ? photos : { ...photos, [item.id]: src })}
-                      onError={() => setFailedPhotos((photos) => photos[src] ? photos : { ...photos, [src]: true })}
-                    />
-                  </div>
-                );
-              })}
-              {requestFailed && (
-                <p className={styles.photoError} role="status">Bu fotoğraf yüklenemedi.</p>
-              )}
-
-              {/* Floating Stage Nav Arrows */}
-              <button
-                type="button"
-                className={`${styles.stageArrow} ${styles.stageArrowPrev}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handlePrev();
-                }}
-                aria-label="Önceki Fotoğraf"
-                title="Önceki (←)"
-              >
-                <ChevronLeft size={22} />
-              </button>
-              <button
-                type="button"
-                className={`${styles.stageArrow} ${styles.stageArrowNext}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleNext();
-                }}
-                aria-label="Sonraki Fotoğraf"
-                title="Sonraki (→)"
-              >
-                <ChevronRight size={22} />
-              </button>
-            </div>
-
-            {/* Right: Clean Editorial Information & Actions Panel */}
-            <div className={styles.lightboxSidebar}>
-              {/* Top Row: Counter & Close */}
-              <div className={styles.sidebarHeader}>
-                <div className={styles.counterText}>
-                  <span className={styles.counterCurrent}>
-                    {String((displayIndex ?? selectedIdx ?? 0) + 1).padStart(2, '0')}
-                  </span>
-                  <span className={styles.counterDivider}>/</span>
-                  <span className={styles.counterTotal}>
-                    {String(items.length).padStart(2, '0')}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  className={styles.closeBtn}
-                  onClick={handleClose}
-                  aria-label="Kapat (ESC)"
-                  title="Kapat (ESC)"
-                >
-                  <X size={20} />
+      {!preview && (
+        <div className={styles.galleryGrid}>
+          {items.map((item, idx) => (
+            <div
+              key={item.id}
+              className={styles.galleryCard}
+            >
+              <div className={styles.cardMediaWrapper}>
+                <Image
+                  src={item.src}
+                  alt={item.title}
+                  fill
+                  sizes="(max-width: 680px) 90vw, (max-width: 1024px) 45vw, (max-width: 1200px) 30vw, 370px"
+                  className={styles.cardImage}
+                  priority={idx === 0}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  placeholder={item.blurDataURL ? 'blur' : 'empty'}
+                  blurDataURL={item.blurDataURL}
+                />
+              </div>
+              <div className={styles.cardFooter}>
+                <h2 className={styles.cardTitle}>{item.title}</h2>
+                <button type="button" className={styles.cardActionLink}
+                  aria-label={`${item.title} fotoğrafını büyüt`}
+                  onClick={(event) => setOpened({ index: idx, trigger: event.currentTarget })}>
+                  <ArrowUpRight size={17} aria-hidden="true" />
                 </button>
               </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {selection && (
+        <PhotoDialog items={items} index={selection.index} trigger={selection.trigger}
+          onClose={preview?.onClose ?? (() => setOpened(null))} />
+      )}
+    </div>
+  );
+}
 
-              {/* Middle: Title, Description & Salon Overview */}
-              <div className={styles.sidebarBody}>
-                <span className={styles.sidebarCategory}>{currentItem.categoryName}</span>
-                <h2 className={styles.sidebarTitle} aria-live="polite">{currentItem.title}</h2>
-                <p className={styles.sidebarDesc}>{currentItem.description}</p>
+interface Frame {
+  index: number;
+  src: string;
+  key: string;
+}
 
-                {/* Clean Micro Stats (Fitted, No Gimmicks) */}
-                <div className={styles.microStatsRow}>
-                  <div className={styles.statPill}>
-                    <span className={styles.statPillLabel}>Kapasite</span>
-                    <strong className={styles.statPillVal}>1.000 Kişi</strong>
-                  </div>
-                  <div className={styles.statPill}>
-                    <span className={styles.statPillLabel}>Tavan</span>
-                    <strong className={styles.statPillVal}>Yüksek & Ferah</strong>
-                  </div>
-                  <div className={styles.statPill}>
-                    <span className={styles.statPillLabel}>Park</span>
-                    <strong className={styles.statPillVal}>Salon önü</strong>
-                  </div>
+function makeFrame(index: number, src: string): Frame {
+  return { index, src, key: JSON.stringify([index, src]) };
+}
+
+function PhotoDialog({ items, index, trigger, onClose }: PhotoOpening & { items: GalleryItem[] }) {
+  const [requestedIndex, setRequestedIndex] = useState(index);
+  const [visible, setVisible] = useState<Frame | null>(null);
+  const [decoded, setDecoded] = useState<Record<string, HTMLImageElement>>({});
+  const [failed, setFailed] = useState<Record<string, boolean>>({});
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const scrollY = window.scrollY;
+    const { body, documentElement } = document;
+    const originalPosition = body.style.position;
+    const originalTop = body.style.top;
+    const originalWidth = body.style.width;
+    const originalOverflow = documentElement.style.overflow;
+
+    dialog.showModal();
+    closeRef.current?.focus({ preventScroll: true });
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.width = '100%';
+    documentElement.style.overflow = 'hidden';
+
+    return () => {
+      dialog.close();
+      body.style.position = originalPosition;
+      body.style.top = originalTop;
+      body.style.width = originalWidth;
+      documentElement.style.overflow = originalOverflow;
+      window.scrollTo({ top: scrollY, behavior: 'instant' });
+      trigger.focus({ preventScroll: true });
+    };
+  }, [trigger]);
+
+  function wrapIndex(next: number) {
+    return (next + items.length) % items.length;
+  }
+
+  function move(step: -1 | 1) {
+    setRequestedIndex((current) => wrapIndex(current + step));
+  }
+
+  function resolveFrame(photoIndex: number) {
+    const photo = items[photoIndex];
+    const primary = makeFrame(photoIndex, photo.src);
+    return failed[primary.key] && photo.fallbackSrc ? makeFrame(photoIndex, photo.fallbackSrc) : primary;
+  }
+
+  const requested = resolveFrame(requestedIndex);
+  const requestedImage = decoded[requested.key];
+  const requestFailed = Boolean(failed[requested.key]);
+  const pending = visible?.key !== requested.key && !requestFailed;
+
+  // Keep the decoded element mounted so its pixels and metadata can be committed together.
+  useLayoutEffect(() => {
+    if (visible?.key === requested.key || !requestedImage?.isConnected) return;
+    setVisible({ index: requestedIndex, src: requested.src, key: requested.key });
+  }, [requestedIndex, requested.src, requested.key, requestedImage, visible?.key]);
+
+  const frames = new Map<string, Frame>();
+  const neighbors = [resolveFrame(wrapIndex(requestedIndex - 1)), resolveFrame(wrapIndex(requestedIndex + 1))];
+  [requested, ...neighbors, ...(visible ? [visible] : [])].forEach((frame) => frames.set(frame.key, frame));
+
+  async function markReady(frame: Frame, image: HTMLImageElement) {
+    // Next/Image also decodes before dispatching onLoad. Check the actual element and
+    // source so an old request cannot promote a newly mounted or resized image.
+    const actualSource = image.currentSrc;
+    try {
+      await image.decode();
+    } catch {
+      return;
+    }
+    if (image.isConnected && actualSource === image.currentSrc && image.naturalWidth > 0) {
+      setDecoded((photos) => photos[frame.key] === image ? photos : { ...photos, [frame.key]: image });
+    }
+  }
+
+  function swipeEnd(event: TouchEvent) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    const end = event.changedTouches[0];
+    if (!start || !end) return;
+    const distance = end.clientX - start.x;
+    if (Math.abs(distance) > 45 && Math.abs(distance) > Math.abs(end.clientY - start.y)) {
+      move(distance < 0 ? 1 : -1);
+    }
+  }
+
+  const photo = visible ? items[visible.index] : null;
+
+  return (
+    <dialog ref={dialogRef} className={styles.lightboxModal} aria-label="Fotoğraf görüntüleyici"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          move(event.key === 'ArrowLeft' ? -1 : 1);
+        }
+      }}
+    >
+      <div className={styles.lightboxContainer}>
+        <div className={styles.lightboxSidebar}>
+          <div className={styles.sidebarHeader}>
+            <div className={styles.counterText}>
+              <span className={styles.counterCurrent}>{visible ? String(visible.index + 1).padStart(2, '0') : '—'}</span>
+              <span className={styles.counterDivider}>/</span>
+              <span className={styles.counterTotal}>{String(items.length).padStart(2, '0')}</span>
+            </div>
+            <button ref={closeRef} type="button" className={styles.closeBtn} onClick={onClose} aria-label="Kapat">
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
+          <div className={styles.sidebarBody}>
+            <span className={styles.sidebarCategory}>{photo?.categoryName}</span>
+            <h2 className={styles.sidebarTitle} aria-live="polite">{photo?.title ?? 'Fotoğraf'}</h2>
+            <p className={styles.sidebarDesc}>{photo?.description}</p>
+            <div className={styles.desktopDetails}>
+              <div className={styles.microStatsRow}>
+                <div className={styles.statPill}>
+                  <span className={styles.statPillLabel}>Kapasite</span>
+                  <strong className={styles.statPillVal}>1.000 Kişi</strong>
                 </div>
-
-                {/* Tasteful Action Buttons */}
-                <div className={styles.actionCard}>
-                  <a
-                    href="tel:+905382969079"
-                    className={styles.phoneActionBtn}
-                  >
-                    <Phone size={16} />
-                    <span>Telefon ile Arayın</span>
-                  </a>
-                  <Link
-                    href="/iletisim#randevu-formu"
-                    className={styles.bookingActionBtn}
-                    onClick={handleClose}
-                  >
-                    <CalendarCheck size={16} />
-                    <span>Randevu & Müsaitlik</span>
-                  </Link>
+                <div className={styles.statPill}>
+                  <span className={styles.statPillLabel}>Tavan</span>
+                  <strong className={styles.statPillVal}>Yüksek & Ferah</strong>
                 </div>
+                <div className={styles.statPill}>
+                  <span className={styles.statPillLabel}>Park</span>
+                  <strong className={styles.statPillVal}>Salon önü</strong>
+                </div>
+              </div>
+
+              <div className={styles.actionCard}>
+                <a
+                  href="tel:+905382969079"
+                  className={styles.phoneActionBtn}
+                >
+                  <Phone size={16} aria-hidden="true" />
+                  <span>Telefon ile Arayın</span>
+                </a>
+                <Link
+                  href="/iletisim#randevu-formu"
+                  className={styles.bookingActionBtn}
+                  onClick={onClose}
+                >
+                  <CalendarCheck size={16} aria-hidden="true" />
+                  <span>Randevu & Müsaitlik</span>
+                </Link>
               </div>
             </div>
           </div>
         </div>
-      )}
-    </div>
+
+        <div className={styles.lightboxStage}
+          onTouchStart={(event) => {
+            const touch = event.touches[0];
+            touchStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+          }}
+          onTouchEnd={swipeEnd}
+          onTouchCancel={() => { touchStart.current = null; }}
+        >
+          {Array.from(frames.values(), (frame) => {
+            const item = items[frame.index];
+            const shown = frame.key === visible?.key;
+            const isRequested = frame.key === requested.key;
+            const [width, height] = (item.aspectRatio ?? '3/4').split('/').map(Number);
+            return (
+              <div key={frame.key} className={styles.imageCanvas} data-visible={shown} aria-hidden={!shown}>
+                <Image src={frame.src} alt={shown ? item.title : ''} width={width * 320} height={height * 320}
+                  sizes="(max-width: 680px) calc(100vw - 52px), (max-width: 959px) 600px, (max-width: 1128px) 55vw, 660px"
+                  className={styles.stageImage} loading="eager" fetchPriority={isRequested ? 'high' : 'low'}
+                  onLoad={(event) => { void markReady(frame, event.currentTarget); }}
+                  onError={() => setFailed((photos) => ({ ...photos, [frame.key]: true }))} />
+              </div>
+            );
+          })}
+          {pending && (
+            <div className={visible ? styles.pendingPhoto : styles.loadingSpinner} role="status" aria-label="Fotoğraf yükleniyor">
+              <div className={styles.spinnerRing} />
+            </div>
+          )}
+          {requestFailed && (
+            <p className={styles.photoError} role="status">Fotoğraf yüklenemedi.</p>
+          )}
+        </div>
+        <div className={styles.stageNavigation}>
+          <button type="button" className={`${styles.stageArrow} ${styles.stageArrowPrev}`}
+            aria-label="Önceki fotoğraf" onClick={() => move(-1)} disabled={items.length < 2}>
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+          <button type="button" className={`${styles.stageArrow} ${styles.stageArrowNext}`}
+            aria-label="Sonraki fotoğraf" onClick={() => move(1)} disabled={items.length < 2}>
+            <ChevronRight size={20} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </dialog>
   );
 }

@@ -18,7 +18,13 @@
   font: 450 clamp(1.9rem, 4vw, 3.2rem)/1.1 var(--font-serif);
 }
 
-.options { display: flex; flex-wrap: wrap; gap: .25rem; }
+.options {
+  display: inline-grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .25rem;
+  width: max-content;
+  max-width: 100%;
+}
 
 .options button {
   min-height: 44px;
@@ -68,9 +74,7 @@
 }
 
 @media (max-width: 600px) {
-  .header { align-items: start; flex-direction: column; }
-  .options { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .options button { padding-inline: .45rem; }
+  .header { align-items: center; flex-direction: column; text-align: center; }
   .photo { aspect-ratio: 4 / 3; }
 }
 

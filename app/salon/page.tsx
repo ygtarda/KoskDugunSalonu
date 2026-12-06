@@ -1,4 +1,4 @@
-import { venueParking, venueAir, venueGenerator } from '@/lib/venue-details';
+import { venueAddress, venueParking, venueAir, venueGenerator } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -110,17 +110,20 @@ export default function SalonPage() {
             <div><dt>Oturma düzeni</dt><dd>100 masa, masa başına 8 kişi.</dd></div>
             <div><dt>Davet altyapısı</dt><dd>Sahne, geniş dans pisti ve jeneratör.</dd></div>
             <div><dt>Havalandırma</dt><dd>Klima ve geniş, açılabilir pencereler.</dd></div>
-            <div><dt>Ulaşım</dt><dd>Salon önünde park imkânı.</dd></div>
           </dl>
-          <div className={styles.mobileVisit}>
-            <h3>Salonu ziyaret edin</h3>
-            <p>Salon üst katta. Girişin karşısında sahne, önünde geniş dans pisti var. Oturma alanları pistin iki yanında yer alıyor.</p>
-          </div>
-          <div className={styles.mobileLinks}>
-            <Link href="/iletisim#randevu-formu" className="btn btn-enquiry">
-              Salonu yerinde görün <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-            <Link href="/sss">Tüm sık sorulan sorular <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </section>
+
+        <section className={styles.mobileLocation} aria-labelledby="salon-konum-baslik">
+          <div className="container">
+            <h2 id="salon-konum-baslik">Konum ve park</h2>
+            <address>{venueAddress}</address>
+            <p>{venueParking}</p>
+            <div className={styles.mobileLinks}>
+              <Link href="/iletisim#randevu-formu" className="btn btn-enquiry">
+                Salonu yerinde görün <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+              <Link href="/sss">Sıkça sorulan sorular <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            </div>
           </div>
         </section>
 

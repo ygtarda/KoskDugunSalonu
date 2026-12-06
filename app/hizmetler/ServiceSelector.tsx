@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import MobileStepper from '@/components/MobileStepper';
 import styles from './hizmetler.module.css';
 
@@ -14,7 +14,7 @@ export default function ServiceSelector({ options }: { options: Option[] }) {
   const selector = useRef<HTMLElement>(null);
   const [active, setActive] = useState<string | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const syncSelection = () => {
       const id = window.location.hash.slice(1);
       setActive(options.some((option) => option.id === id) ? id : options[0].id);
@@ -45,7 +45,7 @@ export default function ServiceSelector({ options }: { options: Option[] }) {
   }, [active]);
 
   function select(id: string) {
-    if (id === active) return;
+    if (id === (active ?? options[0]?.id)) return;
     window.history.pushState(null, '', `#${id}`);
     setActive(id);
   }

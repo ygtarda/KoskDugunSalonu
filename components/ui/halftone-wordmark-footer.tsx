@@ -27,6 +27,7 @@ export interface HalftonePalette {
 export type HalftonePreset = "night" | "paper" | "ember" | "cobalt" | "kosk"
 
 export interface FooterLink {
+  wideOnMobile?: boolean
   label: string
   href?: string
 }
@@ -243,11 +244,12 @@ const HWF_CSS = `
   }
   .site-minimal-footer .hwf-brand span { font-size: .85rem; opacity: .78; }
   .site-minimal-footer .hwf-brand,
-  .site-minimal-footer .hwf-col h3 { text-align: center; }
+  .site-minimal-footer .hwf-col { text-align: center; }
   .site-minimal-footer .hwf-col h3 { color: #D4B59E; opacity: 1; margin-bottom: .25rem; }
   .site-minimal-footer .hwf-col a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 44px;
     font-size: .86rem;
     overflow-wrap: anywhere;
@@ -261,7 +263,7 @@ const HWF_CSS = `
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 1rem;
   }
-  .site-minimal-footer .hwf-col:last-child li:nth-child(3) { grid-column: 1 / -1; }
+  .site-minimal-footer .hwf-wide { grid-column: 1 / -1; }
   .site-minimal-footer .hwf-rule { font: 400 .85rem/1.4 var(--font-sans); text-transform: none; }
   .site-minimal-footer .hwf-copyright { font-size: .78rem; opacity: .72; }
   .site-minimal-footer .hwf-up { width: auto; }
@@ -661,7 +663,7 @@ export default function HalftoneWordmarkFooter({
             <h3>{col.title}</h3>
             <ul>
               {col.links.map((l) => (
-                <li key={l.label}>
+                <li key={l.label} className={l.wideOnMobile ? "hwf-wide" : undefined}>
                   {l.href?.startsWith("/") ? (
                     <Link href={l.href}>{l.label}</Link>
                   ) : (

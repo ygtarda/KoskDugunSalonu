@@ -21,6 +21,14 @@
   text-align: center;
 }
 
+@media (width > 780px) {
+  .venueHero {
+    min-block-size: calc(100svh - var(--site-header-height) - var(--safe-top));
+  }
+
+  .pageHero { padding-block: clamp(1.5rem, 5svh, 3.5rem); }
+}
+
 .heroTextWrapper {
   max-width: 820px;
   margin: 0 auto;
@@ -59,9 +67,16 @@
 }
 
 .venueSection {
+  --venue-padding: clamp(1.4rem, 4svh, 2.75rem);
   position: relative;
   isolation: isolate;
-  padding-block: clamp(1.4rem, 4svh, 2.75rem);
+  padding-block: var(--venue-padding);
+}
+
+@media (width > 780px) and (min-height: 700px) {
+  .venueSection:not(:has(.venueGroup[open])) {
+    padding-block: calc(var(--venue-padding) + 22px);
+  }
 }
 
 .venueSurface {
@@ -294,7 +309,8 @@
 }
 
 .mobileFacts,
-.mobileOverview { display: none; }
+.mobileOverview,
+.mobileLocation { display: none; }
 
 @media (max-width: 780px) {
   .pageLead,
@@ -326,14 +342,15 @@
     font-size: .7rem;
   }
 
-  .mobileOverview { display: block; padding-block-end: var(--mobile-section-space); }
+  .mobileOverview { display: block; padding-block-end: clamp(1.75rem, 5vw, 2.5rem); }
 
-  .mobileOverview h2 {
+  .mobileOverview h2,
+  .mobileLocation h2 {
     margin: 0;
     font: 450 var(--mobile-section-title)/1.12 var(--font-serif);
   }
 
-  .mobileOverview dl { margin: .65rem 0 1.15rem; }
+  .mobileOverview dl { margin: .65rem 0 0; }
 
   .mobileOverview dl > div {
     display: grid;
@@ -348,29 +365,27 @@
   .mobileOverview dt { font-weight: 650; }
   .mobileOverview dd { margin: 0; color: var(--color-text-secondary); }
 
-  .mobileLinks { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem 1rem; }
-  .mobileLinks a { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-size: .9rem; }
-  .mobileLinks a:last-child { text-decoration: underline; text-underline-offset: .2em; }
-}
-
-
-@media (max-width: 780px) {
-  .mobileVisit {
-    margin: 1.25rem 0 .65rem;
-    padding: 1.1rem;
-    border-inline-start: 2px solid var(--color-border-accent);
+  .mobileLocation {
+    display: block;
+    padding-block: clamp(1.75rem, 6vw, 3rem);
     background: var(--color-surface-subtle);
+    border-block-start: 1px solid var(--color-border);
   }
 
-  .mobileVisit h3 {
+  .mobileLocation address {
+    margin-block: .85rem .25rem;
+    font-style: normal;
+    font-weight: 650;
+  }
+
+  .mobileLocation p {
     margin: 0;
-    font: 450 1.35rem/1.2 var(--font-serif);
-  }
-
-  .mobileVisit p {
-    margin: .45rem 0 0;
     color: var(--color-text-secondary);
     font-size: .92rem;
     line-height: 1.55;
   }
+
+  .mobileLinks { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; margin-top: 1.15rem; }
+  .mobileLinks a { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-size: .9rem; }
+  .mobileLinks a:last-child { text-decoration: underline; text-underline-offset: .2em; }
 }

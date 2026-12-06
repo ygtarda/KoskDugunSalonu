@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, Phone, X } from 'lucide-react';
+import { venueAddress } from '@/lib/venue-details';
 import styles from './Header.module.css';
 
 const links = [
@@ -106,14 +107,12 @@ export default function Header() {
         </div>
         <nav className={styles.drawerNav} aria-label="Mobil menü">
           {navigationLinks}
-          <Link href="/hakkimizda" aria-current={pathname === '/hakkimizda' ? 'page' : undefined}
-            onClick={() => drawer.current?.close()}>Hakkımızda</Link>
           <Link href="/iletisim" aria-current={pathname === '/iletisim' ? 'page' : undefined}
             onClick={() => drawer.current?.close()}>İletişim <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </nav>
         <address className={styles.address}>
           <a href="tel:+905382969079"><Phone size={16} aria-hidden="true" /> 0538 296 90 79</a>
-          <p>Gülveren, Kutluhan Sk. No: 2/2, 06960 Polatlı / Ankara</p>
+          <p>{venueAddress}</p>
         </address>
       </dialog>
     </>

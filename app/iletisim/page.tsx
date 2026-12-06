@@ -6,7 +6,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import { MapPin, Phone, Clock, Navigation } from 'lucide-react';
 import styles from './page.module.css';
 
-import { venueParking } from '@/lib/venue-details';
+import { venueAddress, venueParking } from '@/lib/venue-details';
 import { buildPageMetadata } from '@/lib/og';
 
 export const metadata: Metadata = buildPageMetadata({
@@ -26,7 +26,6 @@ export const metadata: Metadata = buildPageMetadata({
   ogTag: 'TARİH VE FİYAT TEKLİFİ',
 });
 
-const EXACT_ADDRESS = 'Gülveren, Kutluhan Sk. No: 2/2, 06960 Polatlı / Ankara';
 const MAPS_URL =
   'https://maps.google.com/?q=Polatl%C4%B1+K%C3%B6%C5%9Fk+d%C3%BC%C4%9F%C3%BCn+salonu,+G%C3%BClveren,+Kutluhan+Sk.+2/2,+06960+Polatl%C4%B1/Ankara';
 
@@ -79,6 +78,9 @@ export default function IletisimPage() {
             <p className={styles.heroSubtitle}>
               Özel davetiniz için salon takvimimizin müsaitliğini öğrenebilir,
               şeffaf menü teklifi alabilir veya salonumuzu yerinde ziyaret edebilirsiniz.
+            </p>
+            <p className={`${styles.heroSubtitle} ${styles.mobileHeroSubtitle}`}>
+              Müsait tarihleri sorun, teklif alın veya salonu yerinde görün.
             </p>
           </div>
         </div>
@@ -139,7 +141,7 @@ export default function IletisimPage() {
                   </div>
                   <div className={styles.channelDetails}>
                     <span className={styles.channelLabel}>Salon Adresi</span>
-                    <span className={styles.channelValue}>{EXACT_ADDRESS}</span>
+                    <span className={styles.channelValue}>{venueAddress}</span>
                     <span className={styles.channelHint}>{venueParking}</span>
                   </div>
                 </div>
@@ -163,7 +165,7 @@ export default function IletisimPage() {
                 <h2 className={styles.mapCardTitle}>Polatlı Konum Haritası</h2>
                 <div className={styles.mapAddressBadge}>
                   <MapPin size={14} style={{ color: 'var(--color-champagne)' }} />
-                  <span>{EXACT_ADDRESS}</span>
+                  <span>{venueAddress}</span>
                 </div>
                 <p className={styles.compactParking}>{venueParking}</p>
               </div>
