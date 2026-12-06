@@ -67,7 +67,7 @@
   white-space: nowrap;
 }
 
-.option[aria-pressed='true'] { opacity: 1; }
+.slot[data-current='true'] .option { opacity: 1; }
 .option:focus-visible { outline-offset: -4px; }
 
 .status {
@@ -81,9 +81,9 @@
 
 @media (hover: hover) {
   .arrow:not(:disabled):hover { opacity: .65; }
-  .option:hover { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .track[data-measured='true'] .slot { transition: transform 320ms cubic-bezier(.22, .75, .28, 1); }
+  .track[data-measured='true'] .slot { transition: transform 500ms cubic-bezier(.38, .08, .2, 1); }
+  .slot .option { transition: opacity 420ms ease-in-out; }
 }

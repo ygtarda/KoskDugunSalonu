@@ -222,14 +222,14 @@ function PhotoDialog({ items, index, trigger, onClose }: PhotoOpening & { items:
               <div className={styles.actionCard}>
                 <a
                   href="tel:+905382969079"
-                  className={styles.phoneActionBtn}
+                  className="btn btn-enquiry"
                 >
                   <Phone size={16} aria-hidden="true" />
                   <span>Telefon ile Arayın</span>
                 </a>
                 <Link
                   href="/iletisim#randevu-formu"
-                  className={styles.bookingActionBtn}
+                  className="btn btn-outline"
                   onClick={onClose}
                 >
                   <CalendarCheck size={16} aria-hidden="true" />
@@ -258,14 +258,16 @@ function PhotoDialog({ items, index, trigger, onClose }: PhotoOpening & { items:
                 <Image src={frame.src} alt={shown ? item.title : ''} width={width * 320} height={height * 320}
                   sizes="(max-width: 680px) calc(100vw - 52px), (max-width: 959px) 600px, (max-width: 1128px) 55vw, 660px"
                   className={styles.stageImage} loading="eager" fetchPriority={isRequested ? 'high' : 'low'}
+                  draggable={false}
                   onLoad={(event) => { void markReady(frame, event.currentTarget); }}
                   onError={() => setFailed((photos) => ({ ...photos, [frame.key]: true }))} />
               </div>
             );
           })}
           {pending && (
-            <div className={visible ? styles.pendingPhoto : styles.loadingSpinner} role="status" aria-label="Fotoğraf yükleniyor">
-              <div className={styles.spinnerRing} />
+            <div className={`${styles.loadingSpinner} ${visible ? styles.pendingPhoto : ''}`} role="status">
+              <span className={styles.spinnerRing} aria-hidden="true" />
+              Fotoğraf yükleniyor
             </div>
           )}
           {requestFailed && (

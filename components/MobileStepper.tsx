@@ -129,17 +129,19 @@ export default function MobileStepper({ labels, active, onSelect, label }: {
             return (
               <div key={position} className={styles.slot} data-current={offset === 0}
                 style={{ '--x': `${x}px` } as CSSProperties}>
-                {offset === 0 ? (
-                  <button ref={activeButton} className={styles.option} type="button"
-                    aria-pressed="true" onKeyDown={handleKeyDown}>
-                    {text}
-                  </button>
-                ) : (
-                  <span className={styles.option} aria-hidden="true"
-                    onClick={() => { if (performance.now() - lastSwipe.current > 350) moveBy(offset); }}>
-                    {text}
-                  </span>
-                )}
+                <button
+                  ref={offset === 0 ? activeButton : undefined}
+                  className={styles.option}
+                  type="button"
+                  aria-pressed={offset === 0 ? true : undefined}
+                  aria-hidden={offset !== 0}
+                  tabIndex={offset === 0 ? 0 : -1}
+                  onKeyDown={handleKeyDown}
+                  onMouseDown={(event) => { if (offset !== 0) event.preventDefault(); }}
+                  onClick={() => { if (offset !== 0 && performance.now() - lastSwipe.current > 350) moveBy(offset); }}
+                >
+                  {text}
+                </button>
               </div>
             );
           })}
