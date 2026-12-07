@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   Calendar as CalendarIcon,
@@ -17,7 +18,6 @@ import {
   Users,
   ArrowRight,
   RotateCcw,
-  ShieldCheck,
   Sun,
   Moon,
   X,
@@ -25,15 +25,9 @@ import {
 import styles from './BookingForm.module.css';
 import { getBookingNameError } from '@/lib/booking-name';
 
-// Event Type Options
-const EVENT_TYPES = [
-  'Düğün Daveti',
-  'Kına Gecesi',
-  'Nişan & Söz Töreni',
-  'Sünnet Düğünü',
-  'Mezuniyet Kutlaması',
-  'Kurumsal Davet & Gala',
-];
+import { bookingEventTypes, type BookingReceipt } from '@/lib/contact-contract';
+
+const EVENT_TYPES: readonly string[] = bookingEventTypes;
 
 const BOOKING_STEPS = [
   { label: 'İletişim', title: 'Size nasıl ulaşalım?' },
@@ -207,23 +201,14 @@ export default function BookingForm() {
       }
 
       // Sayfa yenilendiğinde parametrenin sabit kalmaması için adresten ?paket= sorgusunu temizle
-      if (typeof window !== 'undefined' && window.history?.replaceState) {
-        const cleanUrl = window.location.pathname + (window.location.hash || '');
-        window.history.replaceState(null, '', cleanUrl);
-      }
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('paket');
+      window.history.replaceState(null, '', cleanUrl);
     }
 
-    // Hash veya paket parametresiyle gelindiğinde forma kusursuz odaklanma & smooth scroll
-    if (typeof window !== 'undefined') {
-      if (window.location.hash === '#concierge-booking-form' || paketParam) {
-        const timer = setTimeout(() => {
-          const formEl = document.getElementById('concierge-booking-form');
-          if (formEl) {
-            formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }, 120);
-        return () => clearTimeout(timer);
-      }
+    const hash = window.location.hash;
+    if (hash === '#concierge-booking-form' || (paketParam && !hash)) {
+      document.getElementById('randevu-formu')?.scrollIntoView({ block: 'start' });
     }
   }, [paketParam]);
 
@@ -241,12 +226,13 @@ export default function BookingForm() {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [receipt, setReceipt] = useState<BookingReceipt | null>(null);
+  const retry = useRef<{ body: string; key: string } | null>(null);
   const receiptHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (isSuccess) receiptHeading.current?.focus();
-  }, [isSuccess]);
+    if (receipt) receiptHeading.current?.focus();
+  }, [receipt]);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Refs
@@ -398,40 +384,42 @@ export default function BookingForm() {
     setIsSubmitting(true);
     setSubmitError(null);
     try {
-      const res = await fetch('/api/contact', {
+      const payload = {
+        fullName,
+        phone,
+        email,
+        eventType,
+        selectedDate: selectedDate ? selectedDate.toISOString() : null,
+        formattedDate: selectedDate ? formatDisplayDate(selectedDate) : 'Tarih seçilmedi',
+        timeSlot,
+        guestCount,
+        notes,
+      };
+      const body = JSON.stringify(payload);
+      if (retry.current?.body !== body) {
+        retry.current = { body, key: crypto.randomUUID() };
+      }
+
+      const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': retry.current.key },
         body: JSON.stringify({
-          fullName,
-          phone,
-          email,
-          eventType,
-          selectedDate: selectedDate ? selectedDate.toISOString() : null,
-          formattedDate: selectedDate ? formatDisplayDate(selectedDate) : 'Tarih seçilmedi',
-          timeSlot,
-          guestCount,
-          notes,
+          ...payload,
           _hp_website: hpWebsite,
           _form_loaded_at: formLoadedAtRef.current,
         }),
       });
+      const result = await response.json().catch(() => null);
 
-      if (res.ok) {
-        setIsSuccess(true);
+      if (response.ok && result?.accepted === true && typeof result.id === 'string' &&
+          ['sent', 'pending', 'failed'].includes(result.notification)) {
+        setReceipt(result);
         setSelectedPackageBadge(null);
       } else {
-        const errorData = await res.json().catch(() => null);
-        const errorMsg =
-          errorData?.message ||
-          errorData?.error ||
-          'Talebiniz iletilemedi. Lütfen doğrudan 0538 296 90 79 numaramızdan bizi arayınız veya WhatsApp üzerinden iletiniz.';
-        setSubmitError(errorMsg);
+        setSubmitError(result?.error || 'Talebin kaydedildiğini doğrulayamadık. Tekrar deneyebilir veya bizi arayabilirsiniz.');
       }
-    } catch (err) {
-      console.error('Randevu formu iletilirken hata:', err);
-      setSubmitError(
-        'Bağlantı hatası nedeniyle talebiniz iletilemedi. Lütfen doğrudan 0538 296 90 79 numaramızdan bizi arayınız.'
-      );
+    } catch {
+      setSubmitError('Bağlantı kesildi ve talebin durumunu doğrulayamadık. Formu tekrar gönderebilirsiniz.');
     } finally {
       setIsSubmitting(false);
     }
@@ -455,7 +443,8 @@ export default function BookingForm() {
     setTouched({});
     setErrors({});
     setCurrentStep(1);
-    setIsSuccess(false);
+    setReceipt(null);
+    retry.current = null;
     setSubmitError(null);
 
     if (typeof window !== 'undefined' && window.history?.replaceState) {
@@ -481,7 +470,7 @@ export default function BookingForm() {
   );
 
   // SUCCESS STATE (On-Page Receipt Card)
-  if (isSuccess) {
+  if (receipt) {
     return (
       <div className={styles.successCard} id="booking-receipt-card">
         <header className={styles.successHeader}>
@@ -491,13 +480,23 @@ export default function BookingForm() {
           <h2 ref={receiptHeading} tabIndex={-1} className={styles.successTitle}>Talebiniz alındı</h2>
         </header>
         <p className={styles.successSubtitle}>
-          <strong>{fullName}</strong>, takvimi kontrol edip <strong>{phone}</strong> numaranızdan size ulaşacağız.
+          {receipt.notification === 'sent' ? (
+            <><strong>{fullName}</strong>, talebiniz kaydedildi ve işletmeye bildirildi.</>
+          ) : receipt.notification === 'pending' ? (
+            <>Talebiniz kaydedildi. İşletmeye gönderilen bildirimin durumu henüz kesinleşmedi.</>
+          ) : (
+            <>Talebiniz kaydedildi. E-posta bildirimi iletilemedi. Hızlı dönüş için bizi arayabilir veya WhatsApp’tan yazabilirsiniz.</>
+          )}
         </p>
 
         {/* Receipt Box */}
         <div className={styles.receiptBox}>
           <div className={styles.receiptTitle}>Kayıt Özeti</div>
           <dl className={styles.receiptGrid}>
+            <div>
+              <dt className={styles.receiptLabel}>Talep referansı</dt>
+              <dd className={styles.receiptValue} style={{ overflowWrap: 'anywhere' }}>{receipt.id}</dd>
+            </div>
             <div>
               <dt className={styles.receiptLabel}>Organizasyon Türü</dt>
               <dd className={styles.receiptValue}>{eventType}</dd>
@@ -603,6 +602,9 @@ export default function BookingForm() {
           );
         })}
       </ol>
+      <div className={styles.stepProgress} aria-hidden="true">
+        <span style={{ transform: `scaleX(${currentStep / BOOKING_STEPS.length})` }} />
+      </div>
       <h3 ref={stepHeading} tabIndex={-1} className={styles.stepHeading}>
         {activeStep.title}
       </h3>
@@ -947,13 +949,13 @@ export default function BookingForm() {
 
             {/* Davet Seansı Seçici (Kompakt ve Sade) */}
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>
+              <span className={styles.fieldLabel} id="booking-session-label">
                 <span>
                   Davet Seansı <span className={styles.reqStar}>*</span>
                 </span>
-              </label>
+              </span>
 
-              <div className={styles.segmentedControl}>
+              <div className={styles.segmentedControl} role="group" aria-labelledby="booking-session-label">
                 <button
                   type="button"
                   id="time-slot-gunduz"
@@ -963,8 +965,10 @@ export default function BookingForm() {
                   }`}
                   onClick={() => setTimeSlot('gunduz')}
                 >
-                  <Sun size={16} className={styles.segmentIconSun} />
-                  <span>Gündüz (12:00 – 16:00)</span>
+                  <Sun size={16} className={styles.segmentIconSun} aria-hidden="true" />
+                  <span className={styles.segmentText}>
+                    <span>Gündüz</span> <span className={styles.segmentHours}>12:00 – 16:00</span>
+                  </span>
                 </button>
 
                 <button
@@ -976,8 +980,10 @@ export default function BookingForm() {
                   }`}
                   onClick={() => setTimeSlot('aksam')}
                 >
-                  <Moon size={16} className={styles.segmentIconMoon} />
-                  <span>Akşam (19:00 – 23:00)</span>
+                  <Moon size={16} className={styles.segmentIconMoon} aria-hidden="true" />
+                  <span className={styles.segmentText}>
+                    <span>Akşam</span> <span className={styles.segmentHours}>19:00 – 23:00</span>
+                  </span>
                 </button>
               </div>
             </div>
@@ -1159,7 +1165,11 @@ export default function BookingForm() {
             <div className={styles.submitErrorAlert} role="alert" id="booking-submit-error">
               <AlertCircle size={20} className={styles.submitErrorIcon} />
               <div className={styles.submitErrorText}>
-                <strong>Talep Gönderilemedi:</strong> {submitError}
+                <p>{submitError}</p>
+                <div className={styles.submitErrorActions}>
+                  <a href="tel:+905382969079">0538 296 90 79</a>
+                  <a href="https://wa.me/905382969079" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                </div>
               </div>
             </div>
           )}
@@ -1194,21 +1204,11 @@ export default function BookingForm() {
               )}
             </button>
           </div>
-
-          <p
-            style={{
-              fontSize: '0.74rem',
-              color: 'var(--color-cashmere)',
-              textAlign: 'center',
-              marginTop: '0.85rem',
-              lineHeight: 1.45,
-            }}
-          >
-            <ShieldCheck size={13} style={{ display: 'inline', marginRight: '4px', verticalAlign: '-2px' }} />
-            Bilgileriniz yalnızca Köşk Düğün Salonu tarafından randevu planlaması amacıyla kullanılır.
-          </p>
         </form>
       )}
+      <Link href="/gizlilik" target="_blank" rel="noopener noreferrer" className={styles.privacyLink}>
+        Kişisel veri aydınlatma metni
+      </Link>
     </div>
   );
 }

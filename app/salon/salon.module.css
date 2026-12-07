@@ -333,3 +333,13 @@
   .mobileLinks a { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-size: .9rem; }
   .mobileLinks a:last-child { text-decoration: underline; text-underline-offset: .2em; }
 }
+.weddingLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .45rem;
+  margin-top: 1rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}

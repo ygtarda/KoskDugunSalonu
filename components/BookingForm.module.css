@@ -30,6 +30,8 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.formHeader { text-align: center; }
+
 .formTitle,
 .successTitle {
   margin: 0 0 .35rem;
@@ -102,58 +104,99 @@
    3-Step Progress Indicator
    ========================================================================== */
 .stepsList {
+  --step-dot: 2.4rem;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .3rem;
-  margin: 0 0 clamp(1.15rem, 3vw, 1.65rem);
-  padding: .3rem;
+  width: min(100%, 34rem);
+  --step-complete: #b45424;
+  margin: 0 auto .9rem;
+  padding: 0;
   list-style: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-subtle);
 }
 
 .stepItem {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  min-height: 44px;
-  padding: .25rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .35rem;
   color: var(--color-text-secondary);
-  font-size: .84rem;
+  font-size: .8rem;
   font-weight: 600;
+}
+
+.stepItem:not(:last-child)::before,
+.stepItem:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--step-dot) / 2);
+  left: calc(50% + var(--step-dot) / 2 + .35rem);
+  width: calc(100% - var(--step-dot) - .7rem);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-text-secondary);
+  opacity: .35;
+}
+
+.stepItem:not(:last-child)::after {
+  background: var(--step-complete);
+  opacity: 1;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .45s ease-out;
+}
+
+.stepItem[data-completed]::after {
+  transform: scaleX(1);
 }
 
 .stepBadge {
   display: grid;
   place-items: center;
-  flex: 0 0 22px;
-  height: 22px;
+  width: var(--step-dot);
+  height: var(--step-dot);
   border: 1px solid var(--color-border);
   border-radius: 50%;
-  font-size: .72rem;
+  background: var(--color-surface-subtle);
   font-variant-numeric: tabular-nums;
-}
-
-.stepItem[aria-current="step"] {
-  background: var(--color-action-bg);
-  color: var(--color-action-text);
+  transition: transform .35s ease-out;
 }
 
 .stepItem[aria-current="step"] .stepBadge {
-  border-color: currentColor;
+  background: var(--color-action-bg);
+  color: var(--color-action-text);
+  border-color: transparent;
+  transform: scale(1.06);
 }
 
-.stepItem[data-completed] {
-  background: var(--color-surface);
-  border-color: var(--color-border);
-  color: var(--color-text-primary);
+.stepItem[data-completed] .stepBadge {
+  background: var(--step-complete);
+  border-color: transparent;
+  color: #fff;
 }
 
-.stepItem[data-completed] .stepBadge { border-color: transparent; }
+.stepProgress {
+  overflow: hidden;
+  height: 2px;
+  margin-bottom: clamp(1.15rem, 3vw, 1.65rem);
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.stepProgress > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-action-bg), var(--color-text-secondary));
+  transform-origin: left;
+  transition: transform .5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepItem::after,
+  .stepBadge,
+  .stepProgress > span {
+    transition: none;
+  }
+}
 
 .visuallyHidden {
   position: absolute;
@@ -419,6 +462,7 @@
 }
 
 .dateTrigger {
+  position: relative;
   width: 100%;
   height: 50px;
   padding: 0 2.5rem 0 1rem;
@@ -891,6 +935,8 @@
 }
 
 .btnBack {
+  flex: 2 1 0;
+  min-width: 0;
   color: var(--color-text-primary);
   background: var(--color-surface);
 }
@@ -898,9 +944,9 @@
 
 .btnNext,
 .submitBtn {
-  flex: 1;
-  justify-content: space-between;
-  padding-inline: 1rem;
+  flex: 3 1 0;
+  min-width: 0;
+  padding-inline: .65rem;
   color: var(--color-bg);
   background: var(--color-text-primary);
   border-color: transparent;
@@ -1049,6 +1095,20 @@
   animation: fadeInAlert 0.3s ease forwards;
 }
 
+.submitErrorActions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+}
+
+.submitErrorActions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
 .submitErrorIcon {
   flex-shrink: 0;
   color: #DC3545;
@@ -1070,7 +1130,7 @@
    ========================================================================== */
 .segmentedControl {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   background: var(--color-surface-subtle, #F4F1EC);
   border: 1px solid var(--color-stone, #E8E4DF);
   border-radius: var(--radius-xs, 4px);
@@ -1083,8 +1143,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  height: 42px;
-  padding: 0 0.75rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: .4rem .3rem;
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-xs, 2px);
@@ -1093,8 +1154,18 @@
   font-weight: 500;
   color: var(--color-text-secondary, #524C48);
   cursor: pointer;
-  white-space: nowrap;
   transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.segmentText {
+  display: grid;
+  gap: .12rem;
+  line-height: 1.2;
+}
+
+.segmentHours {
+  white-space: nowrap;
+  font-size: .8rem;
 }
 
 .segmentBtn:hover:not(.segmentBtnActive) {
@@ -1157,8 +1228,7 @@
   }
 
   .contactFields { grid-template-columns: minmax(0, 1fr); }
-  .stepItem { gap: .25rem; font-size: .76rem; }
-  .stepBadge { flex-basis: 19px; height: 19px; }
+  .stepsList { --step-dot: 2rem; }
 
   .capacityTiers {
     grid-template-columns: 1fr;
@@ -1324,3 +1394,13 @@
 }
 
 
+.privacyLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  min-height: 44px;
+  color: var(--color-text-secondary);
+  font-size: .75rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}

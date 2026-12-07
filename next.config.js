@@ -5,6 +5,19 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 });
 
 const isGithubPages = process.env.GITHUB_PAGES === 'true';
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://images.unsplash.com",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "frame-src https://maps.google.com https://www.google.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join('; ');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -75,6 +88,18 @@ const nextConfig = {
       return [];
     }
     return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Content-Security-Policy-Report-Only', value: contentSecurityPolicy },
+          ...(process.env.ENABLE_HSTS === 'true'
+            ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }]
+            : []),
+        ],
+      },
       {
         source: '/images/:path*',
         headers: [

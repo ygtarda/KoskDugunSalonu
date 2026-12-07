@@ -1,0 +1,12 @@
+.count {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+}
+
+.count > span {
+  grid-area: 1 / 1;
+}
+
+.reserve {
+  opacity: 0;
+}

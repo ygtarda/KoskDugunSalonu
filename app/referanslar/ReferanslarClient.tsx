@@ -29,7 +29,7 @@ export default function ReferanslarClient() {
           </p>
           <div className={styles.ctaButtons}>
             <Link
-              href="/iletisim#concierge-booking-form"
+              href="/iletisim#randevu-formu"
               className="btn btn-primary"
               id="referanslar-cta-booking"
             >

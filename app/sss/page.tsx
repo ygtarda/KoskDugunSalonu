@@ -10,9 +10,8 @@ import { ArrowUpRight, CalendarCheck, HelpCircle, MessageSquare } from 'lucide-r
 import { buildPageMetadata } from '@/lib/og';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Sıkça Sorulan Sorular & Misafir Yorumları | Polatlı Köşk Düğün Salonu',
-  description:
-    'Polatlı Köşk Düğün Salonu kapasite, rezervasyon süreci, klima, park imkânı ve Google Haritalar yorumları.',
+  title: "Köşk Düğün Salonu Sıkça Sorulan Sorular",
+  description: "Kapasite, park, tarih, ziyaret ve yemekli düğün hakkında Köşk Düğün Salonu’na sık sorulan soruların yanıtları.",
   canonicalPath: '/sss',
   keywords: [
     'Polatlı düğün salonu yorumları',

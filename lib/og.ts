@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { siteUrl } from './venue-details';
 
 export interface OgConfig {
   title: string;
@@ -48,7 +49,7 @@ export function buildPageMetadata(params: BuildMetadataParams): Metadata {
   });
 
   return {
-    title: params.title,
+    title: { absolute: params.title },
     description: params.description,
     alternates: {
       canonical: params.canonicalPath,
@@ -57,7 +58,7 @@ export function buildPageMetadata(params: BuildMetadataParams): Metadata {
     openGraph: {
       type: params.ogType || 'website',
       locale: 'tr_TR',
-      url: `https://koskdugunsalonu.com${params.canonicalPath}`,
+      url: `${siteUrl}${params.canonicalPath}`,
       siteName: 'Köşk Düğün Salonu Polatlı',
       title: params.ogTitle,
       description: params.ogSubtitle,

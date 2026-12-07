@@ -5,9 +5,8 @@ import ReferanslarClient from './ReferanslarClient';
 import { buildPageMetadata } from '@/lib/og';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Misafir Yorumları & Çift Deneyimleri | Polatlı Köşk Düğün Salonu',
-  description:
-    'Polatlı Köşk Düğün Salonu’nun Google Haritalar profilindeki misafir yorumlarını inceleyin.',
+  title: "Misafir Yorumları ve Davetler · Köşk Polatlı",
+  description: "Köşk Düğün Salonu’ndaki davetleri inceleyin ve Polatlı’daki salonun Google Haritalar yorumlarına ulaşın.",
   canonicalPath: '/referanslar',
   keywords: [
     'Polatlı düğün salonu yorumları',

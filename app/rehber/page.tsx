@@ -1,3 +1,4 @@
+import { venueSchemaId } from '@/lib/venue-details';
 import ScrollRevealProvider from '@/components/ScrollRevealProvider';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -25,9 +26,8 @@ import styles from './rehber.module.css';
 import { buildPageMetadata } from '@/lib/og';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Düğün Rehberi & Uzman Tavsiyeleri | Polatlı Köşk Düğün Salonu',
-  description:
-    'Polatlı ve Ankara’da düğün salonu seçimi, 1.000 kişilik davet planlaması, masa düzeni, kolonsuz mekan avantajları, havalandırma ve seans tercihleri üzerine kapsamlı rehber.',
+  title: "Polatlı Düğün Planlama Rehberi · Köşk",
+  description: "Polatlı’da düğün salonu seçimi, keşif, seans ve teklif için dikkat edilecek adımları inceleyin.",
   canonicalPath: '/rehber',
   keywords: [
     'Polatlı düğün rehberi',
@@ -49,11 +49,7 @@ const blogSchema = {
   name: 'Köşk Düğün Salonu Polatlı Düğün Rehberi',
   description: 'Düğün salonu seçimi, oturma düzeni, seanslar ve davet organizasyon rehberleri.',
   url: 'https://koskdugunsalonu.com/rehber',
-  publisher: {
-    '@type': 'Organization',
-    name: 'Köşk Düğün Salonu',
-    url: 'https://koskdugunsalonu.com',
-  },
+  publisher: { '@id': venueSchemaId },
 };
 
 export default function RehberPage() {
@@ -560,7 +556,7 @@ export default function RehberPage() {
               <span style={{ fontSize: '0.88rem', color: 'var(--color-cashmere)', fontWeight: 500 }}>
                 Hangi seansı seçerseniz seçin, salonumuz yalnızca size özel tahsis edilir.
               </span>
-              <Link href="/iletisim#concierge-booking-form" className="btn btn-outline">
+              <Link href="/iletisim#randevu-formu" className="btn btn-outline">
                 <span>Seans Müsaitliği Sorgulayın</span>
               </Link>
             </div>

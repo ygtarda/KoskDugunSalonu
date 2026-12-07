@@ -82,7 +82,7 @@ export function swingStep(a: number, w: number, lineVel: number, dt: number, gai
   return [clamp(a + nw * dt, -0.6, 0.6), nw];
 }
 
-/** Index of the print nearest the centre for a line offset. */
+/** Index of the selected print for a line offset. */
 export function nearestAt(off: number, spacing: number, n: number): number {
   return clamp(Math.round(off / spacing), 0, Math.max(0, n - 1));
 }
@@ -243,7 +243,7 @@ const PL_CSS = [
   ".pl-root[data-drag='1']{cursor:grabbing}",
   ".pl-root:focus-visible{box-shadow:inset 0 0 0 2px var(--pl-ink)}",
   ".pl-string{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}",
-  ".pl-card{position:absolute;left:50%;top:0;width:var(--pl-cw);transform-origin:50% 0;will-change:transform;cursor:inherit}",
+  ".pl-card{position:absolute;left:var(--container-gutter,16px);top:0;width:var(--pl-cw);transform-origin:50% 0;will-change:transform;cursor:inherit}",
   ".pl-print{margin-top:10px;background:#fbfaf7;padding:10px 10px 0;box-shadow:0 1px 2px rgba(0,0,0,.12),0 18px 30px -16px rgba(0,0,0,.4);transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s ease}",
   ".pl-card[data-on='0'] .pl-print{transform:scale(.9);filter:saturate(.7) brightness(.96)}",
   ".pl-shot{position:relative;aspect-ratio:1;overflow:hidden;background:#d9d5cc}",
@@ -290,7 +290,7 @@ export default function PolaroidLineCarousel({
   const srcs = useSlideImages(slides);
   const [active, setActive] = React.useState(0);
   const [dragging, setDragging] = React.useState(false);
-  const [size, setSize] = React.useState({ w: 1200, h: 800, cw: cardWidth });
+  const [size, setSize] = React.useState({ w: 1200, h: 800, cw: cardWidth, inset: 16 });
   const rootRef = React.useRef(null as HTMLDivElement | null);
   const cards = React.useRef([] as (HTMLDivElement | null)[]);
   const sim = React.useRef({ off: 0, vel: 0, target: 0, a: [] as number[], w: [] as number[] });
@@ -314,11 +314,13 @@ export default function PolaroidLineCarousel({
     const ro = new ResizeObserver(() => {
       const r = root.getBoundingClientRect();
       const cw = Math.round(Math.max(150, Math.min(cardWidth, r.width * 0.42, r.height * 0.42)));
-      setSize({ w: r.width, h: r.height, cw });
+      const firstCard = cards.current[0];
+      const inset = firstCard ? parseFloat(window.getComputedStyle(firstCard).left) : 16;
+      setSize({ w: r.width, h: r.height, cw, inset });
     });
     ro.observe(root);
     return () => ro.disconnect();
-  }, [cardWidth]);
+  }, [cardWidth, n]);
 
   React.useEffect(() => {
     const root = rootRef.current;
@@ -374,7 +376,7 @@ export default function PolaroidLineCarousel({
       if (!visible) return;
       const dt = Math.min(0.033, (now - prev) / 1000);
       prev = now;
-      const { w, h, cw } = size;
+      const { w, h, cw, inset } = size;
       const y0 = opts.current.topOffset ?? Math.max(25, Math.min(50, h * 0.08));
       const d = drag.current;
       let lineVel: number;
@@ -388,10 +390,14 @@ export default function PolaroidLineCarousel({
       const o = opts.current;
       const g = reduce ? 0 : o.swing;
       const near = nearestAt(S.off, spacing, n);
+      // Start at the page gutter and approach the centred view during the first few steps.
+      const centeringRoom = Math.max(0, (w - cw) / 2 - inset);
+      const trackOffset = S.off - centeringRoom * clamp(S.off / (centeringRoom + spacing), 0, 1);
       for (let i = 0; i < n; i++) {
         const el = cards.current[i];
         if (!el) continue;
-        const x = w / 2 + i * spacing - S.off;
+        const left = i * spacing - trackOffset;
+        const x = inset + cw / 2 + left;
         if (x < -cw * 1.5 || x > w + cw * 1.5) {
           el.style.visibility = 'hidden';
           continue;
@@ -404,7 +410,7 @@ export default function PolaroidLineCarousel({
         S.a[i] = a;
         S.w[i] = av;
         const y = stringY(x, w, y0, o.sag) - 6;
-        el.style.transform = 'translate(' + (x - w / 2 - cw / 2).toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + a.toFixed(4) + 'rad)';
+        el.style.transform = 'translate(' + left.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + a.toFixed(4) + 'rad)';
         el.style.zIndex = String(i === near ? n + 1 : n - Math.abs(i - near));
       }
       if (near !== activeRef.current) {
@@ -522,7 +528,7 @@ export default function PolaroidLineCarousel({
       </svg>
       {slides.map((sl, i) => (
         <div key={i} className="pl-card" data-i={i} data-on={i === active ? '1' : '0'} ref={(el) => void (cards.current[i] = el)}
-          style={{ transform: `translate(${i * 108 - 50}%, ${ropeY + sag / 2 - 6}px)` }} aria-hidden={i === active ? undefined : true}>
+          style={{ transform: `translate(${i * 108}%, ${ropeY + sag / 2 - 6}px)` }} aria-hidden={i === active ? undefined : true}>
           <div className="pl-print">
             <div className="pl-shot">
               {srcs[i] ? (

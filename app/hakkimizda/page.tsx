@@ -1,3 +1,4 @@
+import { venueSchemaId } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -9,9 +10,8 @@ import Breadcrumb from '@/components/Breadcrumb';
 import { buildPageMetadata } from '@/lib/og';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Hakkımızda | Polatlı Köşk Düğün Salonu Hikayesi ve Felsefesi',
-  description:
-    'Polatlı’da 1.000 kişilik ferah kapalı düğün salonu vizyonuyla kurulan Köşk Düğün Salonu’nun hikayesi, hizmet ilkeleri ve misafir memnuniyeti odaklı organizasyon felsefesi.',
+  title: "Köşk Düğün Salonu Hakkında · Polatlı",
+  description: "Köşk Düğün Salonu’nu ve Polatlı’daki salonumuzu tanıyın. Davet planlaması ve salon ziyareti hakkında bilgi alın.",
   canonicalPath: '/hakkimizda',
   keywords: [
     'Köşk Düğün Salonu hakkında',
@@ -30,19 +30,7 @@ const aboutPageSchema = {
   name: 'Köşk Düğün Salonu Hakkında',
   description: 'Polatlı Köşk Düğün Salonu kurumsal hikayesi, hizmet felsefesi ve salon standartları.',
   url: 'https://koskdugunsalonu.com/hakkimizda',
-  mainEntity: {
-    '@type': 'LocalBusiness',
-    name: 'Köşk Düğün Salonu',
-    url: 'https://koskdugunsalonu.com',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Gülveren, Kutluhan Sk. No: 2/2',
-      addressLocality: 'Polatlı',
-      addressRegion: 'Ankara',
-      postalCode: '06960',
-      addressCountry: 'TR',
-    },
-  },
+  mainEntity: { '@id': venueSchemaId },
 };
 
 export default function HakkimizdaPage() {

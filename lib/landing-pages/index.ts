@@ -21,22 +21,15 @@ export function getLandingPage(slug: string): LandingPageData | undefined {
   return landingPages.find((p) => p.slug === slug);
 }
 
-export function getLandingSummary(page: LandingPageData) {
-  const title = page.h1.split(':', 1)[0];
-  const event = page.slug === 'polatli-mezuniyet-balosu-mekani' ? 'mezuniyet balosu' : page.serviceName;
-  const description = `Polatlı’da ${event} için mekân arıyorsanız Köşk Düğün Salonu’nun 1.000 kişilik, kolonsuz kapalı salonunu inceleyin. Tarih ve davet detayları için salonla iletişime geçin.`;
-  return { title, description };
-}
-
 export function buildLandingMetadata(page: LandingPageData): Metadata {
-  const { title, description } = getLandingSummary(page);
+  const brand = page.serviceAnchor === 'dugun' ? 'Köşk Düğün Salonu' : 'Köşk';
   return buildPageMetadata({
-    title,
-    description,
+    title: `${page.title} · ${brand}`,
+    description: page.description,
     canonicalPath: `/${page.slug}`,
-    keywords: [page.keyword],
-    ogTitle: title,
-    ogSubtitle: 'Köşk Düğün Salonu · Polatlı, Ankara',
-    ogTag: 'Salon bilgileri',
+    ogTitle: page.title,
+    ogSubtitle: page.description,
+    ogTag: 'Köşk Düğün Salonu',
   });
+
 }

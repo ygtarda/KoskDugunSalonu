@@ -4,8 +4,9 @@ import { Home, Phone, ArrowRight, MessageCircle, ChevronRight, HelpCircle } from
 import styles from './not-found.module.css';
 
 export const metadata: Metadata = {
-  title: '404 - Sayfa Bulunamadı | Köşk Düğün Salonu',
-  description: 'Aradığınız sayfa bulunamadı ya da taşınmış olabilir.',
+  title: { absolute: "Sayfa Bulunamadı · Köşk" },
+  description: "Aradığınız sayfa bulunamadı. Köşk Düğün Salonu’nun ana sayfasına, galerisine veya iletişim bölümüne dönün.",
+  alternates: { canonical: null },
   robots: {
     index: false,
     follow: false,

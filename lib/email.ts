@@ -7,6 +7,7 @@ export interface EmailSendOptions {
   replyTo?: string;
   subject: string;
   html: string;
+  idempotencyKey?: string;
 }
 
 export interface EmailSendResult {
@@ -21,7 +22,7 @@ export interface EmailSendResult {
  * 1. Resend API (if RESEND_API_KEY is present)
  * 2. SendGrid API (if SENDGRID_API_KEY is present)
  * 3. SMTP / Mailpit (if SMTP_HOST is present)
- * 4. Simulation mode (logs to console)
+ * A missing provider is reported as a delivery failure.
  */
 export async function sendNotificationEmail(options: EmailSendOptions): Promise<EmailSendResult> {
   const receiverEmail = options.to || process.env.CONTACT_RECEIVER_EMAIL || 'iletisim@koskdugunsalonu.com';
@@ -48,8 +49,10 @@ export async function sendNotificationEmail(options: EmailSendOptions): Promise<
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+          ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
           'Content-Type': 'application/json',
         },
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({
           from: senderEmail,
           to: [receiverEmail],
@@ -62,7 +65,7 @@ export async function sendNotificationEmail(options: EmailSendOptions): Promise<
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data?.message || `Resend error HTTP ${res.status}`);
+        throw new Error(`Resend HTTP ${res.status}`);
       }
 
       return {
@@ -71,7 +74,7 @@ export async function sendNotificationEmail(options: EmailSendOptions): Promise<
         messageId: data.id,
       };
     } catch (err: any) {
-      console.error('[Email Service] Resend dispatch failed:', err);
+      console.error('[Email Service] Resend dispatch failed');
       // Fall through to SMTP if configured, else return failure
       if (!process.env.SMTP_HOST) {
         return {
@@ -104,6 +107,7 @@ export async function sendNotificationEmail(options: EmailSendOptions): Promise<
           'Authorization': `Bearer ${process.env.SENDGRID_API_KEY}`,
           'Content-Type': 'application/json',
         },
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({
           personalizations: [
             {
@@ -124,8 +128,7 @@ export async function sendNotificationEmail(options: EmailSendOptions): Promise<
       });
 
       if (!res.ok) {
-        const errorText = await res.text();
-        throw new Error(`SendGrid HTTP ${res.status}: ${errorText}`);
+        throw new Error(`SendGrid HTTP ${res.status}`);
       }
 
       return {
@@ -133,7 +136,7 @@ export async function sendNotificationEmail(options: EmailSendOptions): Promise<
         provider: 'sendgrid',
       };
     } catch (err: any) {
-      console.error('[Email Service] SendGrid dispatch failed:', err);
+      console.error('[Email Service] SendGrid dispatch failed');
       if (!process.env.SMTP_HOST) {
         return {
           success: false,
@@ -156,6 +159,9 @@ export async function sendNotificationEmail(options: EmailSendOptions): Promise<
         host: smtpHost,
         port: smtpPort,
         secure: smtpPort === 465,
+        connectionTimeout: 5000,
+        greetingTimeout: 5000,
+        socketTimeout: 8000,
         ...(smtpUser && smtpPass
           ? {
               auth: {
@@ -187,13 +193,17 @@ export async function sendNotificationEmail(options: EmailSendOptions): Promise<
         attachments,
       });
 
+      if (!info.accepted.length) {
+        return { success: false, provider: 'smtp', error: 'SMTP alıcıyı kabul etmedi' };
+      }
+
       return {
         success: true,
         provider: 'smtp',
         messageId: info.messageId,
       };
     } catch (err: any) {
-      console.error('[Email Service] SMTP dispatch failed:', err);
+      console.error('[Email Service] SMTP dispatch failed');
       return {
         success: false,
         provider: 'smtp',
@@ -202,10 +212,5 @@ export async function sendNotificationEmail(options: EmailSendOptions): Promise<
     }
   }
 
-  // 4. Fallback simulation (dev preview)
-  console.log('[Email Service] No active email provider configured. Simulating delivery.');
-  return {
-    success: true,
-    provider: 'none',
-  };
+  return { success: false, provider: 'none', error: 'E-posta sağlayıcısı yapılandırılmadı' };
 }

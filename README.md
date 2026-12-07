@@ -55,12 +55,17 @@ npm start
 
 `/iletisim#randevu-formu` üzerindeki form iletişim, davet ve onay adımlarından oluşur. Form, talebi `POST /api/contact` ile Next.js sunucusuna gönderir. Sunucu alanları doğrular, istek sıklığını sınırlar ve yapılandırılan e-posta sağlayıcısı üzerinden teslimatı dener. Hizmetler sayfasından gelen `paket` parametresi davet türünü önceden seçer.
 
-[`.env.example`](.env.example), alıcı için `CONTACT_RECEIVER_EMAIL`, gönderici için `EMAIL_FROM` ve Resend, SendGrid veya SMTP ayarlarını gösterir. Yerel posta yakalama için örnek SMTP adresi `localhost:1025` olarak verilir.
+Başvurular için sunucuda `DATABASE_URL` tanımlayın ve hedef PostgreSQL veritabanında [`db/001_contact_submissions.sql`](db/001_contact_submissions.sql) dosyasını uygulayın. Bağlantıyı tablo sahibi veya gerekli asgari yetkilere sahip güvenilir bir sunucu rolüyle kurun. Tarayıcıya veya `NEXT_PUBLIC_*` değişkenlerine bağlantı bilgisi koymayın. Başvuru tablosunun doğrudan halka açık okuma politikası yoktur.
+
+[`.env.example`](.env.example), alıcı için `CONTACT_RECEIVER_EMAIL`, gönderici için `EMAIL_FROM` ve Resend, SendGrid veya SMTP ayarlarını gösterir. Yerel posta yakalama için örnek SMTP adresi `localhost:1025` olarak verilir. E-posta sağlayıcısından bağımsız bir HTTPS uyarı uç noktası için `CONTACT_ALERT_WEBHOOK_URL` ekleyin. Uyarı yalnızca teknik olay ve takip referansı taşır. Uyarı yapılandırılmadığında veya hata verdiğinde sonuç veri tabanına ve sunucu loguna kaydedilir.
+
+Kayıt tamamlandığında form takip referansı gösterir. Aynı gönderim anahtarı tekrarlandığında mevcut kayıt kullanılır. Bildirim başarısızlığı, talebi silmez. İşletme, başarısız bildirimleri ve uzun süre beklemede kalan kayıtları yetkili veri tabanı erişimiyle takip etmelidir. Önceki JSON dosyasından otomatik aktarım yapılmaz.
 
 ### Dağıtım
 
 - **Next.js sunucusu.** `npm run build` ve `npm start` ile sunulur. Randevu API’si bu ortamda çalışır ve e-posta teslimatı sağlayıcı yapılandırmasına bağlıdır.
 - **GitHub Pages.** [Dağıtım iş akışı](.github/workflows/deploy.yml), `GITHUB_PAGES=true` ile `out/` dizinine statik çıktı alır ve varlık yollarını [düzeltme betiğiyle](scripts/gh-pages-fix.js) günceller. Statik barındırma `POST /api/contact` çalıştırmadığı için formdan e-posta teslimatı için ayrı bir sunucu dağıtımı gerekir.
+- **Canlı alan adı.** HTTPS ve ana alan adı doğrulanınca sunucu ortamında `ENABLE_HSTS=true` kullanılabilir. GitHub Pages bir demo olarak kalırsa kopya içeriğin dizine alınmasını engellemek veya demoyu kaldırmak için ayrı yayın kararı gerekir.
 
 ### Davet açılış rotaları
 

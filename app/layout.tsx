@@ -16,6 +16,7 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingContactBar from '@/components/FloatingContactBar';
+import { siteUrl, venueLocationUrl, venueName, venuePostalAddress, venueSchemaId, venueTelephone } from '@/lib/venue-details';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -39,14 +40,16 @@ const cinzel = Cinzel({
   display: 'swap',
 });
 
+const homeTitle = "Köşk Düğün Salonu · Polatlı, Ankara";
+const homeDescription = "Ankara Polatlı’da 1.000 kişilik kolonsuz kapalı salonu keşfedin. Düğün, nişan ve diğer davetler için Köşk’e ulaşın.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://koskdugunsalonu.com'),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: 'Köşk Düğün Salonu Polatlı | 1.000 Kişilik Kapalı Düğün Salonu',
+    default: homeTitle,
     template: '%s | Köşk Düğün Salonu Polatlı',
   },
-  description:
-    'Polatlı Ankara’da 1.000 kişilik ferah kapalı düğün salonu, yüksek tavanı, klimaları ve açılabilir pencereleri ve rahat salon düzeniyle Köşk Düğün Salonu.',
+  description: homeDescription,
   alternates: {
     canonical: '/',
   },
@@ -64,11 +67,10 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'tr_TR',
-    url: 'https://koskdugunsalonu.com',
+    url: `${siteUrl}/`,
     siteName: 'Köşk Düğün Salonu Polatlı',
-    title: 'Köşk Düğün Salonu Polatlı | 1.000 Kişilik Kapalı Düğün Salonu',
-    description:
-      '1.000 kişilik ferah salonu, yüksek tavanı, rahat park imkânı ve güler yüzlü ekibiyle Polatlı’nın en ferah düğün salonlarından biri.',
+    title: homeTitle,
+    description: homeDescription,
     images: [
       {
         url: '/api/og?title=K%C3%B6%C5%9Fk%20D%C3%BC%C4%9F%C3%BCn%20Salonu&subtitle=Polatl%C4%B1%20Ankara%27da%201.000%20Ki%C5%9Filik%20Kapal%C4%B1%20D%C3%BC%C4%9F%C3%BCn%20Salonu&tag=ANKARA%20%C2%B7%20POLATLI',
@@ -80,8 +82,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Köşk Düğün Salonu Polatlı | 1.000 Kişilik Kapalı Düğün Salonu',
-    description: 'Polatlı Ankara’da 1.000 kişilik ferah kapalı düğün salonu ve davet merkezi.',
+    title: homeTitle,
+    description: homeDescription,
     images: [
       '/api/og?title=K%C3%B6%C5%9Fk%20D%C3%BC%C4%9F%C3%BCn%20Salonu&subtitle=Polatl%C4%B1%20Ankara%27da%201.000%20Ki%C5%9Filik%20Kapal%C4%B1%20D%C3%BC%C4%9F%C3%BCn%20Salonu&tag=ANKARA%20%C2%B7%20POLATLI',
     ],
@@ -110,48 +112,18 @@ export const metadata: Metadata = {
 const localBusinessSchema = {
   '@context': 'https://schema.org',
   '@type': ['EventVenue', 'LocalBusiness'],
-  '@id': 'https://koskdugunsalonu.com/#venue',
-  name: 'Köşk Düğün Salonu Polatlı',
-  alternateName: 'Köşk Düğün ve Davet Salonu',
-  description:
-    'Ankara Polatlı’da 800 – 1.000 kişi kapasiteli, kolonsuz, yüksek tavanlı, geniş dans pistine sahip tam donanımlı kapalı düğün ve davet salonu.',
-  url: 'https://koskdugunsalonu.com',
-  telephone: '+905382969079',
-  sameAs: ['https://share.google/Ut9Fd72yIZ5c9Tg4P'],
-  priceRange: '₺₺',
+  '@id': venueSchemaId,
+  name: venueName,
+  description: homeDescription,
+  url: `${siteUrl}/`,
+  telephone: venueTelephone,
+  hasMap: venueLocationUrl,
+  logo: `${siteUrl}/kosk_logo.jpg`,
   image: [
-    'https://koskdugunsalonu.com/images/polatli-kapali-dugun-salonu-ana-salon.webp',
-    'https://koskdugunsalonu.com/images/polatli-dugun-salonu-sahne-ve-isik.webp',
+    `${siteUrl}/images/polatli-kapali-dugun-salonu-ana-salon.webp`,
+    `${siteUrl}/images/polatli-dugun-salonu-sahne-ve-isik.webp`,
   ],
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Gülveren, Kutluhan Sk. No: 2/2',
-    addressLocality: 'Polatlı',
-    addressRegion: 'Ankara',
-    postalCode: '06960',
-    addressCountry: 'TR',
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: 39.5841,
-    longitude: 32.1448,
-  },
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: [
-        'Monday',
-        'Tuesday',
-        'Wednesday',
-        'Thursday',
-        'Friday',
-        'Saturday',
-        'Sunday',
-      ],
-      opens: '09:00',
-      closes: '23:30',
-    },
-  ],
+  address: { '@type': 'PostalAddress', ...venuePostalAddress },
   maximumAttendeeCapacity: 1000,
   amenityFeature: [
     {

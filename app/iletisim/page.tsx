@@ -3,16 +3,15 @@ import { Suspense } from 'react';
 import BookingForm from '@/components/BookingForm';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 import Breadcrumb from '@/components/Breadcrumb';
-import { MapPin, Phone, Clock, Navigation } from 'lucide-react';
+import { ArrowUpRight, MapPin, Phone, Navigation } from 'lucide-react';
 import styles from './page.module.css';
 
-import { venueAddress, venueParking } from '@/lib/venue-details';
+import { venueAddress, venueDirectionsUrl, venueLocationUrl, venueParking, venueSchemaId } from '@/lib/venue-details';
 import { buildPageMetadata } from '@/lib/og';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'İletişim & Fiyat Teklifi | Polatlı Köşk Düğün Salonu',
-  description:
-    'Polatlı Köşk Düğün Salonu iletişim bilgileri, adres ve harita konumu, telefon numarası ve düğün organizasyonu teklif formu. Gülveren, Kutluhan Sk. No: 2/2, Polatlı / Ankara.',
+  title: "İletişim ve Teklif · Köşk Düğün Salonu Polatlı",
+  description: "Köşk Düğün Salonu Polatlı adresi, telefon ve WhatsApp bilgileri. Müsait tarih sorun, teklif alın veya keşif talebi oluşturun.",
   canonicalPath: '/iletisim',
   keywords: [
     'Polatlı düğün salonu iletişim',
@@ -26,33 +25,13 @@ export const metadata: Metadata = buildPageMetadata({
   ogTag: 'TARİH VE FİYAT TEKLİFİ',
 });
 
-const MAPS_URL =
-  'https://maps.google.com/?q=Polatl%C4%B1+K%C3%B6%C5%9Fk+d%C3%BC%C4%9F%C3%BCn+salonu,+G%C3%BClveren,+Kutluhan+Sk.+2/2,+06960+Polatl%C4%B1/Ankara';
-
 const contactSchema = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
   name: 'Köşk Düğün Salonu İletişim',
   description: 'Köşk Düğün Salonu Polatlı adres, telefon ve randevu sayfası.',
   url: 'https://koskdugunsalonu.com/iletisim',
-  mainEntity: {
-    '@type': 'LocalBusiness',
-    name: 'Köşk Düğün Salonu',
-    telephone: '+905382969079',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Gülveren, Kutluhan Sk. No: 2/2',
-      addressLocality: 'Polatlı',
-      addressRegion: 'Ankara',
-      postalCode: '06960',
-      addressCountry: 'TR',
-    },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: 39.5841,
-      longitude: 32.1448,
-    },
-  },
+  mainEntity: { '@id': venueSchemaId },
 };
 
 export default function IletisimPage() {
@@ -77,7 +56,7 @@ export default function IletisimPage() {
             <h1 className={styles.heroTitle}>İletişim ve Keşif Randevusu</h1>
             <p className={styles.heroSubtitle}>
               Özel davetiniz için salon takvimimizin müsaitliğini öğrenebilir,
-              şeffaf menü teklifi alabilir veya salonumuzu yerinde ziyaret edebilirsiniz.
+              davetiniz için teklif alabilir veya salonumuzu yerinde ziyaret edebilirsiniz.
             </p>
             <p className={`${styles.heroSubtitle} ${styles.mobileHeroSubtitle}`}>
               Müsait tarihleri sorun, teklif alın veya salonu yerinde görün.
@@ -96,7 +75,7 @@ export default function IletisimPage() {
               <div className={styles.infoCardHeader}>
                 <h2 className={styles.infoCardTitle}>Doğrudan İletişim Kanalları</h2>
                 <p className={styles.infoCardSubtitle}>
-                  Etkinlik danışmanlarımız haftanın her günü salon takvimi ve bütçe planlaması için hizmetinizdedir.
+                  Salon takvimi, keşif ziyareti ve teklif için bize ulaşın.
                 </p>
               </div>
 
@@ -134,19 +113,25 @@ export default function IletisimPage() {
                   </div>
                 </a>
 
-                {/* Adres */}
-                <div className={`${styles.channelItem} ${styles.desktopAddress}`}>
+                <a href={venueLocationUrl} target="_blank" rel="noopener noreferrer"
+                  className={`${styles.channelItem} ${styles.locationChannel}`} id="contact-location-link"
+                  aria-label={`Salon adresini Google Haritalar’da aç: ${venueAddress}`}>
                   <div className={styles.channelIcon}>
-                    <MapPin size={19} />
+                    <MapPin size={19} aria-hidden="true" />
                   </div>
                   <div className={styles.channelDetails}>
                     <span className={styles.channelLabel}>Salon Adresi</span>
                     <span className={styles.channelValue}>{venueAddress}</span>
                     <span className={styles.channelHint}>{venueParking}</span>
                   </div>
-                </div>
+                  <ArrowUpRight className={styles.locationArrow} size={17} aria-hidden="true" />
+                </a>
 
-
+                <a href={venueDirectionsUrl} target="_blank" rel="noopener noreferrer"
+                  className={`${styles.channelItem} ${styles.mobileDirections}`} id="contact-mobile-directions-link">
+                  <div className={styles.channelIcon}><Navigation size={19} aria-hidden="true" /></div>
+                  <span className={styles.compactLabel}>Yol tarifi</span>
+                </a>
               </div>
             </div>
 
@@ -170,14 +155,14 @@ export default function IletisimPage() {
                 <p className={styles.compactParking}>{venueParking}</p>
               </div>
               <a
-                href={MAPS_URL}
+                href={venueDirectionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.mapExternalLink}
                 id="contact-map-external-link"
               >
                 <Navigation size={14} />
-                <span>Google Haritalar'da Aç</span>
+                <span>Google Haritalar’da yol tarifi</span>
               </a>
             </div>
 

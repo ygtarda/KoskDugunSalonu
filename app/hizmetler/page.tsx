@@ -1,9 +1,11 @@
+import { venueSchemaId } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import Breadcrumb from '@/components/Breadcrumb';
 import { buildPageMetadata } from '@/lib/og';
+import { landingPages } from '@/lib/landing-pages';
 import weddingPhoto from '@/public/images/venue/kosk-ilk-dans-sis-bulutu.webp';
 import hennaPhoto from '@/public/images/venue/kosk-sahne-mor-isik-gosterisi.webp';
 import engagementPhoto from '@/public/images/venue/kosk-nisan-soz-ozel-konsept-aynasi.webp';
@@ -14,9 +16,8 @@ import ServiceSelector from './ServiceSelector';
 import styles from './hizmetler.module.css';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Davetler ve Organizasyon Hizmetleri',
-  description:
-    'Polatlı Köşk Düğün Salonu’nda düğün, kına, nişan, sünnet, mezuniyet ve kurumsal davet seçeneklerini inceleyin. Davetinizin tarih ve teklif bilgilerini sorun.',
+  title: "Düğün ve Davet Hizmetleri · Köşk Polatlı",
+  description: "Polatlı’da düğün, kına, nişan, sünnet, mezuniyet ve kurumsal davetleri inceleyin. Tarih ve teklif isteyin.",
   canonicalPath: '/hizmetler',
   keywords: ['Polatlı düğün salonu', 'Polatlı kına gecesi', 'Polatlı nişan salonu', 'Polatlı davet salonu'],
   ogTitle: 'Davetler ve Organizasyon Hizmetleri',
@@ -79,7 +80,10 @@ const services = [
     description: 'Yemekli toplantılar ve gala davetleri için salon düzenini etkinliğinizin akışına ve katılımcı sayısına göre planlayın.',
     topics: ['Projeksiyon, ses ve sahne altyapısı', 'Konuşmacı ve oturma düzeni', 'Yemekli ve kokteyl seçenekleri'],
   },
-];
+].map((service) => ({
+  ...service,
+  landing: landingPages.find((page) => page.serviceAnchor === service.id),
+}));
 
 const servicesSchema = {
   '@context': 'https://schema.org',
@@ -93,7 +97,7 @@ const servicesSchema = {
       name: title,
       description,
       url: `https://koskdugunsalonu.com/hizmetler#${id}`,
-      provider: { '@id': 'https://koskdugunsalonu.com/#venue' },
+      provider: { '@id': venueSchemaId },
     },
   })),
 };
@@ -123,12 +127,17 @@ export default function HizmetlerPage() {
               <div className={styles.copy}>
                 <h2>{service.title}</h2>
                 <p>{service.description}</p>
-                <Link href={`/iletisim?paket=${service.id}#concierge-booking-form`} className={`btn-enquiry ${styles.offer}`}>
+                <Link href={`/iletisim?paket=${service.id}#randevu-formu`} className={`btn-enquiry ${styles.offer}`}>
                   Bu davet için teklif iste <ArrowUpRight size={18} aria-hidden="true" />
                 </Link>
                 <details className={`animated-disclosure ${styles.details}`}>
                   <summary>Planlanabilecek ayrıntılar <ChevronDown size={17} aria-hidden="true" /></summary>
                   <ul>{service.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
+                  {service.landing && (
+                    <Link href={`/${service.landing.slug}`} className={styles.detailLink}>
+                      {service.landing.title} <ArrowUpRight size={16} aria-hidden="true" />
+                    </Link>
+                  )}
                 </details>
               </div>
             </>

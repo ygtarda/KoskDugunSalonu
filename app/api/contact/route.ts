@@ -1,20 +1,11 @@
 import { getBookingNameError } from '@/lib/booking-name';
 import { NextResponse } from 'next/server';
 import { sendNotificationEmail } from '@/lib/email';
-import { saveSubmission, getAllSubmissions, updateSubmissionEmailStatus } from '@/lib/submissions';
+import { claimSubmissionEmail, saveSubmission, updateSubmissionAlertStatus, updateSubmissionEmailStatus } from '@/lib/submissions';
+import { alertContactDeliveryFailure } from '@/lib/contact-alert';
+import { ContactBodyError, readContactBody } from '@/lib/contact-request';
+import { bookingEventTypes, type BookingPayload, type BookingReceipt } from '@/lib/contact-contract';
 import { checkRateLimit, evaluateSpamSignals, sanitizeString } from '@/lib/spam-protection';
-
-interface BookingSubmissionPayload {
-  fullName: string;
-  phone: string;
-  email?: string;
-  eventType: string;
-  selectedDate?: string | null;
-  formattedDate?: string;
-  timeSlot: 'aksam' | 'gunduz';
-  guestCount: number;
-  notes?: string;
-}
 
 function escapeHtml(value: string): string {
   return value
@@ -32,7 +23,7 @@ function detailRow(label: string, value: string): string {
   </tr>`;
 }
 
-function generateBookingEmailHtml(data: BookingSubmissionPayload, isPreview = false): string {
+function generateBookingEmailHtml(data: BookingPayload, isPreview = false): string {
   const isAksam = data.timeSlot === 'aksam';
   const timeSlotTitle = isAksam ? 'Akşam Seansı' : 'Gündüz Seansı';
   const timeSlotHours = isAksam ? '19:00 – 23:00' : '12:00 – 16:00';
@@ -180,20 +171,15 @@ function getClientIp(request: Request): string {
   return '127.0.0.1';
 }
 
-// GET: Önizleme veya kayıtlı başvuruları listeleme
+// Geliştirme ortamında şablon önizlemesi
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
 
-  // Veritabanı / Başvuru kayıtlarını listeleme (Doğrulama ve yönetim)
-  if (searchParams.get('action') === 'submissions') {
-    const list = await getAllSubmissions();
-    return NextResponse.json({
-      total: list.length,
-      submissions: list,
-    });
+  if (process.env.NODE_ENV !== 'development' || searchParams.has('action')) {
+    return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
 
-  const sampleData: BookingSubmissionPayload = {
+  const sampleData: BookingPayload = {
     fullName: searchParams.get('ad') || 'Selin & Emre Yılmaz',
     phone: searchParams.get('tel') || '0532 000 00 00',
     email: searchParams.get('email') || 'selin.yilmaz@example.com',
@@ -203,165 +189,143 @@ export async function GET(request: Request) {
     guestCount: Number(searchParams.get('kisi')) || 800,
     notes:
       searchParams.get('not') ||
-      'Yemekli menü seçenekleri (kavurma / tavuk) ve orkestra sahne yerleşimi hakkında görüşmek istiyoruz.',
+      'Yemekli düğün seçeneğini ve sahne yerleşimini görüşmek istiyoruz.',
   };
 
   const html = generateBookingEmailHtml(sampleData, true);
   return new NextResponse(html, {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex',
     },
   });
 }
 
-// POST: Form gönderimi, spam denetimi, kalıcı kayıt ve e-posta gönderimi
-export async function POST(request: Request) {
-  try {
-    const clientIp = getClientIp(request);
-    const userAgent = request.headers.get('user-agent') || 'Bilinmiyor';
-
-    // 1. IP Tabanlı İstek Hız Sınırı (Rate Limiting: 10 dk içinde en fazla 6 istek)
-    const rateLimit = checkRateLimit(clientIp);
-    if (!rateLimit.allowed) {
-      return NextResponse.json(
-        {
-          error: 'Çok fazla form gönderimi yapıldı. Lütfen biraz bekleyip tekrar deneyin veya doğrudan 0538 296 90 79 numaramızdan bize ulaşın.',
-          code: 'RATE_LIMITED',
-        },
-        { status: 429 }
-      );
-    }
-
-    const rawBody = await request.json();
-
-    // 2. Girdi Temizleme (Sanitization - XSS & Script Injection Önleme)
-    const sanitizedFullName = sanitizeString(rawBody.fullName);
-    const sanitizedPhone = sanitizeString(rawBody.phone);
-    const sanitizedEmail = sanitizeString(rawBody.email);
-    const sanitizedEventType = sanitizeString(rawBody.eventType);
-    const sanitizedNotes = sanitizeString(rawBody.notes);
-    const timeSlot: 'aksam' | 'gunduz' = rawBody.timeSlot === 'gunduz' ? 'gunduz' : 'aksam';
-    const guestCount = Math.max(100, Math.min(1000, Number(rawBody.guestCount) || 600));
-    const formattedDate = sanitizeString(rawBody.formattedDate) || 'Tarih seçilmedi';
-    const selectedDate = rawBody.selectedDate || null;
-
-    // 3. Akıllı Bot & Spam Analizi (Honeypot + Zaman Kilidi + Script Koruması)
-    const spamCheck = evaluateSpamSignals({
-      _hp_website: rawBody._hp_website,
-      _form_loaded_at: rawBody._form_loaded_at,
-      fullName: rawBody.fullName,
-      phone: rawBody.phone,
-      notes: rawBody.notes,
-    });
-
-    if (spamCheck.isSpam) {
-      console.warn(`🛡️ [Spam Bot Engellendi] IP: ${clientIp}, Neden: ${spamCheck.reason}`);
-      // Bot kaydını sisteme güvenle 'spam_blocked' olarak kaydet
-      await saveSubmission({
-        fullName: sanitizedFullName || 'Bot Submission',
-        phone: sanitizedPhone || 'N/A',
-        email: sanitizedEmail || null,
-        eventType: sanitizedEventType || 'Spam',
-        selectedDate,
-        formattedDate,
-        timeSlot,
-        guestCount,
-        notes: sanitizedNotes,
-        ip: clientIp,
-        userAgent,
-        emailStatus: 'spam_blocked',
-        emailProvider: 'none',
-        isSpam: true,
-        spamReason: spamCheck.reason,
-      });
-
-      // Botun filtrelemeyi fark edip algoritma değiştirmemesi için 200 dön (Sessiz Savunma)
-      return NextResponse.json({
-        success: true,
-        message: 'Talebiniz başarıyla alındı.',
-        isBotFiltered: true,
-      });
-    }
-
-    // 4. Zorunlu Alan Doğrulaması
-    if (!sanitizedFullName || !sanitizedPhone || !sanitizedEventType) {
-      return NextResponse.json(
-        { error: 'Zorunlu alanlar eksik (Ad Soyad, Telefon veya Organizasyon Türü).' },
-        { status: 400 }
-      );
-    }
-
-    const nameError = getBookingNameError(typeof rawBody.fullName === 'string' ? rawBody.fullName : '');
-    if (nameError) return NextResponse.json({ error: nameError }, { status: 400 });
-
-    const payloadData: BookingSubmissionPayload = {
-      fullName: sanitizedFullName,
-      phone: sanitizedPhone,
-      email: sanitizedEmail,
-      eventType: sanitizedEventType,
-      selectedDate,
-      formattedDate,
-      timeSlot,
-      guestCount,
-      notes: sanitizedNotes,
-    };
-
-    // 5. Veritabanına / JSON Depolamaya Kaydet (Lead Asla Kaybolmaz)
-    const savedRecord = await saveSubmission({
-      fullName: sanitizedFullName,
-      phone: sanitizedPhone,
-      email: sanitizedEmail || null,
-      eventType: sanitizedEventType,
-      selectedDate,
-      formattedDate,
-      timeSlot,
-      guestCount,
-      notes: sanitizedNotes,
-      ip: clientIp,
-      userAgent,
-      emailStatus: 'simulated',
-      emailProvider: 'none',
-      isSpam: false,
-      spamReason: null,
-    });
-
-    // 6. E-posta Gönderimi (Resend / SendGrid / SMTP / Mailpit)
-    const isAksam = timeSlot === 'aksam';
-    const seansMetin = isAksam ? 'Akşam (19:00-23:00)' : 'Gündüz (12:00-16:00)';
-    const subject = `🔔 Yeni Talep: ${sanitizedFullName} — ${sanitizedEventType} (${formattedDate} · ${seansMetin})`;
-    const emailHtml = generateBookingEmailHtml(payloadData, false);
-
-    const emailResult = await sendNotificationEmail({
-      to: process.env.CONTACT_RECEIVER_EMAIL || 'iletisim@koskdugunsalonu.com',
-      replyTo: sanitizedEmail || undefined,
-      subject,
-      html: emailHtml,
-    });
-
-    // 7. Gönderim Sonucuna Göre Başvuru Kayıt Durumunu Güncelle
-    const finalEmailStatus = emailResult.success
-      ? (emailResult.provider === 'none' ? 'simulated' : 'sent')
-      : 'failed';
-
-    await updateSubmissionEmailStatus(savedRecord.id, {
-      emailStatus: finalEmailStatus,
-      emailProvider: emailResult.provider,
-      emailError: emailResult.error || null,
-    });
-
-    return NextResponse.json({
-      success: true,
-      id: savedRecord.id,
-      sent: emailResult.success && emailResult.provider !== 'none',
-      provider: emailResult.provider,
-      message: 'Talebiniz kaydedildi ve yönetime e-posta ile iletildi.',
-    });
-  } catch (error: any) {
-    console.error('İletişim formu işleme hatası:', error);
-    return NextResponse.json(
-      { error: 'Talep iletilirken sunucu tarafında bir hata oluştu.' },
-      { status: 500 }
-    );
-  }
+function readText(value: unknown, limit: number): string {
+  return typeof value === 'string' ? sanitizeString(value.slice(0, limit)) : '';
 }
 
+function receipt(id: string, notification: BookingReceipt['notification']) {
+  return NextResponse.json<BookingReceipt>({ accepted: true, id, notification }, {
+    status: 202,
+    headers: { 'Cache-Control': 'no-store' },
+  });
+}
+
+export async function POST(request: Request) {
+  const key = request.headers.get('Idempotency-Key');
+  if (!key || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)) {
+    return NextResponse.json({ error: 'Form oturumu doğrulanamadı. Sayfayı yenileyip tekrar deneyin.' }, { status: 400 });
+  }
+
+  let raw: unknown;
+  try {
+    raw = await readContactBody(request);
+  } catch (error) {
+    if (error instanceof ContactBodyError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    return NextResponse.json({ error: 'Geçersiz form verisi.' }, { status: 400 });
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return NextResponse.json({ error: 'Geçersiz form verisi.' }, { status: 400 });
+  }
+
+  const body = raw as Record<string, unknown>;
+  const fullName = readText(body.fullName, 120);
+  const phone = readText(body.phone, 32);
+  const email = readText(body.email, 254);
+  const eventType = bookingEventTypes.find((type) => type === body.eventType);
+  const selectedDate = readText(body.selectedDate, 40);
+  const formattedDate = readText(body.formattedDate, 80);
+  const timeSlot = body.timeSlot;
+  const guestCount = body.guestCount;
+  const notes = readText(body.notes, 500);
+  const spam = evaluateSpamSignals({
+    _hp_website: readText(body._hp_website, 128),
+    _form_loaded_at: typeof body._form_loaded_at === 'number' ? body._form_loaded_at : undefined,
+    fullName: typeof body.fullName === 'string' ? body.fullName.slice(0, 120) : undefined,
+    notes: typeof body.notes === 'string' ? body.notes.slice(0, 500) : undefined,
+  });
+
+  if (!checkRateLimit(getClientIp(request)).allowed) {
+    return NextResponse.json({ error: 'Çok fazla istek gönderdiniz. Bir süre sonra tekrar deneyin veya bizi arayın.' }, { status: 429 });
+  }
+
+  if (spam.isSpam) {
+    return NextResponse.json({ error: 'Form doğrulanamadı. Lütfen tekrar deneyin.' }, { status: 400 });
+  }
+
+  const nameError = getBookingNameError(fullName);
+  if (nameError) return NextResponse.json({ error: nameError }, { status: 400 });
+
+  if (!/^05\d{9}$/.test(phone.replace(/\D/g, '')) ||
+      (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
+      !eventType || !selectedDate || Number.isNaN(Date.parse(selectedDate)) ||
+      (timeSlot !== 'gunduz' && timeSlot !== 'aksam') ||
+      typeof guestCount !== 'number' || !Number.isInteger(guestCount) || guestCount < 100 || guestCount > 1000) {
+    return NextResponse.json({ error: 'Telefon, davet türü, tarih, seans ve davetli sayısını kontrol edin.' }, { status: 400 });
+  }
+
+  const payload: BookingPayload = { fullName, phone, email, eventType, selectedDate, formattedDate, timeSlot, guestCount, notes };
+
+  let submission: Awaited<ReturnType<typeof saveSubmission>>;
+  try {
+    submission = await saveSubmission(key, payload);
+  } catch {
+    console.error('[Contact] Submission write failed');
+    return NextResponse.json({
+      code: 'STORAGE_UNAVAILABLE',
+      error: 'Talebin kaydedildiğini doğrulayamadık. Tekrar deneyebilir veya bize telefonla ulaşabilirsiniz.',
+    }, { status: 503 });
+  }
+
+  const { id, sameRequest, notification } = submission;
+  if (!sameRequest) {
+    return NextResponse.json({ error: 'Bu form oturumunda farklı bir talep kaydedilmiş. Yeni bir talep başlatın.' }, { status: 409 });
+  }
+  if (notification !== 'pending') return receipt(id, notification);
+
+  try {
+    if (!await claimSubmissionEmail(id)) return receipt(id, 'pending');
+  } catch {
+    console.error('[Contact] Could not start notification', { reference: id });
+    await alertContactDeliveryFailure(id, 'database');
+    return receipt(id, 'pending');
+  }
+
+  const subject = `Yeni randevu ve teklif talebi · ${id}`;
+  let status: 'sent' | 'failed' = 'failed';
+  let provider = 'none';
+  try {
+    const result = await sendNotificationEmail({
+      to: process.env.CONTACT_RECEIVER_EMAIL || 'iletisim@koskdugunsalonu.com',
+      replyTo: email || undefined,
+      subject,
+      html: generateBookingEmailHtml(payload),
+      idempotencyKey: id,
+    });
+    provider = result.provider;
+    if (result.success && provider !== 'none') status = 'sent';
+  } catch {
+    console.error('[Contact] Email provider threw', { reference: id });
+  }
+
+  try {
+    await updateSubmissionEmailStatus(id, status, provider);
+  } catch {
+    console.error('[Contact] Could not save notification status', { reference: id });
+  }
+
+  if (status === 'failed') {
+    const alertStatus = await alertContactDeliveryFailure(id, provider);
+    try {
+      await updateSubmissionAlertStatus(id, alertStatus);
+    } catch {
+      console.error('[Contact] Could not save alert status', { reference: id });
+    }
+  }
+
+  return receipt(id, status);
+}

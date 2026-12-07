@@ -29,6 +29,16 @@
 
 .overview h2 { font-size: clamp(1.75rem, 3vw, 2.6rem); line-height: 1.07; }
 
+.weddingLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: .5rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+
 .features {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -1,104 +1,67 @@
-import fs from 'fs';
-import path from 'path';
+import { createHash, randomUUID } from 'node:crypto';
+import { Pool } from 'pg';
+import type { BookingPayload, NotificationStatus } from './contact-contract';
 
-export interface StoredSubmission {
+type AlertStatus = 'sent' | 'failed' | 'unconfigured';
+
+interface SubmissionRow {
   id: string;
-  createdAt: string;
-  fullName: string;
-  phone: string;
-  email?: string | null;
-  eventType: string;
-  selectedDate?: string | null;
-  formattedDate: string;
-  timeSlot: 'aksam' | 'gunduz';
-  guestCount: number;
-  notes?: string | null;
-  ip?: string;
-  userAgent?: string;
-  emailStatus: 'sent' | 'simulated' | 'failed' | 'spam_blocked';
-  emailProvider?: 'resend' | 'sendgrid' | 'smtp' | 'none';
-  emailError?: string | null;
-  isSpam?: boolean;
-  spamReason?: string | null;
+  request_hash: string;
+  email_status: NotificationStatus;
 }
 
-const DATA_DIR = path.join(process.cwd(), 'data');
-const SUBMISSIONS_FILE = path.join(DATA_DIR, 'submissions.json');
+let pool: Pool | undefined;
 
-// Ensure directory and JSON file exist
-function ensureStorageExists(): void {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    if (!fs.existsSync(SUBMISSIONS_FILE)) {
-      fs.writeFileSync(SUBMISSIONS_FILE, JSON.stringify([], null, 2), 'utf-8');
-    }
-  } catch (err) {
-    console.error('[Submissions Storage] Initialization error:', err);
+function getPool(): Pool {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error('DATABASE_URL is not configured');
+
+  if (!pool) {
+    pool = new Pool({ connectionString, max: 3, connectionTimeoutMillis: 4000, query_timeout: 5000 });
+    pool.on('error', () => console.error('[Contact] Idle database connection failed'));
   }
+
+  return pool;
 }
 
-// Read all submissions safely
-export async function getAllSubmissions(): Promise<StoredSubmission[]> {
-  ensureStorageExists();
-  try {
-    const raw = await fs.promises.readFile(SUBMISSIONS_FILE, 'utf-8');
-    const data = JSON.parse(raw);
-    return Array.isArray(data) ? data : [];
-  } catch (err) {
-    console.error('[Submissions Storage] Read error:', err);
-    return [];
-  }
-}
+export async function saveSubmission(idempotencyKey: string, payload: BookingPayload) {
+  const id = randomUUID();
+  const fingerprint = createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+  const { rows: [record] } = await getPool().query<SubmissionRow>(
+    `INSERT INTO contact_submissions (id, idempotency_key, request_hash, payload)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (idempotency_key) DO UPDATE
+       SET idempotency_key = EXCLUDED.idempotency_key
+     RETURNING id, request_hash, email_status`,
+    [id, idempotencyKey, fingerprint, JSON.stringify(payload)],
+  );
 
-// Save a new submission atomically
-export async function saveSubmission(
-  submission: Omit<StoredSubmission, 'id' | 'createdAt'>
-): Promise<StoredSubmission> {
-  ensureStorageExists();
-
-  const newEntry: StoredSubmission = {
-    id: `sub_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,
-    createdAt: new Date().toISOString(),
-    ...submission,
+  return {
+    id: record.id,
+    sameRequest: record.request_hash === fingerprint,
+    notification: record.email_status,
   };
-
-  try {
-    const currentList = await getAllSubmissions();
-    currentList.unshift(newEntry); // Newest first
-
-    // Atomic write to prevent file corruption
-    const tempFile = `${SUBMISSIONS_FILE}.tmp.${Date.now()}`;
-    await fs.promises.writeFile(tempFile, JSON.stringify(currentList, null, 2), 'utf-8');
-    await fs.promises.rename(tempFile, SUBMISSIONS_FILE);
-
-    return newEntry;
-  } catch (err) {
-    console.error('[Submissions Storage] Save error:', err);
-    return newEntry;
-  }
 }
 
-// Update status of an existing submission (e.g. after email delivery outcome)
-export async function updateSubmissionEmailStatus(
-  id: string,
-  update: {
-    emailStatus: 'sent' | 'simulated' | 'failed' | 'spam_blocked';
-    emailProvider?: 'resend' | 'sendgrid' | 'smtp' | 'none';
-    emailError?: string | null;
-  }
-): Promise<void> {
-  try {
-    const list = await getAllSubmissions();
-    const idx = list.findIndex((item) => item.id === id);
-    if (idx !== -1) {
-      list[idx] = { ...list[idx], ...update };
-      const tempFile = `${SUBMISSIONS_FILE}.tmp.${Date.now()}`;
-      await fs.promises.writeFile(tempFile, JSON.stringify(list, null, 2), 'utf-8');
-      await fs.promises.rename(tempFile, SUBMISSIONS_FILE);
-    }
-  } catch (err) {
-    console.error('[Submissions Storage] Update status error:', err);
-  }
+export async function claimSubmissionEmail(id: string) {
+  const result = await getPool().query(
+    `UPDATE contact_submissions
+       SET email_claimed_at = now()
+     WHERE id = $1 AND email_status = 'pending' AND email_claimed_at IS NULL`,
+    [id],
+  );
+  return result.rowCount === 1;
+}
+
+export async function updateSubmissionEmailStatus(id: string, status: Exclude<NotificationStatus, 'pending'>, provider: string) {
+  await getPool().query(
+    `UPDATE contact_submissions
+       SET email_status = $2, email_provider = $3, email_updated_at = now()
+     WHERE id = $1`,
+    [id, status, provider],
+  );
+}
+
+export async function updateSubmissionAlertStatus(id: string, status: AlertStatus) {
+  await getPool().query('UPDATE contact_submissions SET alert_status = $2 WHERE id = $1', [id, status]);
 }

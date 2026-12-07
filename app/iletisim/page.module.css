@@ -88,7 +88,6 @@
   padding: var(--contact-card-padding);
   display: flex;
   flex-direction: column;
-  justify-content: space-between; /* İçeriği kartın boyuna dengeli yayar */
   height: 100%;
 }
 
@@ -116,8 +115,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.15rem;
-  flex: 1;
-  justify-content: space-around; /* Dikeyde eşit aralıklarla oturur */
+  justify-content: flex-start;
 }
 
 .channelItem {
@@ -155,6 +153,15 @@
   min-width: 0;
 }
 
+.locationArrow {
+  flex-shrink: 0;
+}
+
+.channelItem:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
+
 .channelLabel {
   display: block;
   font-size: 0.72rem;
@@ -190,6 +197,7 @@
 
 /* Sağ Kolon: Form Wrapper (Yükseklik %100) */
 .formColumn {
+  scroll-margin-top: calc(var(--site-header-height) + var(--safe-top, 0px) + 1rem);
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -274,17 +282,13 @@
    Responsive Adaptations
    ========================================================================== */
 .compactLabel,
-.compactParking { display: none; }
+.compactParking,
+.mobileDirections { display: none; }
 
 @media (width > 960px) {
   :global(html.dark) .channelIcon {
     background: var(--color-surface-subtle);
     border-color: rgba(255, 255, 255, 0.1);
-  }
-
-  a.channelItem:focus-visible {
-    outline: 2px solid var(--color-text-primary);
-    outline-offset: 2px;
   }
 
   a.channelItem:is(:hover, :focus-visible) :is(.channelValue, .channelValuePhone) {
@@ -319,14 +323,14 @@
   }
 
   .contactInfoCard .infoCardHeader,
-  .channelList .desktopAddress,
+  .channelList .locationChannel,
   .channelList .channelLabel,
   .channelList .channelValue,
   .channelList .channelHint { display: none; }
 
   .channelList {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.43fr) minmax(0, 1.1fr) minmax(0, .91fr);
     gap: 0;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -337,8 +341,8 @@
     position: relative;
     justify-content: center;
     min-height: 48px;
-    gap: .45rem;
-    padding: .35rem .25rem;
+    gap: clamp(.25rem, 1.2vw, .45rem);
+    padding: .4rem clamp(.25rem, 1.3vw, .55rem);
     border: 0;
     border-radius: var(--radius-sm);
   }
@@ -349,11 +353,20 @@
     inset-inline-start: 0;
     inset-block: .75rem;
     border-inline-start: 1px solid var(--color-border);
+    pointer-events: none;
+  }
+
+  .channelList .channelItem:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .channelList .mobileDirections {
+    display: flex;
   }
 
   .channelList .channelIcon {
-    width: 18px;
-    height: 18px;
+    width: clamp(13px, 3.9vw, 16px);
+    height: clamp(13px, 3.9vw, 16px);
     padding: 0;
     border: 0;
     background: transparent;
@@ -361,8 +374,8 @@
   }
 
   .channelList .channelIcon svg {
-    width: 17px;
-    height: 17px;
+    width: 100%;
+    height: 100%;
   }
 
   .channelList .channelDetails { flex: 0 1 auto; }
@@ -371,7 +384,7 @@
   .channelList .channelValuePhone {
     display: block;
     color: var(--color-text-primary);
-    font: 650 clamp(.78rem, 2.8vw, .92rem)/1.25 var(--font-sans);
+    font: 650 clamp(.72rem, 3.2vw, .875rem)/1.25 var(--font-sans);
     white-space: nowrap;
   }
 

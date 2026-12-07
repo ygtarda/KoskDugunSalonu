@@ -31,9 +31,8 @@ import ziyafetMasalariVeOrkestraGorunumuPhoto from '@/public/images/venue/kosk-z
 import masaDuzeniGoldVazoSamdanPhoto from '@/public/images/venue/kosk-masa-duzeni-gold-vazo-samdan.webp';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Fotoğraf Galerisi | Polatlı Köşk Kapalı Düğün Salonu',
-  description:
-    'Köşk Düğün Salonu’nun 1.000 kişilik kolonsuz kapalı salonu, ferah masa düzeni, sahne ışıklandırması ve gelin hazırlık odasından fotoğrafları inceleyin.',
+  title: "Salon Fotoğraf Galerisi · Köşk Polatlı",
+  description: "Köşk Düğün Salonu’nun panoramasını, sahnesini, dans pistini ve gerçek davetlerden fotoğrafları görün.",
   canonicalPath: '/galeri',
   keywords: [
     'Polatlı düğün salonu fotoğrafları',

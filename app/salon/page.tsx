@@ -1,4 +1,4 @@
-import { venueAddress, venueParking, venueAir, venueGenerator } from '@/lib/venue-details';
+import { venueAddress, venueParking, venueAir, venueGenerator, venueSeating } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -12,9 +12,8 @@ import styles from './salon.module.css';
 import { buildPageMetadata } from '@/lib/og';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Salon Mimarisi & Olanaklar | 1.000 Kişilik Kolonsuz Salon Polatlı',
-  description:
-    'Polatlı’da 1.000 kişilik ferah kapalı salon, yüksek tavan ferahlığı, geniş dans pisti, klima, açılabilir pencereler ve salon önünde park imkânı.',
+  title: "Salon Özellikleri ve Otopark · Köşk Polatlı",
+  description: "Köşk’ün Polatlı’daki kapalı salonunu, 6,5 metre tavanını, kolonsuz mimarisini ve özel otoparkını inceleyin.",
   canonicalPath: '/salon',
   keywords: [
     'Polatlı 1.000 kişilik salon',
@@ -35,6 +34,7 @@ const venueGroups = [
     features: [
       { term: 'Kolonsuz mimari', detail: 'Sahneye ve dans pistine görüşü açık oturma düzeni.' },
       { term: '6,5 metre tavan', detail: 'Açık görüş ve geniş hacim.' },
+      { term: 'Oturma düzeni', detail: venueSeating },
     ],
   },
   {
@@ -57,7 +57,7 @@ const salonFaqItems: FaqItem[] = [
   {
     question: 'Salonda kolon var mı, masalardan sahne görünür mü?',
     answer:
-      'Kesinlikle hayır. Köşk Düğün Salonu %100 kolonsuz bir mimariyle inşa edilmiştir. 1.000 kişilik tam kapasitede dahi her masadan sahne, nikah alanı ve geniş dans pisti engelsiz şekilde rahatça izlenebilir.',
+      'Salon kolonsuzdur. Sahne, nikâh alanı ve dans pistinin görüşü masa yerleşimiyle birlikte değerlendirilir.',
   },
   {
     question: 'Salonda klima ve açılabilir pencere var mı?',
@@ -107,7 +107,7 @@ export default function SalonPage() {
         <section className={`container ${styles.mobileOverview}`} aria-labelledby="salon-ozellikleri-baslik">
           <h2 id="salon-ozellikleri-baslik">Salon özellikleri</h2>
           <dl>
-            <div><dt>Oturma düzeni</dt><dd>100 masa, masa başına 8 kişi.</dd></div>
+            <div><dt>Oturma düzeni</dt><dd>{venueSeating}</dd></div>
             <div><dt>Davet altyapısı</dt><dd>Sahne, geniş dans pisti ve jeneratör.</dd></div>
             <div><dt>Havalandırma</dt><dd>Klima ve geniş, açılabilir pencereler.</dd></div>
           </dl>
@@ -202,6 +202,9 @@ export default function SalonPage() {
             </div>
 
             <FaqAccordion items={salonFaqItems} />
+            <Link href="/polatli-dugun-salonu" className={styles.weddingLink}>
+              Polatlı düğün salonu ve teklif bilgileri <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
           </div>
         </section>
       </div>

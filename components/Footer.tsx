@@ -34,6 +34,7 @@ const KOSK_FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'WhatsApp', href: 'https://wa.me/905382969079' },
       { label: 'Instagram', href: 'https://www.instagram.com/koskdugunsalonu' },
       { label: 'Randevu ve teklif', href: '/iletisim' },
+      { label: 'Kişisel veri aydınlatma metni', href: '/gizlilik' },
       { label: venueAddress, href: '/iletisim', wideOnMobile: true },
     ],
   },
