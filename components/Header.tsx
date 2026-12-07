@@ -19,6 +19,7 @@ const links = [
 export default function Header() {
   const pathname = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
+  const drawerTitle = useRef<HTMLHeadingElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
 
@@ -72,6 +73,14 @@ export default function Header() {
     </Link>
   ));
 
+  function openMenu() {
+    const dialog = drawer.current;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    drawerTitle.current?.focus({ preventScroll: true });
+    setMenuOpen(true);
+  }
+
   return (
     <>
       <header className={`${styles.header} ${hidden && !menuOpen ? styles.hidden : ''}`}>
@@ -85,7 +94,7 @@ export default function Header() {
             İletişim <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
           <button type="button" className={styles.menuButton} aria-controls="mobile-menu"
-            aria-expanded={menuOpen} onClick={() => { drawer.current?.showModal(); setMenuOpen(true); }}>
+            aria-expanded={menuOpen} onClick={openMenu}>
             <Menu size={19} aria-hidden="true" /> Menü
           </button>
         </div>
@@ -96,7 +105,7 @@ export default function Header() {
           <div className={styles.drawerIdentity}>
             <Image src="/kosk_logo.jpg" alt="" width={40} height={40} loading="lazy" sizes="40px" />
             <div>
-              <h2 id="mobile-menu-title">Köşk</h2>
+              <h2 ref={drawerTitle} id="mobile-menu-title" tabIndex={-1}>Köşk</h2>
               <span>Düğün Salonu</span>
             </div>
           </div>

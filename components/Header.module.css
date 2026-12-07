@@ -83,6 +83,7 @@
 .drawer::backdrop { background: rgb(24 19 15 / 65%); }
 .drawerHeader { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
 .drawerHeader h2 { margin: 0; }
+.drawerHeader h2:focus { outline: none; }
 .drawerNav { display: grid; border-top: 1px solid var(--color-border); }
 .drawerNav a { padding: .7rem 0; min-height: 44px; border-bottom: 1px solid var(--color-border); }
 .address { margin-top: 1rem; font-style: normal; }
