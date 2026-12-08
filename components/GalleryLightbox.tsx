@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type TouchEvent } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type TouchEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { X, ChevronLeft, ChevronRight, ArrowUpRight, Phone, CalendarCheck } from 'lucide-react';
@@ -27,42 +27,80 @@ interface GalleryLightboxProps {
 
 type PhotoOpening = NonNullable<GalleryLightboxProps['preview']>;
 
+const mobileGridQuery = '(max-width: 680px)';
+const photosPerPage = 6;
+
+function subscribeToMobileGrid(onChange: () => void) {
+  const query = window.matchMedia(mobileGridQuery);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
 export default function GalleryLightbox({ items, preview }: GalleryLightboxProps) {
   const [opened, setOpened] = useState<Omit<PhotoOpening, 'onClose'> | null>(null);
   const selection = preview ?? opened;
+  const isMobileGrid = useSyncExternalStore(
+    subscribeToMobileGrid,
+    () => window.matchMedia(mobileGridQuery).matches,
+    () => false,
+  );
+  const [page, setPage] = useState(0);
+  const gridStart = useRef<HTMLDivElement>(null);
+  const lastPage = Math.max(0, Math.ceil(items.length / photosPerPage) - 1);
+  const currentPage = Math.min(page, lastPage);
+  const firstIndex = isMobileGrid ? currentPage * photosPerPage : 0;
+  const visibleItems = isMobileGrid ? items.slice(firstIndex, firstIndex + photosPerPage) : items;
+
+  function changePage(next: number) {
+    setPage(next);
+    gridStart.current?.focus();
+  }
 
   return (
     <div>
       {!preview && (
-        <div className={styles.galleryGrid}>
-          {items.map((item, idx) => (
-            <div
-              key={item.id}
-              className={styles.galleryCard}
-            >
-              <div className={styles.cardMediaWrapper}>
-                <Image
-                  src={item.src}
-                  alt={item.title}
-                  fill
-                  sizes="(max-width: 680px) 90vw, (max-width: 1024px) 45vw, (max-width: 1200px) 30vw, 370px"
-                  className={styles.cardImage}
-                  priority={idx === 0}
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                  placeholder={item.blurDataURL ? 'blur' : 'empty'}
-                  blurDataURL={item.blurDataURL}
-                />
+        <div ref={gridStart} className={styles.gridStart} tabIndex={-1} role="region" aria-label="Fotoğraf ızgarası">
+          <div key={firstIndex} className={styles.galleryGrid}>
+            {visibleItems.map((item, idx) => (
+              <div
+                key={item.id}
+                className={styles.galleryCard}
+              >
+                <div className={styles.cardMediaWrapper}>
+                  <Image
+                    src={item.src}
+                    alt={item.title}
+                    fill
+                    sizes="(max-width: 1024px) 45vw, (max-width: 1200px) 30vw, 370px"
+                    className={styles.cardImage}
+                    priority={idx === 0 && firstIndex === 0}
+                    loading={idx === 0 && firstIndex === 0 ? 'eager' : 'lazy'}
+                    placeholder={item.blurDataURL ? 'blur' : 'empty'}
+                    blurDataURL={item.blurDataURL}
+                  />
+                </div>
+                <div className={styles.cardFooter}>
+                  <h2 className={styles.cardTitle}>{item.title}</h2>
+                  <button type="button" className={styles.cardActionLink}
+                    aria-label={`${item.title} fotoğrafını büyüt`}
+                    onClick={(event) => setOpened({ index: firstIndex + idx, trigger: event.currentTarget })}>
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
-              <div className={styles.cardFooter}>
-                <h2 className={styles.cardTitle}>{item.title}</h2>
-                <button type="button" className={styles.cardActionLink}
-                  aria-label={`${item.title} fotoğrafını büyüt`}
-                  onClick={(event) => setOpened({ index: idx, trigger: event.currentTarget })}>
-                  <ArrowUpRight size={17} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
+          {isMobileGrid && lastPage > 0 && (
+            <nav className={styles.pagination} aria-label="Galeri sayfaları">
+              <button type="button" onClick={() => changePage(currentPage - 1)} disabled={currentPage === 0} aria-label="Önceki sayfa">
+                <ChevronLeft size={18} aria-hidden="true" />
+              </button>
+              <span role="status">Sayfa {currentPage + 1} / {lastPage + 1}</span>
+              <button type="button" onClick={() => changePage(currentPage + 1)} disabled={currentPage === lastPage} aria-label="Sonraki sayfa">
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            </nav>
+          )}
         </div>
       )}
       {selection && (

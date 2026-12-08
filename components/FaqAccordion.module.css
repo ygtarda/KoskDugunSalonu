@@ -93,13 +93,13 @@
   transition: transform .58s cubic-bezier(.4, 0, .2, 1), opacity .58s ease-in-out;
 }
 
-.accordionItem[open] .indicator {
+:global(details[open]) .indicator {
   background: var(--color-action-bg);
   border-color: transparent;
   color: var(--color-action-text);
 }
 
-.accordionItem[open] .indicator::after {
+:global(details[open]) .indicator::after {
   opacity: 0;
   transform: rotate(90deg) scaleX(0);
 }
@@ -133,4 +133,20 @@
       pointer-events: none;
     }
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator::after { transition: none; }
+}
+
+@media (max-width: 600px) {
+  .questionButton {
+    gap: .6rem;
+    min-height: 54px;
+    padding-block: .65rem;
+    font: 550 .96rem/1.4 var(--font-sans);
+  }
+
+  .questionButton .indicator { flex-basis: 27px; height: 27px; }
+  .answerContent { font-size: .88rem; line-height: 1.55; }
 }

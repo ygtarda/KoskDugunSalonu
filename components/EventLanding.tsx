@@ -50,7 +50,7 @@ export default function EventLanding({ page }: { page: LandingPageData }) {
           <dl className={styles.facts}>
             <div><dt>Kapasite</dt><dd>1.000 kişilik kapalı salon</dd></div>
             <div><dt>Tavan yüksekliği</dt><dd>6,5 metre</dd></div>
-            <div><dt>Misafirler için</dt><dd>Geniş özel otopark</dd></div>
+            <div><dt>Park imkânı</dt><dd>Salon önü</dd></div>
           </dl>
         )}
 

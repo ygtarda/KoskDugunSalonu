@@ -6,7 +6,7 @@ export const dugunPage: LandingPageData = {
   slug: 'polatli-dugun-salonu',
   title: 'Polatlı Düğün Salonu',
   heading: 'Polatlı’da 1.000 kişilik kolonsuz düğün salonu',
-  description: "Polatlı’da 1.000 kişilik kolonsuz kapalı salon, geniş özel otopark ve yemekli düğün seçeneği. Köşk’ten tarih ve teklif alın.",
+  description: "Polatlı’da 1.000 kişilik kolonsuz kapalı salon, salon önünde park imkânı ve yemekli düğün seçeneği. Köşk’ten tarih ve teklif alın.",
   lead: 'Ankara’nın Polatlı ilçesindeki Köşk Düğün Salonu’nda nikâhı, ilk dansı ve kutlamayı aynı salonda planlayın. Yemekli düğün seçeneği için tarih ve davetli sayınızı paylaşın.',
   hero: { image: panorama, alt: 'Köşk Düğün Salonu’nda sahne, dans pisti ve misafir masalarının panoramik görünümü' },
   detailPhoto: { image: tableSetup, alt: 'Köşk Düğün Salonu’ndaki yuvarlak masalardan birinin davet düzeni' },

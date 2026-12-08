@@ -1,8 +1,10 @@
-import { venueAddress, venueParking, venueAir, venueGenerator, venueSeating } from '@/lib/venue-details';
+import { venueAddress, venueParking, venueAir, venueGenerator, venueSeating, venueDirectionsUrl } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, MapPin, Navigation } from 'lucide-react';
+import panorama from '@/public/images/venue/kosk-balo-salonu-panoramik-oturma-duzeni.webp';
+import danceFloor from '@/public/images/venue/kosk-tiffany-sandalyeler-ve-genis-dans-pisti.webp';
 import hallPhoto from '@/public/images/venue/kosk-salon-genel-yerlesim-ve-ferah-mimari.webp';
 import Breadcrumb from '@/components/Breadcrumb';
 import FaqAccordion, { FaqItem } from '@/components/FaqAccordion';
@@ -13,7 +15,7 @@ import { buildPageMetadata } from '@/lib/og';
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Salon Özellikleri ve Otopark · Köşk Polatlı",
-  description: "Köşk’ün Polatlı’daki kapalı salonunu, 6,5 metre tavanını, kolonsuz mimarisini ve özel otoparkını inceleyin.",
+  description: "Köşk’ün Polatlı’daki kapalı salonunu, 6,5 metre tavanını, kolonsuz mimarisini ve salon önündeki park imkânını inceleyin.",
   canonicalPath: '/salon',
   keywords: [
     'Polatlı 1.000 kişilik salon',
@@ -57,7 +59,7 @@ const salonFaqItems: FaqItem[] = [
   {
     question: 'Salonda kolon var mı, masalardan sahne görünür mü?',
     answer:
-      'Salon kolonsuzdur. Sahne, nikâh alanı ve dans pistinin görüşü masa yerleşimiyle birlikte değerlendirilir.',
+      'Salon kolonsuzdur. Sahne ve dans pisti salonun açık görüş alanındadır.',
   },
   {
     question: 'Salonda klima ve açılabilir pencere var mı?',
@@ -95,33 +97,53 @@ export default function SalonPage() {
             <div className={styles.heroTextWrapper} data-salon-motion>
               <h1 id="salon-baslik" className={styles.pageTitle}>Salon mimarisi</h1>
               <p className={styles.pageLead}>Polatlı’da sahneyi ve dans pistini açıkta bırakan kolonsuz bir davet salonu.</p>
+              <div className={styles.mobilePanorama}>
+                <Image src={panorama} alt="Köşk’ün salonunda dans pisti ve misafir masalarının geniş açıdan görünümü" fill sizes="(max-width: 780px) 94vw, 1px" priority loading="eager" />
+              </div>
               <ul className={styles.mobileFacts} aria-label="Salonun temel özellikleri">
                 <li><strong>1.000</strong><span>kişi kapasite</span></li>
                 <li><strong>6,5 m</strong><span>tavan yüksekliği</span></li>
-                <li><strong>Kolonsuz</strong><span>kapalı salon</span></li>
+                <li><strong>Salon önü</strong><span>park imkânı</span></li>
               </ul>
+              <Link href="/iletisim#randevu-formu" className={`btn btn-enquiry ${styles.mobileOffer}`}>
+                Tarih ve teklif al <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>
 
         <section className={`container ${styles.mobileOverview}`} aria-labelledby="salon-ozellikleri-baslik">
           <h2 id="salon-ozellikleri-baslik">Salon özellikleri</h2>
-          <dl>
-            <div><dt>Oturma düzeni</dt><dd>{venueSeating}</dd></div>
-            <div><dt>Davet altyapısı</dt><dd>Sahne, geniş dans pisti ve jeneratör.</dd></div>
-            <div><dt>Havalandırma</dt><dd>Klima ve geniş, açılabilir pencereler.</dd></div>
-          </dl>
+          <figure>
+            <div className={styles.mobileDetailPhoto}>
+              <Image src={danceFloor} alt="Misafir sandalyeleri ve Köşk salonunun dans pisti" fill sizes="(max-width: 780px) 94vw, 1px" placeholder="blur" loading="lazy" />
+            </div>
+            <figcaption>
+              <span>Misafir masaları ve dans pisti</span>
+              <Link href="/galeri?gorunum=klasik" className={styles.mobileGallery}>
+                Tüm fotoğraflar <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            </figcaption>
+          </figure>
+          <details className="animated-disclosure slow-disclosure">
+            <summary>Salon olanakları <ChevronDown size={16} aria-hidden="true" /></summary>
+            <dl>
+              <div><dt>Oturma düzeni</dt><dd>{venueSeating}</dd></div>
+              <div><dt>Davet altyapısı</dt><dd>Sahne, geniş dans pisti ve jeneratör.</dd></div>
+              <div><dt>Havalandırma</dt><dd>Klima ve geniş, açılabilir pencereler.</dd></div>
+            </dl>
+          </details>
         </section>
 
         <section className={styles.mobileLocation} aria-labelledby="salon-konum-baslik">
           <div className="container">
             <h2 id="salon-konum-baslik">Konum ve park</h2>
-            <address>{venueAddress}</address>
+            <address><MapPin size={17} aria-hidden="true" />{venueAddress}</address>
             <p>{venueParking}</p>
             <div className={styles.mobileLinks}>
-              <Link href="/iletisim#randevu-formu" className="btn btn-enquiry">
-                Salonu yerinde görün <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
+              <a href={venueDirectionsUrl} target="_blank" rel="noopener noreferrer">
+                <Navigation size={16} aria-hidden="true" /> Yol tarifi
+              </a>
               <Link href="/sss">Sıkça sorulan sorular <ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
           </div>

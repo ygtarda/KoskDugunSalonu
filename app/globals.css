@@ -872,6 +872,41 @@ html.dark { color-scheme: dark; }
     transform: translateY(0);
   }
 
+  .animated-disclosure.slow-disclosure {
+    --disclosure-duration: .64s;
+    --disclosure-offset: -14px;
+    --disclosure-ease: cubic-bezier(.25, .7, .25, 1);
+  }
+
+  .slow-disclosure::details-content {
+    transform-origin: top;
+    transform: translateY(var(--disclosure-offset)) scaleY(.94);
+  }
+
+  .slow-disclosure[open]::details-content {
+    transform: translateY(0) scaleY(1);
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    .slow-disclosure {
+      interpolate-size: allow-keywords;
+    }
+
+    .animated-disclosure.slow-disclosure::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 1;
+      transform: none;
+      transition:
+        block-size var(--disclosure-duration) var(--disclosure-ease),
+        content-visibility var(--disclosure-duration) allow-discrete;
+    }
+
+    .animated-disclosure.slow-disclosure[open]::details-content {
+      block-size: auto;
+    }
+  }
+
   @supports not selector(::details-content) {
     .animated-disclosure[open] > :not(summary) {
       animation: disclosure-enter var(--disclosure-duration, .23s) var(--disclosure-ease, ease);

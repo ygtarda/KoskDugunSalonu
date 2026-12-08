@@ -21,7 +21,7 @@ const venueFeatures = [
   capacity,
   { label: 'Salon düzeni', value: 'Kolonsuz kapalı alan' },
   ceiling,
-  { label: 'Misafirler için', value: 'Geniş özel otopark' },
+  { label: 'Park imkânı', value: 'Salon önü' },
 ];
 
 export default function HomePage() {
@@ -36,7 +36,6 @@ export default function HomePage() {
             <section className={styles.overview} id="salon-ozellikleri" aria-labelledby="overview-title">
               <div>
                 <h2 id="overview-title">Salon bilgileri</h2>
-                <Link href="/polatli-dugun-salonu" className={styles.weddingLink}>Polatlı düğün salonu ve teklif bilgileri <ArrowUpRight size={16} aria-hidden="true" /></Link>
               </div>
               <dl className={styles.features}>
                 {venueFeatures.map((feature) => feature && (
@@ -46,6 +45,9 @@ export default function HomePage() {
                   </div>
                 ))}
               </dl>
+              <Link href="/polatli-dugun-salonu" className={styles.weddingLink}>
+                Salon ve teklif bilgileri <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
             </section>
           )}
         </div>

@@ -15,7 +15,7 @@ export const venueAir = 'Salonda klimalar ve geniş, açılabilir pencereler bul
 export const venueGenerator = 'Salonda elektrik kesintileri için jeneratör bulunur.';
 export const venueBridalRoom = 'Salonda düğün öncesi hazırlıklar için gelin odası bulunur.';
 export const outsideServices = 'Dışarıdan yemek, fotoğraf veya organizasyon hizmeti almak için önceden bizimle görüşmeniz ve çalışma koşullarında anlaşmamız gerekir.';
-export const venueSeating = 'Masa yerleşimi davetli sayısına göre planlanır.';
+export const venueSeating = 'Salonda 8 kişilik yuvarlak masalar ve aileler için büyük dikdörtgen masalar bulunur.';
 const venueMapsQuery = encodeURIComponent(`Köşk Düğün Salonu, ${venueAddress}`);
 export const venueLocationUrl = `https://www.google.com/maps/search/?api=1&query=${venueMapsQuery}`;
 export const venueDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${venueMapsQuery}`;

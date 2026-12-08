@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { venueAddress } from '@/lib/venue-details';
+import { venueAddress, venueDirectionsUrl } from '@/lib/venue-details';
 import HalftoneWordmarkFooter, {
   FooterColumn,
 } from '@/components/ui/halftone-wordmark-footer';
@@ -30,12 +30,12 @@ const KOSK_FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: 'İletişim ve adres',
     links: [
-      { label: '0538 296 90 79', href: 'tel:+905382969079' },
+      { label: '0538 296 90 79', href: 'tel:+905382969079', pinOnMobile: true },
       { label: 'WhatsApp', href: 'https://wa.me/905382969079' },
       { label: 'Instagram', href: 'https://www.instagram.com/koskdugunsalonu' },
       { label: 'Randevu ve teklif', href: '/iletisim' },
       { label: 'Kişisel veri aydınlatma metni', href: '/gizlilik' },
-      { label: venueAddress, href: '/iletisim', wideOnMobile: true },
+      { label: venueAddress, href: venueDirectionsUrl, wideOnMobile: true, pinOnMobile: true },
     ],
   },
 ];
@@ -47,6 +47,7 @@ export default function Footer() {
       label="Köşk Düğün Salonu"
       meta="1.000 Kişilik Kolonsuz Kapalı Balo Salonu · Polatlı / Ankara"
       columns={KOSK_FOOTER_COLUMNS}
+      collapseMobileColumns
       backToTop={true}
       backToTopLabel="Yukarı çık ↑"
       copyright="© 2026 Köşk Düğün Salonu Polatlı. Tüm Hakları Saklıdır."

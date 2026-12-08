@@ -634,7 +634,7 @@ export default function BookingForm() {
                         ? styles.inputValid
                         : ''
                     }`}
-                  placeholder="Örn. Selin"
+                  placeholder="Örn. Arda"
                   value={fullName}
                   onChange={(e) => {
                     setFullName(e.target.value);

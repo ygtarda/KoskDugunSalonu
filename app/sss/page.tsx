@@ -1,4 +1,4 @@
-import { venueParking, venueAir, venueGenerator, venueBridalRoom, outsideServices } from '@/lib/venue-details';
+import { venueParking, venueSeating, venueAir, venueGenerator, venueBridalRoom, outsideServices } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import FaqAccordion, { FaqItem } from '@/components/FaqAccordion';
@@ -26,17 +26,17 @@ export const metadata: Metadata = buildPageMetadata({
 
 const faqItems: FaqItem[] = [
   {
-    question: 'Salonun tam kapasitesi nedir ve oturma düzeni nasıldır?',
+    question: 'Salon kaç kişilik?',
     answer:
-      'Salonumuz kolonsuzdur ve 1.000 kişiye kadar davetli ağırlayabilir. Masa düzenini davetli sayınıza göre görüşebiliriz.',
+      `Salonumuz kolonsuzdur ve 1.000 kişiye kadar davetli ağırlayabilir. ${venueSeating}`,
   },
   {
-    question: 'Salonda klima ve açılabilir pencere var mı?',
+    question: 'Klima ve pencere var mı?',
     answer:
       venueAir,
   },
   {
-    question: 'Rezervasyon ve sözleşme süreci nasıl işler? Ne kadar önceden yer ayırtmalıyız?',
+    question: 'Nasıl rezervasyon yaparım?',
     answer:
       'Tarih, rezervasyon ve ödeme koşullarını öğrenmek için bizimle iletişime geçebilirsiniz.',
   },
@@ -46,7 +46,7 @@ const faqItems: FaqItem[] = [
       venueGenerator,
   },
   {
-    question: 'Dışarıdan catering, fotoğrafçı veya organizasyon şirketi getirebilir miyiz?',
+    question: 'Dışarıdan hizmet alabilir miyiz?',
     answer:
       outsideServices,
   },
@@ -56,7 +56,7 @@ const faqItems: FaqItem[] = [
       venueBridalRoom,
   },
   {
-    question: 'Davetliler araçlarını nereye park edebilir?',
+    question: 'Araçlar nereye park edilir?',
     answer:
       venueParking,
   },
@@ -128,14 +128,14 @@ export default function SssPage() {
       </section>
 
       {/* Farklı Bir Sorunuz Mu Var? CTA Kutusu */}
-      <section className="container" style={{ padding: '3.5rem 0 5rem 0' }}>
+      <section className={`container ${styles.contactSection}`}>
         <div
           style={{
             textAlign: 'center',
             background: 'var(--color-surface)',
             border: '1px solid var(--color-stone)',
             borderTop: '3px solid var(--color-champagne)',
-            padding: '2.5rem 2rem',
+            padding: 'clamp(1rem, 4vw, 2.5rem)',
             borderRadius: 'var(--radius-md)',
             maxWidth: '800px',
             margin: '0 auto',

@@ -343,3 +343,96 @@
   text-decoration: underline;
   text-underline-offset: .23em;
 }
+
+.mobilePanorama,
+.mobileOffer { display: none; }
+
+@media (max-width: 780px) {
+  .pageHero { padding-block: 1rem 2rem; }
+  .pageLead { display: block; font-size: .9rem; }
+  .mobilePanorama,
+  .mobileDetailPhoto {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-subtle);
+    aspect-ratio: 16 / 11;
+  }
+
+  .mobilePanorama { display: block; margin-top: .9rem; }
+  .mobileDetailPhoto { aspect-ratio: 16 / 9; }
+  .mobilePanorama img,
+  .mobileDetailPhoto img { object-fit: cover; }
+
+  .mobileFacts { margin-top: .7rem; border-top: 0; }
+  .mobileOffer { display: flex; width: 100%; margin-top: .8rem; }
+  .mobileOverview figure { margin: .85rem 0 .6rem; }
+  .mobileOverview figcaption { margin-top: .45rem; font-size: .78rem; }
+  .mobileOverview p { margin: .5rem 0 0; }
+  .mobileOverview figcaption,
+  .mobileOverview p { color: var(--color-text-secondary); }
+
+  .mobileGallery,
+  .mobileOverview summary {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+    font-weight: 650;
+  }
+
+  .mobileGallery { width: fit-content; }
+  .mobileOverview details { margin-top: .5rem; border-block: 1px solid var(--color-border); }
+  .mobileOverview summary { justify-content: space-between; cursor: pointer; list-style: none; }
+  .mobileOverview summary::-webkit-details-marker { display: none; }
+  .mobileOverview details[open] summary svg { transform: rotate(180deg); }
+  .mobileOverview dl { margin: 0 0 .35rem; }
+  .mobileOverview dl > div:last-child { border: 0; }
+
+  .mobileLocation { background: transparent; border: 0; padding-block: 0 2rem; }
+  .mobileLocation > div {
+    width: min(calc(100% - 2 * var(--container-padding)), 1200px);
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-subtle);
+  }
+
+  .mobileLocation address { display: flex; gap: .45rem; font-size: .9rem; }
+  .mobileLocation address svg { flex: none; margin-top: .2rem; }
+  .mobileLinks { margin-top: .35rem; }
+  .mobileLinks a:first-child { font-weight: 650; }
+}
+
+@media (max-width: 780px) {
+  .mobileOverview figure { margin-bottom: .55rem; }
+  .mobileOverview figcaption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .6rem;
+    margin-top: .25rem;
+    line-height: 1.35;
+  }
+
+  .mobileGallery { color: var(--color-text-primary); }
+  .mobileGallery svg { flex: none; }
+  .mobileOverview details {
+    padding-inline: .75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-subtle);
+  }
+
+  .mobileOverview summary { min-height: 48px; }
+}
+
+@media (max-width: 780px) {
+  .mobileOverview dl > div { align-items: center; }
+}
+
+@media (max-width: 780px) and (prefers-reduced-motion: no-preference) {
+  .mobileOverview summary svg {
+    transition: transform .64s cubic-bezier(.25, .7, .25, 1);
+  }
+}

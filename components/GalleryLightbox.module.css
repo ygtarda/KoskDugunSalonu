@@ -650,3 +650,96 @@
 @media (min-width: 960px) {
   .lightboxContainer { border-radius: var(--radius-lg); }
 }
+
+.gridStart { scroll-margin-top: calc(var(--site-header-height) + 1rem); }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  font-size: .85rem;
+}
+
+.pagination button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.pagination button:disabled { opacity: .45; cursor: default; }
+
+@media (max-width: 680px) {
+  .galleryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .galleryCard { min-width: 0; padding: .25rem; }
+  .cardMediaWrapper { aspect-ratio: 4 / 3; }
+  .cardFooter { display: block; padding: .3rem; }
+  .cardTitle { padding: 0; font-size: .75rem; }
+  .cardActionLink {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+  .cardActionLink svg {
+    position: absolute;
+    inset: .45rem .45rem auto auto;
+    width: 1.4rem;
+    height: 1.4rem;
+    padding: .25rem;
+    border-radius: 50%;
+    background: var(--color-surface);
+  }
+  .galleryCard:hover .cardActionLink { background: transparent; }
+}
+
+@media (max-width: 680px) and (prefers-reduced-motion: no-preference) {
+  .galleryGrid { animation: gallery-page-enter .3s cubic-bezier(.2, .65, .3, 1); }
+}
+
+@keyframes gallery-page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 959px) {
+  .lightboxContainer {
+    --photo-height: clamp(0px, calc(100dvh - 9rem - var(--safe-top) - var(--safe-bottom)), min(54dvh, 76vw));
+    grid-template-rows: 56px var(--photo-height) 68px;
+  }
+
+  .lightboxStage {
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .sidebarBody { min-height: 0; overflow: hidden; }
+  .sidebarTitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.2;
+    margin: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .cardFooter { flex: none; }
+  .cardTitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    block-size: 2lh;
+    overflow: hidden;
+  }
+}

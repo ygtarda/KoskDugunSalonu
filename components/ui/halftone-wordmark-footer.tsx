@@ -13,6 +13,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import faqStyles from "../FaqAccordion.module.css"
 import SunMoonThemeToggle from "./sun-moon-theme-toggle"
 
 export interface HalftonePalette {
@@ -28,6 +29,7 @@ export type HalftonePreset = "night" | "paper" | "ember" | "cobalt" | "kosk"
 
 export interface FooterLink {
   wideOnMobile?: boolean
+  pinOnMobile?: boolean
   label: string
   href?: string
 }
@@ -46,6 +48,7 @@ export interface HalftoneWordmarkFooterProps {
   meta?: string
   /** Link columns along the top. */
   columns?: FooterColumn[]
+  collapseMobileColumns?: boolean
   /** Show the back-to-top link. It scrolls the window to 0. Defaults to true. */
   backToTop?: boolean
   /** Back to top button label text. Defaults to "Yukarı Çık ↑". */
@@ -268,16 +271,80 @@ const HWF_CSS = `
   .site-minimal-footer .hwf-copyright { font-size: .78rem; opacity: .72; }
   .site-minimal-footer .hwf-up { width: auto; }
 }
+.hwf-mobile-links { display: none; }
+
+@media (max-width: 780px) {
+  .site-minimal-footer .hwf-desktop-links { display: none; }
+  .site-minimal-footer .hwf-mobile-links:last-child {
+    display: block;
+    padding-top: 0;
+    border-top: 0;
+    text-align: start;
+  }
+  .site-minimal-footer .hwf-mobile-links:last-child ul { display: block; }
+  .site-minimal-footer .hwf-mobile-contact { margin-bottom: .65rem; }
+  .site-minimal-footer .hwf-mobile-contact a {
+    justify-content: flex-start;
+    font-weight: 600;
+  }
+  .hwf-mobile-links details {
+    border-top: 1px solid rgb(239 236 230 / 20%);
+  }
+  .hwf-mobile-links details:last-child { border-bottom: 1px solid rgb(239 236 230 / 20%); }
+  .hwf-mobile-links summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: 44px;
+    color: #D4B59E;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-weight: 600;
+    list-style: none;
+  }
+  .hwf-mobile-links summary:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  .hwf-mobile-links summary::-webkit-details-marker { display: none; }
+  .hwf-mobile-links summary > span:last-child { flex-basis: 26px; height: 26px; }
+  .hwf-mobile-links details ul { padding-inline-start: .65rem; }
+  .hwf-mobile-links details a { display: flex; justify-content: flex-start; text-align: start; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hwf-col a, .hwf-up { transition: none; }
 }
 `
+
+function FooterLinks({ links }: { links: FooterLink[] }) {
+  return (
+    <ul>
+      {links.map((l) => (
+        <li key={l.label} className={l.wideOnMobile ? "hwf-wide" : undefined}>
+          {l.href?.startsWith("/") ? (
+            <Link href={l.href}>{l.label}</Link>
+          ) : (
+            <a
+              href={l.href || "#"}
+              target={l.href?.startsWith("http") ? "_blank" : undefined}
+              rel={l.href?.startsWith("http") ? "noopener noreferrer" : undefined}
+            >
+              {l.label}
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function HalftoneWordmarkFooter({
   wordmark = "KÖŞK",
   label = "Köşk Düğün Salonu",
   meta = "1.000 Kişilik Kapalı Düğün Salonu · Polatlı / Ankara",
   columns = DEFAULT_COLUMNS,
+  collapseMobileColumns = false,
   backToTop = true,
   backToTopLabel = "YUKARI ÇIK ↑",
   showThemeToggle = true,
@@ -659,27 +726,27 @@ export default function HalftoneWordmarkFooter({
           <span>{meta}</span>
         </div>
         {columns.map((col) => (
-          <nav className="hwf-col" key={col.title} aria-label={col.title}>
+          <nav className={collapseMobileColumns ? "hwf-col hwf-desktop-links" : "hwf-col"} key={col.title} aria-label={col.title}>
             <h3>{col.title}</h3>
-            <ul>
-              {col.links.map((l) => (
-                <li key={l.label} className={l.wideOnMobile ? "hwf-wide" : undefined}>
-                  {l.href?.startsWith("/") ? (
-                    <Link href={l.href}>{l.label}</Link>
-                  ) : (
-                    <a
-                      href={l.href || "#"}
-                      target={l.href?.startsWith("http") ? "_blank" : undefined}
-                      rel={l.href?.startsWith("http") ? "noopener noreferrer" : undefined}
-                    >
-                      {l.label}
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <FooterLinks links={col.links} />
           </nav>
         ))}
+        {collapseMobileColumns && (
+          <nav className="hwf-mobile-links hwf-col" aria-label="İletişim ve site bağlantıları">
+            <div className="hwf-mobile-contact">
+              <FooterLinks links={columns.flatMap(({ links }) => links.filter((link) => link.pinOnMobile))} />
+            </div>
+            {columns.map(({ title, links }) => (
+              <details key={title} className="animated-disclosure slow-disclosure">
+                <summary>
+                  <span>{links.some((link) => link.pinOnMobile) ? "Diğer iletişim bağlantıları" : title}</span>
+                  <span className={faqStyles.indicator} aria-hidden="true" />
+                </summary>
+                <FooterLinks links={links.filter((link) => !link.pinOnMobile)} />
+              </details>
+            ))}
+          </nav>
+        )}
       </div>
       <div className="hwf-rule">
         {copyright ? <span className="hwf-copyright">{copyright}</span> : null}
