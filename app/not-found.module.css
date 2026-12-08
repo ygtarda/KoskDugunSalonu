@@ -81,16 +81,13 @@
 
 /* Zarif, İnce Tipografik Hata Kodu */
 .errorCode {
-  font-family: var(--font-royal);
+  font-family: var(--font-serif);
   font-size: clamp(4rem, 10vw, 6.5rem);
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.2;
   color: var(--color-anthracite);
   letter-spacing: 0.06em;
   margin: 0 0 0.5rem;
-  background: linear-gradient(180deg, var(--color-anthracite) 20%, var(--color-cashmere) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 /* İnce Mimari Çizgi Motif SVG Bölücü */

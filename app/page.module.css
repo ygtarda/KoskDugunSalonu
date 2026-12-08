@@ -35,9 +35,12 @@
   min-height: 44px;
   margin-top: .5rem;
   font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: .23em;
+  gap: .45rem;
+  text-decoration: none;
 }
+
+.weddingLink svg { flex: none; }
+.weddingLink:hover { color: var(--color-text-secondary); }
 
 .features {
   display: grid;

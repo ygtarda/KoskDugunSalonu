@@ -36,7 +36,7 @@ export default function HomePage() {
             <section className={styles.overview} id="salon-ozellikleri" aria-labelledby="overview-title">
               <div>
                 <h2 id="overview-title">Salon bilgileri</h2>
-                <Link href="/polatli-dugun-salonu" className={styles.weddingLink}>Polatlı düğün salonu ve teklif bilgileri</Link>
+                <Link href="/polatli-dugun-salonu" className={styles.weddingLink}>Polatlı düğün salonu ve teklif bilgileri <ArrowUpRight size={16} aria-hidden="true" /></Link>
               </div>
               <dl className={styles.features}>
                 {venueFeatures.map((feature) => feature && (

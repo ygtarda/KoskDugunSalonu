@@ -84,36 +84,23 @@ export default function SssPage() {
       />
 
       {/* Breadcrumb Navigation */}
-      <Breadcrumb items={[{ label: 'Sıkça Sorulan Sorular & Yorumlar' }]} />
+      <Breadcrumb items={[{ label: 'Sıkça Sorulan Sorular' }]} />
 
       {/* Hero Header */}
-      <section style={{ padding: '2.5rem 0 2rem 0', textAlign: 'center' }}>
+      <section className={styles.intro}>
         <div className="container">
           <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-            <span
-              style={{
-                fontSize: '0.80rem',
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
-                color: 'var(--color-champagne)',
-                fontWeight: 600,
-                display: 'block',
-                marginBottom: '0.5rem',
-              }}
-            >
-              Merak Edilenler & Gerçek Deneyimler
-            </span>
             <h1
               style={{
                 fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(2.2rem, 4vw, 3.4rem)',
+                fontSize: 'clamp(1.85rem, 4vw, 3.4rem)',
                 color: 'var(--color-anthracite)',
                 marginBottom: '0.85rem',
                 fontWeight: 450,
                 lineHeight: 1.2,
               }}
             >
-              Sıkça Sorulan Sorular & Yorumlar
+              Sıkça Sorulan Sorular
             </h1>
             <p
               style={{
@@ -124,8 +111,7 @@ export default function SssPage() {
                 margin: '0 auto',
               }}
             >
-              Düğün ve davet planlama sürecinde aklınıza takılabilecek tüm merak edilen sorular
-              ve salonumuzda evlenen çiftlerimizin Google Haritalar üzerindeki gerçek yorumları.
+              Kapasite, otopark ve rezervasyon hakkında kısa yanıtlar.
             </p>
           </div>
         </div>
@@ -177,12 +163,12 @@ export default function SssPage() {
               fontSize: '0.94rem',
             }}
           >
-            Özel menü talepleri, salon müsaitliği ve kişiye özel bütçe planlaması için danışmanlarımızla doğrudan görüşebilirsiniz.
+            Tarih ve teklif için bize ulaşın.
           </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            <Link href="/iletisim" className="btn btn-primary" id="sss-cta-iletisim-btn">
+          <div className={styles.actions}>
+            <Link href="/iletisim#randevu-formu" className="btn btn-primary" id="sss-cta-iletisim-btn">
               <CalendarCheck size={17} />
-              <span>Keşif & Fiyat Teklifi Alın</span>
+              <span>Tarih ve teklif al</span>
             </Link>
             <a
               href="https://wa.me/905382969079?text=Merhaba,%20K%C3%B6%C5%9Fk%20D%C3%BC%C4%9F%C3%BCn%20Salonu%20hakk%C4%B1nda%20sorum%20var."
@@ -192,7 +178,7 @@ export default function SssPage() {
               id="sss-cta-whatsapp-btn"
             >
               <MessageSquare size={16} />
-              <span>WhatsApp’tan Hemen Sorun</span>
+              <span>WhatsApp’tan sorun</span>
             </a>
           </div>
         </div>
