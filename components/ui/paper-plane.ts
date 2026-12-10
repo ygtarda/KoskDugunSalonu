@@ -104,8 +104,8 @@ function buildPlane(W: number, H: number) {
     hh = H / 2;
   const verts = [] as Vert[];
   let tris = [] as number[][];
-  const GX = 4,
-    GY = 5;
+  const GX = 6,
+    GY = 7;
   for (let j = 0; j <= GY; j++)
     for (let i = 0; i <= GX; i++) {
       const x = -hw + (W * i) / GX,
@@ -204,7 +204,7 @@ function buildPlane(W: number, H: number) {
       const sf = sideFn(df.ls, df.a, df.d, df.probe);
       const ax = df.axis ? df.axis(k) : { A: [df.a[0], df.a[1], 0], U: [df.d[0], df.d[1], 0] };
       const probe3: V3 = [df.probe[0], df.probe[1], 0];
-      const sgn = signFor(ax.A, ax.U, df.axis ? rotAbout(probe3, [0, 0, 0], [0, 1, 0], 0) : probe3, df.up);
+      const sgn = signFor(ax.A, ax.U, probe3, df.up);
       rots.push({ side: sf.side, dist: sf.dist, axisA: ax.A, axisU: ax.U, th: df.th * sgn, lift: df.lift });
       lsList.push(df.ls);
     }
@@ -240,17 +240,17 @@ function buildPlane(W: number, H: number) {
     { ls: 1, a: [0, hh], d: norm(b, -1), probe: [hw, -hh * 0.2], th: Math.PI, lift: 3.2, up: true },
   ]);
   /* 3 · fold in half: both halves rise into a V around the keel */
-  const keel = (80 * Math.PI) / 180;
+  const keel = (85 * Math.PI) / 180;
   addStage([
     { ls: 2, a: [0, 0], d: [0, 1], probe: [-hw, 0], th: keel, lift: 0, up: true },
     { ls: 2, a: [0, 0], d: [0, -1], probe: [hw, 0], th: keel, lift: 0, up: true },
   ]);
-  /* 4 · wings back out to level */
+  /* 4 · open the wings with a slight upward angle from the keel */
   const dk = Math.max(14, W * 0.1);
   const s3 = stages[2];
   const hingeL = rotAbout([-dk, 0, 0], s3.rots[0].axisA, s3.rots[0].axisU, s3.rots[0].th);
   const hingeR = rotAbout([dk, 0, 0], s3.rots[1].axisA, s3.rots[1].axisU, s3.rots[1].th);
-  const wingTh = keel;
+  const wingTh = keel - Math.PI / 30;
   addStage([
     { ls: 2, a: [-dk, 0], d: [0, 1], probe: [-hw, 0], th: wingTh, lift: 0, axis: () => ({ A: hingeL, U: [0, 1, 0] }), up: false },
     { ls: 2, a: [dk, 0], d: [0, -1], probe: [hw, 0], th: wingTh, lift: 0, axis: () => ({ A: hingeR, U: [0, 1, 0] }), up: false },
@@ -288,6 +288,11 @@ function buildPlane(W: number, H: number) {
 
   /** positions at stage s (0–4) with progress t into stage s+1 */
   const pose = (s: number, t: number, out: Float32Array) => {
+    const stagger = s < 2 ? .13 : s === 3 ? .09 : 0;
+    const folds = [
+      smoothStep(clamp01(t / (1 - stagger))),
+      smoothStep(clamp01((t - stagger) / (1 - stagger))),
+    ];
     for (let i = 0; i < verts.length; i++) {
       const vt = verts[i];
       let p = vt.st[s];
@@ -298,8 +303,13 @@ function buildPlane(W: number, H: number) {
           const R = st.rots[r];
           const sp = vt.st[ls[r]];
           if (R.side(sp)) {
-            p = rotAbout(p, R.axisA, R.axisU, R.th * t);
-            if (R.lift) p = [p[0], p[1], p[2] + R.lift * t * Math.min(1, R.dist(sp) / 18)];
+            const progress = folds[r];
+            const distance = R.dist(sp);
+            // The free edge bows during the turn. The crease itself stays fixed.
+            const bend = Math.sin(Math.PI * progress) * Math.min(1, distance / (W * .34));
+            const angle = R.th * progress + Math.sign(R.th) * .085 * bend;
+            p = rotAbout(p, R.axisA, R.axisU, angle);
+            if (R.lift) p = [p[0], p[1], p[2] + R.lift * progress * Math.min(1, distance / 18)];
             break;
           }
         }
@@ -311,7 +321,7 @@ function buildPlane(W: number, H: number) {
     return out;
   };
 
-  return { count: verts.length, idx, uv, pose, nose: [0, hh, 0] as V3 };
+  return { count: verts.length, idx, uv, pose };
 }
 
 /* ── letter texture ────────────────────────────────────────────────────── */
@@ -416,40 +426,41 @@ const FS = `#version 300 es
 precision highp float; in vec2 vUv; in vec3 vP; uniform sampler2D tx; uniform float fade; out vec4 o;
 void main(){
   vec3 n = normalize(cross(dFdx(vP), dFdy(vP)));
-  vec3 L = normalize(vec3(-.55,.35,.76));
+  vec3 L = normalize(vec3(-.48,.43,.76));
   float d = abs(dot(n, L));
-  float sh = .76 + .24 * d;
+  float sh = .73 + .27 * d;
   vec3 back = mix(texture(tx, vec2(.01)).rgb, vec3(.68,.56,.44), .24);
   vec3 paper = gl_FrontFacing ? texture(tx, vUv).rgb : back;
-  o = vec4(paper * sh + vec3(.055,.043,.027) * pow(d, 20.), fade);
+  o = vec4(paper * sh + vec3(.045,.034,.023) * pow(d, 12.), fade);
 }`;
 
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
-
+const smoothStep = (t: number) => t * t * (3 - 2 * t);
 const mix = (from: number, to: number, fraction: number) => from + (to - from) * fraction;
+const span = (start: number, end: number, now: number) => clamp01((now - start) / (end - start));
 
-function fly(rect: DOMRect, tex: HTMLCanvasElement, onLaunch: () => void, onDone: () => void) {
-  const vw = window.innerWidth,
-    vh = window.innerHeight;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const wrapEl = document.createElement("div");
-  wrapEl.setAttribute("aria-hidden", "true");
-  wrapEl.dataset.paperFlight = "";
-  wrapEl.style.cssText = "position:fixed;inset:0;z-index:2147483000;pointer-events:none";
-  const cv = document.createElement("canvas");
-  cv.width = Math.round(vw * dpr);
-  cv.height = Math.round(vh * dpr);
-  cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
-  const trail = document.createElement("canvas");
-  trail.width = cv.width;
-  trail.height = cv.height;
-  trail.style.cssText = cv.style.cssText;
-  wrapEl.appendChild(trail);
-  wrapEl.appendChild(cv);
-  const gl = cv.getContext("webgl2", { antialias: true, premultipliedAlpha: false, alpha: true });
-  const tc = trail.getContext("2d");
-  if (!gl || !tc) return null;
+const foldTiming = [[.23, .91], [.97, 1.69], [1.76, 2.38], [2.43, 3.06]];
+const departure = 3.4;
+const arrival = 5.12;
+
+function getFlightViewport() {
+  const viewport = window.visualViewport;
+  const width = viewport?.width ?? window.innerWidth;
+  const height = viewport?.height ?? window.innerHeight;
+  return {
+    width,
+    height,
+    left: viewport?.offsetLeft ?? 0,
+    top: viewport?.offsetTop ?? 0,
+    dpr: Math.min(2, window.devicePixelRatio || 1, Math.sqrt(2_400_000 / (width * height))),
+  };
+}
+
+type Mesh = ReturnType<typeof buildPlane>;
+
+function createWebGLRenderer(canvas: HTMLCanvasElement, mesh: Mesh, tex: HTMLCanvasElement, projection: M4) {
+  const gl = canvas.getContext("webgl2", { antialias: true, premultipliedAlpha: false, alpha: true });
+  if (!gl) return null;
   const sh = (t: number, s: string) => {
     const x = gl.createShader(t)!;
     gl.shaderSource(x, s);
@@ -466,25 +477,21 @@ function fly(rect: DOMRect, tex: HTMLCanvasElement, onLaunch: () => void, onDone
   }
   gl.useProgram(pg);
 
-  const W = rect.width,
-    H = rect.height;
-  const P = buildPlane(W, H);
-  const pos = new Float32Array(P.count * 3);
   const pb = gl.createBuffer();
   const ub = gl.createBuffer();
   const ib = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, ub);
-  gl.bufferData(gl.ARRAY_BUFFER, P.uv, gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, mesh.uv, gl.STATIC_DRAW);
   const aUv = gl.getAttribLocation(pg, "uv");
   gl.enableVertexAttribArray(aUv);
   gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, pb);
-  gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, mesh.count * 3 * Float32Array.BYTES_PER_ELEMENT, gl.DYNAMIC_DRAW);
   const aP = gl.getAttribLocation(pg, "p");
   gl.enableVertexAttribArray(aP);
   gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, P.idx, gl.STATIC_DRAW);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.idx, gl.STATIC_DRAW);
 
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
@@ -494,37 +501,195 @@ function fly(rect: DOMRect, tex: HTMLCanvasElement, onLaunch: () => void, onDone
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-  const fov = (30 * Math.PI) / 180;
-  const D = vh / 2 / Math.tan(fov / 2);
-  const pr = persp(fov, vw / vh, 20, D * 6);
-  const view = tr(0, 0, -D);
   const uMv = gl.getUniformLocation(pg, "mv");
   const uPr = gl.getUniformLocation(pg, "pr");
   const uFade = gl.getUniformLocation(pg, "fade");
-  gl.uniformMatrix4fv(uPr, false, pr);
+  gl.uniformMatrix4fv(uPr, false, projection);
   gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  gl.viewport(0, 0, cv.width, cv.height);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+
+  return {
+    draw(positions: Float32Array, mv: M4, opacity: number) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, positions);
+      gl.uniformMatrix4fv(uMv, false, mv);
+      gl.uniform1f(uFade, opacity);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.drawElements(gl.TRIANGLES, mesh.idx.length, gl.UNSIGNED_SHORT, 0);
+    },
+    dispose() {
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    },
+  };
+}
+
+function createCanvasRenderer(canvas: HTMLCanvasElement, mesh: Mesh, tex: HTMLCanvasElement, projection: M4) {
+  const ctx = canvas.getContext("2d");
+  const source = tex.getContext("2d");
+  if (!ctx || !source) return null;
+
+  const texture = source.getImageData(0, 0, tex.width, tex.height).data;
+  const { width, height } = canvas;
+  const frame = ctx.createImageData(width, height);
+  const depth = new Float32Array(width * height);
+  const projected = new Float32Array(mesh.count * 4);
+
+  return {
+    draw(positions: Float32Array, mv: M4, opacity: number) {
+      const camera = mul(projection, mv);
+      const pixels = frame.data;
+      const alpha = Math.round(opacity * 255);
+      pixels.fill(0);
+      depth.fill(Infinity);
+
+      for (let index = 0; index < mesh.count; index++) {
+        const i = index * 3, j = index * 4;
+        const x = positions[i], y = positions[i + 1], z = positions[i + 2];
+        const w = 1 / (camera[3] * x + camera[7] * y + camera[11] * z + camera[15]);
+        projected[j] = ((camera[0] * x + camera[4] * y + camera[8] * z + camera[12]) * w + 1) * width / 2;
+        projected[j + 1] = (1 - (camera[1] * x + camera[5] * y + camera[9] * z + camera[13]) * w) * height / 2;
+        projected[j + 2] = (camera[2] * x + camera[6] * y + camera[10] * z + camera[14]) * w;
+        projected[j + 3] = w;
+      }
+
+      // Resolve overlapping paper layers per pixel, as WebGL does with its depth buffer.
+      for (let face = 0; face < mesh.idx.length; face += 3) {
+        const i = mesh.idx[face], j = mesh.idx[face + 1], k = mesh.idx[face + 2];
+        const a = i * 4, b = j * 4, c = k * 4;
+        const ax = projected[a], ay = projected[a + 1];
+        const bx = projected[b], by = projected[b + 1];
+        const cx = projected[c], cy = projected[c + 1];
+        const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+        if (Math.abs(area) < .01) continue;
+        const left = Math.max(0, Math.floor(Math.min(ax, bx, cx)));
+        const right = Math.min(width, Math.ceil(Math.max(ax, bx, cx)));
+        const top = Math.max(0, Math.floor(Math.min(ay, by, cy)));
+        const bottom = Math.min(height, Math.ceil(Math.max(ay, by, cy)));
+
+        const front = area < 0;
+        const aw = projected[a + 3], bw = projected[b + 3], cw = projected[c + 3];
+        const du = (by - cy) / area, dv = (cy - ay) / area;
+        const normalX = (positions[j * 3 + 1] - positions[i * 3 + 1]) * (positions[k * 3 + 2] - positions[i * 3 + 2])
+          - (positions[j * 3 + 2] - positions[i * 3 + 2]) * (positions[k * 3 + 1] - positions[i * 3 + 1]);
+        const normalY = (positions[j * 3 + 2] - positions[i * 3 + 2]) * (positions[k * 3] - positions[i * 3])
+          - (positions[j * 3] - positions[i * 3]) * (positions[k * 3 + 2] - positions[i * 3 + 2]);
+        const normalZ = (positions[j * 3] - positions[i * 3]) * (positions[k * 3 + 1] - positions[i * 3 + 1])
+          - (positions[j * 3 + 1] - positions[i * 3 + 1]) * (positions[k * 3] - positions[i * 3]);
+        const normalLength = Math.hypot(normalX, normalY, normalZ);
+        const light = normalLength ? Math.abs((-.48 * normalX + .43 * normalY + .76 * normalZ) / normalLength) : 0;
+        const shade = .76 + .24 * light;
+        const iu = mesh.uv[i * 2] * aw, ju = mesh.uv[j * 2] * bw, ku = mesh.uv[k * 2] * cw;
+        const iv = mesh.uv[i * 2 + 1] * aw, jv = mesh.uv[j * 2 + 1] * bw, kv = mesh.uv[k * 2 + 1] * cw;
+
+        for (let y = top; y < bottom; y++) {
+          const offsetY = y + .5 - cy;
+          let u = du * (left + .5 - cx) + (cx - bx) * offsetY / area;
+          let v = dv * (left + .5 - cx) + (ax - cx) * offsetY / area;
+          for (let x = left; x < right; x++, u += du, v += dv) {
+            const w = 1 - u - v;
+            if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue;
+            const index = y * width + x;
+            const z = projected[a + 2] * u + projected[b + 2] * v + projected[c + 2] * w;
+            if (z >= depth[index]) continue;
+            depth[index] = z;
+
+            let sample = 0;
+            if (front) {
+              const reciprocal = 1 / (aw * u + bw * v + cw * w);
+              const tx = Math.min(tex.width - 1, Math.floor(clamp01((iu * u + ju * v + ku * w) * reciprocal) * tex.width));
+              const ty = Math.min(tex.height - 1, Math.floor(clamp01(1 - (iv * u + jv * v + kv * w) * reciprocal) * tex.height));
+              sample = (ty * tex.width + tx) * 4;
+            }
+            const color = index * 4;
+            pixels[color] = texture[sample] * shade * (front ? 1 : .95);
+            pixels[color + 1] = texture[sample + 1] * shade * (front ? 1 : .92);
+            pixels[color + 2] = texture[sample + 2] * shade * (front ? 1 : .88);
+            pixels[color + 3] = alpha;
+          }
+        }
+      }
+      ctx.putImageData(frame, 0, 0);
+    },
+    dispose() {},
+  };
+}
+
+function fly(
+  rect: DOMRect,
+  viewport: ReturnType<typeof getFlightViewport>,
+  tex: HTMLCanvasElement,
+  onLaunch: () => void,
+  onExit: () => void,
+  onDone: () => void,
+) {
+  const { width: vw, height: vh, dpr } = viewport;
+  const wrapEl = document.createElement("div");
+  wrapEl.setAttribute("aria-hidden", "true");
+  wrapEl.dataset.paperFlight = "";
+  wrapEl.style.cssText = "position:fixed;z-index:2147483000;pointer-events:none;overflow:hidden";
+  Object.assign(wrapEl.style, {
+    left: `${viewport.left}px`, top: `${viewport.top}px`,
+    width: `${vw}px`, height: `${vh}px`,
+  });
+  const cv = document.createElement("canvas");
+  cv.width = Math.round(vw * dpr);
+  cv.height = Math.round(vh * dpr);
+  cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
+  const trail = document.createElement("canvas");
+  trail.width = cv.width;
+  trail.height = cv.height;
+  trail.style.cssText = cv.style.cssText;
+  wrapEl.appendChild(trail);
+  wrapEl.appendChild(cv);
+  const tc = trail.getContext("2d");
+  if (!tc) return null;
+
+  const W = rect.width;
+  const H = rect.height;
+  const P = buildPlane(W, H);
+  const pos = new Float32Array(P.count * 3);
+  const fov = Math.PI / 6;
+  const D = vh / 2 / Math.tan(fov / 2);
+  const pr = persp(fov, vw / vh, 20, D * 6);
+  const view = tr(0, 0, -D);
+
+  let renderer = createWebGLRenderer(cv, P, tex, pr);
+  const switchToCanvas = () => {
+    const canvas = document.createElement("canvas");
+    const ratio = Math.min(1.25, dpr, Math.sqrt(650_000 / (vw * vh)));
+    canvas.width = Math.round(vw * ratio);
+    canvas.height = Math.round(vh * ratio);
+    canvas.style.cssText = cv.style.cssText;
+    const fallback = createCanvasRenderer(canvas, P, tex, pr);
+    if (fallback) {
+      cv.replaceWith(canvas);
+      wrapEl.dataset.paperRenderer = "canvas";
+    }
+    return fallback;
+  };
+  if (renderer) wrapEl.dataset.paperRenderer = "webgl";
+  else renderer = switchToCanvas();
+  if (!renderer) return null;
 
   const centerX = rect.left + W / 2;
   const centerY = rect.top + H / 2;
-  const lift = Math.min(38, H * 0.08);
-  const flightStart = [centerX - 14, centerY - lift + 8];
-  const flightEnd = [vw + Math.min(95, W * 0.3), -Math.min(95, H * 0.22)];
+  const lift = Math.min(34, H * .09);
+  const direction = centerX > vw * .84 ? -1 : 1;
+  const setback = Math.min(20, W * .06) * direction;
+  const edge = Math.min(90, W * .27);
+  const flightStart = [centerX - setback, centerY - lift + H * .04];
+  const flightEnd = [direction === 1 ? vw + edge : -edge, -H * .18];
   const travelX = flightEnd[0] - flightStart[0];
   const travelY = flightEnd[1] - flightStart[1];
   const route = [
     flightStart,
-    [flightStart[0] + travelX * 0.41, flightStart[1] + travelY * 0.18],
-    [flightEnd[0] - travelX * 0.2, flightEnd[1] - travelY * 0.24],
+    [flightStart[0] + travelX * .32, flightStart[1] + travelY * .14],
+    [flightEnd[0] - travelX * .2, flightEnd[1] - travelY * .32],
     flightEnd,
   ];
   const trailPoints: number[][] = [];
-  const folds = [[0.17, 0.52], [0.55, 0.92], [0.95, 1.29], [1.32, 1.66]];
-  const departure = 1.82;
-  const arrival = 2.88;
-  const span = (start: number, end: number, now: number) => clamp01((now - start) / (end - start));
 
   const routeAt = (t: number) => route[0].map((value, axis) => {
     const u = 1 - t;
@@ -533,66 +698,74 @@ function fly(rect: DOMRect, tex: HTMLCanvasElement, onLaunch: () => void, onDone
   });
 
   const headingAt = (t: number) => {
-    const point = routeAt(t);
-    const nearby = routeAt(Math.min(.999, t + .002));
-    return Math.atan2(point[0] - nearby[0], point[1] - nearby[1]);
+    const u = 1 - t;
+    const tangent = flightStart.map((point, axis) =>
+      u * u * (route[1][axis] - point)
+      + 2 * u * t * (route[2][axis] - route[1][axis])
+      + t * t * (route[3][axis] - route[2][axis]));
+    return -Math.atan2(tangent[0], -tangent[1]);
   };
 
   let startedAt: number | undefined;
   let launched = false;
+  let exited = false;
   let raf = 0;
   let done = false;
+  const contextLost = () => {
+    renderer = switchToCanvas();
+    if (!renderer) finish();
+  };
   const finish = () => {
     if (done) return;
     done = true;
     cancelAnimationFrame(raf);
-    cv.removeEventListener("webglcontextlost", finish);
+    cv.removeEventListener("webglcontextlost", contextLost);
     wrapEl.remove();
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    renderer?.dispose();
     onDone();
   };
 
   const frame = (now: number) => {
     startedAt ??= now;
     const seconds = (now - startedAt) / 1000;
-    const activeFold = folds.findIndex(([, end]) => seconds < end);
+    const activeFold = foldTiming.findIndex(([, end]) => seconds < end);
     if (activeFold === -1) {
-      P.pose(folds.length, 0, pos);
+      P.pose(foldTiming.length, 0, pos);
     } else {
-      const [start, end] = folds[activeFold];
-      P.pose(activeFold, ease(span(start, end, seconds)), pos);
+      const [start, end] = foldTiming[activeFold];
+      P.pose(activeFold, span(start, end, seconds), pos);
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER, pb);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
 
-    const aim = ease(span(0.96, 1.66, seconds));
-    const windup = ease(span(1.56, departure, seconds));
+    const liftSheet = smoothStep(span(.18, 1.25, seconds));
+    const aim = smoothStep(span(2.36, 3.17, seconds));
+    const windup = smoothStep(span(3.01, departure, seconds));
     const timeInFlight = span(departure, arrival, seconds);
-    const progress = timeInFlight ** 1.55;
+    const progress = timeInFlight ** 1.42;
     const [x, y] = seconds < departure
-      ? [mix(centerX, flightStart[0], windup), centerY - lift * aim + 8 * windup]
+      ? [mix(centerX, flightStart[0], windup), centerY - lift * aim + H * .04 * windup]
       : routeAt(progress);
-    const heading = mix(0, headingAt(Math.min(.995, progress)), aim);
-    const pitch = mix(0, -.55, aim) + .18 * Math.sin(Math.PI * timeInFlight);
-    const bank = -.17 * aim - .24 * Math.sin(Math.PI * timeInFlight);
-    const scale = mix(1, .63, aim) * mix(1, .39, progress);
+    const heading = headingAt(progress) * aim;
+    const liftPulse = Math.sin(Math.PI * timeInFlight);
+    const pitch = -.09 * liftSheet - .37 * aim - .15 * windup * (1 - timeInFlight) + .18 * liftPulse;
+    const bank = direction * (-.07 * liftSheet - .11 * aim - .19 * liftPulse
+      + .05 * Math.sin(timeInFlight * Math.PI * 3) * liftPulse);
+    const scale = mix(1, .70, aim);
     const rotation = mul(rz(heading), mul(rx(pitch), ry(bank)));
-    const position = tr(x - vw / 2, vh / 2 - y, 0);
+    const depth = D * (.64 * progress - .032 * liftSheet * (1 - aim));
+    const perspectiveScale = 1 + depth / D;
+    const position = tr((x - vw / 2) * perspectiveScale, (vh / 2 - y) * perspectiveScale, -depth);
     const mv = mul(view, mul(position, mul(rotation, sc(scale))));
-    const opacity = span(0, .16, seconds) * (1 - span(.88, 1, progress));
+    const opacity = smoothStep(span(0, .21, seconds)) * (1 - smoothStep(span(.85, 1, progress)));
 
-    gl.uniformMatrix4fv(uMv, false, mv);
-    gl.uniform1f(uFade, opacity);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.drawElements(gl.TRIANGLES, P.idx.length, gl.UNSIGNED_SHORT, 0);
+    renderer?.draw(pos, mv, opacity);
 
     tc.clearRect(0, 0, trail.width, trail.height);
     if (seconds < departure) {
-      const radius = W * mix(.43, .27, aim) * dpr;
+      const radius = W * mix(.48, .30, aim) * dpr;
       const shadowX = (x + 7) * dpr;
       const shadowY = (y + mix(H * .22, 38, aim)) * dpr;
       const gradient = tc.createRadialGradient(shadowX, shadowY, 0, shadowX, shadowY, radius);
-      gradient.addColorStop(0, `rgba(38,27,19,${.17 * opacity * (1 - windup * .45)})`);
+      gradient.addColorStop(0, `rgba(38,27,19,${.17 * opacity * (1 - windup * .66)})`);
       gradient.addColorStop(1, "rgba(38,27,19,0)");
       tc.fillStyle = gradient;
       tc.fillRect(shadowX - radius, shadowY - radius, radius * 2, radius * 2);
@@ -602,10 +775,14 @@ function fly(rect: DOMRect, tex: HTMLCanvasElement, onLaunch: () => void, onDone
         onLaunch();
       }
       const tail = xf(mul(pr, mv), [0, -H * 0.45, 0]);
-      trailPoints.push([(tail[0] * .5 + .5) * trail.width, (.5 - tail[1] * .5) * trail.height]);
+      const point = [(tail[0] * .5 + .5) * trail.width, (.5 - tail[1] * .5) * trail.height];
+      const last = trailPoints.at(-1);
+      if (!last || Math.hypot(point[0] - last[0], point[1] - last[1]) > 4 * dpr) {
+        trailPoints.push(point);
+      }
       if (trailPoints.length > 1) {
-        const alpha = .74 * span(0, .21, progress) * (1 - span(.7, 1, progress));
-        tc.lineWidth = 1.7 * dpr;
+        const alpha = .52 * smoothStep(span(0, .24, progress)) * (1 - smoothStep(span(.67, 1, progress)));
+        tc.lineWidth = 1.4 * dpr;
         tc.setLineDash([2 * dpr, 7 * dpr]);
         tc.lineCap = "round";
         tc.strokeStyle = `rgba(172,131,84,${alpha})`;
@@ -614,38 +791,52 @@ function fly(rect: DOMRect, tex: HTMLCanvasElement, onLaunch: () => void, onDone
         for (const [trailX, trailY] of trailPoints.slice(1)) tc.lineTo(trailX, trailY);
         tc.stroke();
       }
+      if (!exited && timeInFlight >= .83) {
+        exited = true;
+        onExit();
+      }
     }
     if (seconds < arrival) raf = requestAnimationFrame(frame);
     else finish();
   };
-  cv.addEventListener("webglcontextlost", finish, { once: true });
+  cv.addEventListener("webglcontextlost", contextLost, { once: true });
   document.body.appendChild(wrapEl);
   raf = requestAnimationFrame(frame);
   return finish;
 }
 
-export async function animatePaperPlane(form: HTMLElement, data: BookingPayload, signal: AbortSignal) {
+export async function animatePaperPlane(
+  form: HTMLElement,
+  data: BookingPayload,
+  signal: AbortSignal,
+  onExit: () => void,
+) {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (signal.aborted || motion.matches || document.hidden) return;
 
   const bounds = form.getBoundingClientRect();
-  if (bounds.bottom <= 0 || bounds.top >= window.innerHeight || bounds.width === 0) return;
-  const visibleTop = Math.max(bounds.top, 24);
-  const visibleBottom = Math.min(bounds.bottom, window.innerHeight - 24);
+  const viewport = getFlightViewport();
+  const viewportEvents = window.visualViewport;
+  const margin = Math.max(10, Math.min(26, viewport.width * .045, viewport.height * .06));
+  const visibleTop = Math.max(bounds.top - viewport.top, margin);
+  const visibleBottom = Math.min(bounds.bottom - viewport.top, viewport.height - margin);
   const visibleHeight = visibleBottom - visibleTop;
-  if (visibleHeight < 120) return;
-  const height = Math.min(visibleHeight - 16, window.innerHeight * .68, bounds.width * 1.18);
-  const width = Math.min(bounds.width * .96, height * .93);
-  const left = bounds.left + (bounds.width - width) / 2;
-  const top = visibleTop + (visibleHeight - height) / 2;
+  const width = Math.min(bounds.width || viewport.width, viewport.width - margin * 2, viewport.height * .56, 520);
+  if (width < 50) return;
+  const height = width / .78;
+  const preferredLeft = bounds.left - viewport.left + (bounds.width - width) / 2;
+  const left = Math.max(margin, Math.min(preferredLeft, viewport.width - width - margin));
+  const center = visibleHeight >= height * .45 ? (visibleTop + visibleBottom) / 2 : viewport.height * .5;
+  const top = Math.max(margin, Math.min(center - height / 2, viewport.height - height - margin));
   const rect = new DOMRect(left, top, width, height);
-  const texture = drawLetter(width, height, Math.min(2, window.devicePixelRatio || 1), data, form);
+  const texture = drawLetter(width, height, viewport.dpr, data, form);
 
   await new Promise<void>((resolve) => {
     let fade: Animation | undefined;
     const finish = () => {
       window.clearTimeout(timeout);
-      window.removeEventListener("resize", cancel);
+      window.removeEventListener("resize", checkViewport);
+      viewportEvents?.removeEventListener("resize", checkViewport);
       document.removeEventListener("visibilitychange", cancel);
       motion.removeEventListener("change", cancel);
       signal.removeEventListener("abort", cancel);
@@ -657,22 +848,27 @@ export async function animatePaperPlane(form: HTMLElement, data: BookingPayload,
       resolve();
     };
     const cancel = () => (stopFlight ?? finish)();
+    const checkViewport = () => {
+      const next = getFlightViewport();
+      if (Math.abs(next.width - viewport.width) > 24 || Math.abs(next.height - viewport.height) > 110) cancel();
+    };
     const alignReceipt = () => {
       const top = form.getBoundingClientRect().top;
       if (top < 75 || top > window.innerHeight * .6) {
         form.scrollIntoView({ block: "start", behavior: "smooth" });
       }
     };
-    const stopFlight = texture && fly(rect, texture, alignReceipt, finish);
-    const timeout = window.setTimeout(cancel, 3400);
-    window.addEventListener("resize", cancel);
+    const stopFlight = texture && fly(rect, viewport, texture, alignReceipt, onExit, finish);
+    const timeout = window.setTimeout(cancel, arrival * 1000 + 900);
+    window.addEventListener("resize", checkViewport);
+    viewportEvents?.addEventListener("resize", checkViewport);
     document.addEventListener("visibilitychange", cancel);
     motion.addEventListener("change", cancel);
     signal.addEventListener("abort", cancel, { once: true });
 
     fade = form.animate?.(
       [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 165, easing: "ease-out", fill: "forwards" },
+      { duration: 210, easing: "ease-out", fill: "forwards" },
     );
     if (!fade) {
       cancel();

@@ -138,7 +138,7 @@ export default function IletisimPage() {
             {/* Sağ Kolon: 3 Adımlı Rezervasyon Formu */}
             <div className={styles.formColumn} id="randevu-formu" tabIndex={-1}>
               <Suspense fallback={<div style={{ minHeight: '520px' }} />}>
-                <BookingForm />
+                <BookingForm presentation="letter" />
               </Suspense>
             </div>
           </div>

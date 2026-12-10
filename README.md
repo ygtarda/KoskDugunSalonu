@@ -59,7 +59,7 @@ Başvurular için sunucuda `DATABASE_URL` tanımlayın ve hedef PostgreSQL verit
 
 [`.env.example`](.env.example), alıcı için `CONTACT_RECEIVER_EMAIL`, gönderici için `EMAIL_FROM` ve Resend, SendGrid veya SMTP ayarlarını gösterir. Yerel posta yakalama için örnek SMTP adresi `localhost:1025` olarak verilir. E-posta sağlayıcısından bağımsız bir HTTPS uyarı uç noktası için `CONTACT_ALERT_WEBHOOK_URL` ekleyin. Uyarı yalnızca teknik olay ve takip referansı taşır. Uyarı yapılandırılmadığında veya hata verdiğinde sonuç veri tabanına ve sunucu loguna kaydedilir.
 
-Kayıt tamamlandığında form takip referansı gösterir. Aynı gönderim anahtarı tekrarlandığında mevcut kayıt kullanılır. Bildirim başarısızlığı, talebi silmez. İşletme, başarısız bildirimleri ve uzun süre beklemede kalan kayıtları yetkili veri tabanı erişimiyle takip etmelidir. Önceki JSON dosyasından otomatik aktarım yapılmaz.
+Kayıt tamamlandığında form talebin özetini gösterir. Aynı gönderim anahtarı tekrarlandığında mevcut kayıt kullanılır. Bildirim başarısızlığı, talebi silmez. İşletme, başarısız bildirimleri ve uzun süre beklemede kalan kayıtları yetkili veri tabanı erişimiyle takip etmelidir. Önceki JSON dosyasından otomatik aktarım yapılmaz.
 
 ### Dağıtım
 

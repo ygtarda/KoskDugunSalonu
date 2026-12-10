@@ -57,7 +57,8 @@
 .form {
   grid-area: form;
   min-width: 0;
-  scroll-margin-top: calc(var(--site-header-height) + var(--safe-top) + 1rem);
+  overflow-anchor: none;
+  scroll-margin-top: .5rem;
   --contact-card-padding: clamp(1rem, 3.2vw, 2rem);
   --contact-card-heading-gap: .9rem;
   --contact-card-title: clamp(1.35rem, 3.2vw, 2.1rem);

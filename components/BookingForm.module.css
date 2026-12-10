@@ -1453,18 +1453,13 @@
 
 .letterPaper,
 .letterReceipt {
-  --letter-rule: color-mix(in srgb, var(--color-champagne) 13%, transparent);
-  --letter-edge: color-mix(in srgb, var(--color-champagne) 36%, var(--color-bg));
-  --letter-paper: color-mix(in srgb, var(--color-bg) 96%, var(--color-powder));
-  --color-surface: var(--letter-paper);
-  --color-surface-subtle: color-mix(in srgb, var(--color-bg) 90%, var(--color-powder));
-  --color-border: var(--letter-edge);
+  --letter-edge: color-mix(in srgb, var(--color-champagne) 21%, var(--color-stone));
   --color-border-accent: var(--color-champagne);
-  border-radius: var(--radius-md);
-  box-shadow: 0 1px 2px #21170e0d, 0 20px 42px -32px #21170e85;
 }
 
 .letterPaper {
+  --letter-rule: color-mix(in srgb, var(--color-border) 40%, transparent);
+  scroll-margin-top: .5rem;
   background-image: repeating-linear-gradient(transparent 0 29px, var(--letter-rule) 29px 30px);
 }
 
@@ -1546,7 +1541,7 @@
 }
 
 .letterReceipt .successTitle {
-  scroll-margin-top: calc(var(--site-header-height) + var(--safe-top) + 1.25rem);
+  scroll-margin-top: .5rem;
 }
 
 .letterReceipt .successTitle:focus {
@@ -1583,21 +1578,8 @@
   gap: .8rem 1.2rem;
 }
 
-.letterReceipt .receiptGrid > :first-child,
-.letterReceipt .receiptGrid > :nth-child(3) {
-  grid-column: 1 / -1;
-}
-
-.letterReceipt .receiptGrid > :first-child {
-  padding: .65rem .8rem;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-subtle);
-}
-
-.letterReceipt .receiptGrid > :first-child dd {
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+.letterReceipt .receiptActions {
+  margin-top: 1.2rem;
 }
 
 @keyframes letterReceiptOpen {
@@ -1612,8 +1594,8 @@
 }
 
 @media (max-width: 600px) {
-  .letterReceipt {
-    justify-content: start;
+  .letterReceipt .receiptGrid > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
   }
 }
 

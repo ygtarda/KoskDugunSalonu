@@ -239,7 +239,6 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFolding, setIsFolding] = useState(false);
   const [receipt, setReceipt] = useState<BookingReceipt | null>(null);
-  const letterHeight = useRef<number>();
   const retry = useRef<{ body: string; key: string } | null>(null);
   const receiptHeading = useRef<HTMLHeadingElement>(null);
 
@@ -442,20 +441,24 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
 
       if (response.ok && result?.accepted === true && typeof result.id === 'string' &&
           ['sent', 'pending', 'failed'].includes(result.notification)) {
-        if (paperRef.current) letterHeight.current = paperRef.current.offsetHeight;
+        let shown = false;
+        const showReceipt = () => {
+          if (shown || flight?.signal.aborted) return;
+          shown = true;
+          setReceipt(result);
+          setSelectedPackageBadge(null);
+        };
         if (flight && !flight.signal.aborted && paperRef.current &&
             !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           setIsFolding(true);
           try {
             const { animatePaperPlane } = await import('@/components/ui/paper-plane');
-            if (paperRef.current) await animatePaperPlane(paperRef.current, payload, flight.signal);
+            if (paperRef.current) await animatePaperPlane(paperRef.current, payload, flight.signal, showReceipt);
           } catch {
             // The saved request can be shown even if the optional animation cannot run.
           }
         }
-        if (flight?.signal.aborted) return;
-        setReceipt(result);
-        setSelectedPackageBadge(null);
+        showReceipt();
       } else {
         setSubmitError(result?.error || 'Talebin kaydedildiğini doğrulayamadık. Tekrar deneyebilir veya bizi arayabilirsiniz.');
       }
@@ -489,7 +492,6 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
     setErrors({});
     setCurrentStep(1);
     setReceipt(null);
-    letterHeight.current = undefined;
     retry.current = null;
     setSubmitError(null);
 
@@ -519,9 +521,9 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
   if (receipt) {
     return (
       <div
+        key={isLetter ? 'letter-receipt' : undefined}
         className={`${styles.successCard}${isLetter ? ` ${styles.letterReceipt}` : ''}`}
         id="booking-receipt-card"
-        style={isLetter ? { minBlockSize: letterHeight.current } : undefined}
       >
         <header className={styles.successHeader}>
           <div className={styles.successIconWrapper}>
@@ -543,10 +545,6 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
         <div className={styles.receiptBox}>
           <div className={styles.receiptTitle}>Kayıt Özeti</div>
           <dl className={styles.receiptGrid}>
-            <div>
-              <dt className={styles.receiptLabel}>Talep referansı</dt>
-              <dd className={styles.receiptValue} style={{ overflowWrap: 'anywhere' }}>{receipt.id}</dd>
-            </div>
             <div>
               <dt className={styles.receiptLabel}>Organizasyon Türü</dt>
               <dd className={styles.receiptValue}>{eventType}</dd>
@@ -591,6 +589,7 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
   // ACTIVE MULTI-STEP FORM
   return (
     <div
+      key={isLetter ? 'letter-form' : undefined}
       ref={isLetter ? paperRef : undefined}
       className={`${styles.formContainer}${isLetter ? ` ${styles.letterPaper}` : ''}`}
       id="concierge-booking-form"
