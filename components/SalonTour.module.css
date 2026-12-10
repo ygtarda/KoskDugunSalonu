@@ -100,20 +100,6 @@
 }
 
 
-.preparing { opacity: 0; pointer-events: none; }
-
-.photoStatus {
-  position: absolute;
-  inset-inline-end: .65rem;
-  inset-block-end: .65rem;
-  padding: .2rem .55rem;
-  border-radius: var(--radius-sm);
-  background: rgb(32 25 21 / 85%);
-  color: white;
-  font-size: .8rem;
-}
-
-
 .mobileOptions { display: none; }
 @media (max-width: 600px) {
   .header .options { display: none; }

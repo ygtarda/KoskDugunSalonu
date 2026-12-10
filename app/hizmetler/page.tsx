@@ -1,6 +1,5 @@
 import { venueSchemaId } from '@/lib/venue-details';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import Breadcrumb from '@/components/Breadcrumb';
@@ -113,33 +112,29 @@ export default function HizmetlerPage() {
           <h1 id="services-title">Davetinizi planlayın</h1>
           <p>Davet türünüzü seçin, salon düzenini inceleyin ve tarihiniz için teklif isteyin.</p>
         </div>
-        <ServiceSelector options={services.map((service, index) => ({
+        <ServiceSelector options={services.map((service) => ({
           id: service.id,
           label: service.label,
+          image: service.image,
+          alt: service.alt,
           content: (
             <>
-              <div className={styles.photo}>
-                <Image src={service.image} alt={service.alt} fill
-                  sizes="(max-width: 760px) 89vw, (max-width: 1200px) 49vw, 615px"
-                  priority={index === 0} loading={index === 0 ? 'eager' : 'lazy'}
-                  placeholder="blur" />
-              </div>
-              <div className={styles.copy}>
-                <h2>{service.title}</h2>
-                <p>{service.description}</p>
-                <Link href={`/iletisim?paket=${service.id}#randevu-formu`} className={`btn-enquiry ${styles.offer}`}>
-                  Bu davet için teklif iste <ArrowUpRight size={18} aria-hidden="true" />
-                </Link>
-                <details className={`animated-disclosure ${styles.details}`}>
-                  <summary>Planlanabilecek ayrıntılar <ChevronDown size={17} aria-hidden="true" /></summary>
+              <h2>{service.title}</h2>
+              <p>{service.description}</p>
+              <Link href={`/iletisim?paket=${service.id}#randevu-formu`} className={`btn-enquiry ${styles.offer}`}>
+                Bu davet için teklif iste <ArrowUpRight size={18} aria-hidden="true" />
+              </Link>
+              <details className={`animated-disclosure ${styles.details}`}>
+                <summary>Planlanabilecek ayrıntılar <ChevronDown size={17} aria-hidden="true" /></summary>
+                <div className={styles.detailsBody}>
                   <ul>{service.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
                   {service.landing && (
                     <Link href={`/${service.landing.slug}`} className={styles.detailLink}>
                       {service.landing.title} <ArrowUpRight size={16} aria-hidden="true" />
                     </Link>
                   )}
-                </details>
-              </div>
+                </div>
+              </details>
             </>
           ),
         }))} />

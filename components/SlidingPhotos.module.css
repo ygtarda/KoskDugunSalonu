@@ -1,0 +1,18 @@
+.slide {
+  position: absolute;
+  inset: 0;
+}
+
+.slide[data-visible='false'] { opacity: 0; pointer-events: none; }
+
+.status {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: .65rem;
+  inset-block-end: .65rem;
+  padding: .2rem .55rem;
+  border-radius: var(--radius-sm);
+  background: rgb(32 25 21 / 85%);
+  color: white;
+  font-size: .8rem;
+}

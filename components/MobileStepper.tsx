@@ -10,7 +10,7 @@ const offsets = [-3, -2, -1, 0, 1, 2, 3];
 export default function MobileStepper({ labels, active, onSelect, label }: {
   labels: string[];
   active: number;
-  onSelect: (index: number) => void;
+  onSelect: (index: number, direction: -1 | 1) => void;
   label: string;
 }) {
   const [rail, setRail] = useState({ position: active, selection: active, revision: 0 });
@@ -66,7 +66,7 @@ export default function MobileStepper({ labels, active, onSelect, label }: {
     const selection = optionAt(position);
     if (selection === active) return;
     setRail({ ...rail, position, selection });
-    onSelect(selection);
+    onSelect(selection, offset < 0 ? -1 : 1);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {

@@ -51,7 +51,8 @@ export default function CinematicHero({ exploreHref = "#salon-ozellikleri" }: { 
       </div>
 
       <a href={exploreHref} className={styles.explore}>
-        Salonu keşfet <ArrowDown size={16} aria-hidden="true" />
+        <span className={styles.exploreLabel}>Salonu keşfet</span>
+        <ArrowDown size={16} aria-hidden="true" />
       </a>
     </section>
   );

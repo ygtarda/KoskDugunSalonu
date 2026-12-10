@@ -69,7 +69,7 @@ export default function Header() {
   const navigationLinks = links.map(({ href, label }) => (
     <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}
       onClick={() => drawer.current?.close()}>
-      {label}
+      <span className={styles.navLabel}>{label}</span>
     </Link>
   ));
 
@@ -91,7 +91,8 @@ export default function Header() {
           </Link>
           <nav className={styles.desktopNav} aria-label="Ana menü">{navigationLinks}</nav>
           <Link href="/iletisim" className={styles.contact} aria-current={pathname === '/iletisim' ? 'page' : undefined}>
-            İletişim <ArrowUpRight size={16} aria-hidden="true" />
+            <span className={styles.navLabel}>İletişim</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
           <button type="button" className={styles.menuButton} aria-controls="mobile-menu"
             aria-expanded={menuOpen} onClick={openMenu}>
@@ -117,7 +118,10 @@ export default function Header() {
         <nav className={styles.drawerNav} aria-label="Mobil menü">
           {navigationLinks}
           <Link href="/iletisim" aria-current={pathname === '/iletisim' ? 'page' : undefined}
-            onClick={() => drawer.current?.close()}>İletişim <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            onClick={() => drawer.current?.close()}>
+            <span className={styles.navLabel}>İletişim</span>
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
         </nav>
         <address className={styles.address}>
           <a href="tel:+905382969079"><Phone size={16} aria-hidden="true" /> 0538 296 90 79</a>

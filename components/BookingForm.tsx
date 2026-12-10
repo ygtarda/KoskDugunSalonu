@@ -14,6 +14,7 @@ import {
   MessageSquare,
   UserRound,
   Phone,
+  Send,
   Mail,
   Users,
   ArrowRight,
@@ -100,7 +101,12 @@ function formatDisplayDate(date: Date | null): string {
   return `${day} ${month} ${year}, ${dayName}`;
 }
 
-export default function BookingForm() {
+export default function BookingForm({ presentation }: { presentation?: 'letter' } = {}) {
+  const isLetter = presentation === 'letter';
+  const paperRef = useRef<HTMLDivElement>(null);
+  const paperFlight = useRef<AbortController | null>(null);
+  useEffect(() => () => paperFlight.current?.abort(), []);
+
   const searchParams = useSearchParams();
   const paketParam = searchParams.get('paket');
 
@@ -140,6 +146,11 @@ export default function BookingForm() {
 
     if (animFrameRef.current) {
       cancelAnimationFrame(animFrameRef.current);
+    }
+
+    if (isLetter && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplayGuestCount(clampedTarget);
+      return;
     }
 
     const startVal = displayGuestCount;
@@ -226,13 +237,28 @@ export default function BookingForm() {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isFolding, setIsFolding] = useState(false);
   const [receipt, setReceipt] = useState<BookingReceipt | null>(null);
+  const letterHeight = useRef<number>();
   const retry = useRef<{ body: string; key: string } | null>(null);
   const receiptHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (receipt) receiptHeading.current?.focus();
-  }, [receipt]);
+    if (!receipt) return;
+    if (isLetter) {
+      const heading = receiptHeading.current;
+      heading?.focus({ preventScroll: true });
+      const top = heading?.getBoundingClientRect().top ?? 0;
+      if (top < 80 || top > window.innerHeight * .7) {
+        heading?.scrollIntoView({
+          block: 'start',
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        });
+      }
+    } else {
+      receiptHeading.current?.focus();
+    }
+  }, [isLetter, receipt]);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Refs
@@ -381,6 +407,9 @@ export default function BookingForm() {
   // Final Submit Handler: API rotasına istek atar ve e-posta tetikler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLetter && paperFlight.current) return;
+    const flight = isLetter ? new AbortController() : null;
+    paperFlight.current = flight;
     setIsSubmitting(true);
     setSubmitError(null);
     try {
@@ -413,6 +442,18 @@ export default function BookingForm() {
 
       if (response.ok && result?.accepted === true && typeof result.id === 'string' &&
           ['sent', 'pending', 'failed'].includes(result.notification)) {
+        if (paperRef.current) letterHeight.current = paperRef.current.offsetHeight;
+        if (flight && !flight.signal.aborted && paperRef.current &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          setIsFolding(true);
+          try {
+            const { animatePaperPlane } = await import('@/components/ui/paper-plane');
+            if (paperRef.current) await animatePaperPlane(paperRef.current, payload, flight.signal);
+          } catch {
+            // The saved request can be shown even if the optional animation cannot run.
+          }
+        }
+        if (flight?.signal.aborted) return;
         setReceipt(result);
         setSelectedPackageBadge(null);
       } else {
@@ -421,7 +462,11 @@ export default function BookingForm() {
     } catch {
       setSubmitError('Bağlantı kesildi ve talebin durumunu doğrulayamadık. Formu tekrar gönderebilirsiniz.');
     } finally {
-      setIsSubmitting(false);
+      if (!flight?.signal.aborted) {
+        paperFlight.current = null;
+        setIsSubmitting(false);
+        if (isLetter) setIsFolding(false);
+      }
     }
   };
 
@@ -444,6 +489,7 @@ export default function BookingForm() {
     setErrors({});
     setCurrentStep(1);
     setReceipt(null);
+    letterHeight.current = undefined;
     retry.current = null;
     setSubmitError(null);
 
@@ -472,16 +518,20 @@ export default function BookingForm() {
   // SUCCESS STATE (On-Page Receipt Card)
   if (receipt) {
     return (
-      <div className={styles.successCard} id="booking-receipt-card">
+      <div
+        className={`${styles.successCard}${isLetter ? ` ${styles.letterReceipt}` : ''}`}
+        id="booking-receipt-card"
+        style={isLetter ? { minBlockSize: letterHeight.current } : undefined}
+      >
         <header className={styles.successHeader}>
           <div className={styles.successIconWrapper}>
-            <CheckCircle2 size={24} aria-hidden="true" />
+            {isLetter ? <Check size={21} strokeWidth={1.7} aria-hidden="true" /> : <CheckCircle2 size={24} aria-hidden="true" />}
           </div>
           <h2 ref={receiptHeading} tabIndex={-1} className={styles.successTitle}>Talebiniz alındı</h2>
         </header>
         <p className={styles.successSubtitle}>
           {receipt.notification === 'sent' ? (
-            <><strong>{fullName}</strong>, talebiniz kaydedildi ve işletmeye bildirildi.</>
+            <><strong>{fullName}</strong>, {isLetter ? 'randevu ve teklif talebiniz Köşk Düğün Salonu’na iletildi.' : 'talebiniz kaydedildi ve işletmeye bildirildi.'}</>
           ) : receipt.notification === 'pending' ? (
             <>Talebiniz kaydedildi. İşletmeye gönderilen bildirimin durumu henüz kesinleşmedi.</>
           ) : (
@@ -540,9 +590,21 @@ export default function BookingForm() {
 
   // ACTIVE MULTI-STEP FORM
   return (
-    <div className={styles.formContainer} id="concierge-booking-form">
+    <div
+      ref={isLetter ? paperRef : undefined}
+      className={`${styles.formContainer}${isLetter ? ` ${styles.letterPaper}` : ''}`}
+      id="concierge-booking-form"
+    >
       {/* Header */}
       <header className={styles.formHeader}>
+        {isLetter && (
+          <div className={styles.letterAddress}>
+            <span>Alıcı · Köşk Düğün Salonu</span>
+            <span className={styles.letterStamp} aria-hidden="true">
+              <Send size={21} strokeWidth={1.5} />
+            </span>
+          </div>
+        )}
         <h2 className={styles.formTitle}>Randevu ve teklif talebi</h2>
         <p className={styles.formSubtitle}>
           Salon ziyareti veya davetiniz için bir talep oluşturun.
@@ -602,9 +664,11 @@ export default function BookingForm() {
           );
         })}
       </ol>
-      <div className={styles.stepProgress} aria-hidden="true">
-        <span style={{ transform: `scaleX(${currentStep / BOOKING_STEPS.length})` }} />
-      </div>
+      {!isLetter && (
+        <div className={styles.stepProgress} aria-hidden="true">
+          <span style={{ transform: `scaleX(${currentStep / BOOKING_STEPS.length})` }} />
+        </div>
+      )}
       <h3 ref={stepHeading} tabIndex={-1} className={styles.stepHeading}>
         {activeStep.title}
       </h3>
@@ -1181,6 +1245,7 @@ export default function BookingForm() {
               className={styles.btnBack}
               onClick={() => setCurrentStep(2)}
               id="step-3-back-btn"
+              disabled={isLetter && isSubmitting}
             >
               <ChevronLeft size={16} />
               <span>Geri</span>
@@ -1194,12 +1259,14 @@ export default function BookingForm() {
               {isSubmitting ? (
                 <>
                   <span className={styles.btnSpinner} />
-                  <span>Talebiniz kaydediliyor…</span>
+                  <span role={isLetter ? 'status' : undefined}>
+                    {isFolding ? 'Mektubunuz yola çıkıyor…' : 'Talebiniz kaydediliyor…'}
+                  </span>
                 </>
               ) : (
                 <>
-                  <span>Talebi gönder</span>
-                  <Check size={18} />
+                  <span>{isLetter ? 'Katla ve gönder' : 'Talebi gönder'}</span>
+                  {isLetter ? <Send size={18} aria-hidden="true" /> : <Check size={18} />}
                 </>
               )}
             </button>

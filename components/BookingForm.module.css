@@ -1450,3 +1450,185 @@
     aspect-ratio: auto;
   }
 }
+
+.letterPaper,
+.letterReceipt {
+  --letter-rule: color-mix(in srgb, var(--color-champagne) 13%, transparent);
+  --letter-edge: color-mix(in srgb, var(--color-champagne) 36%, var(--color-bg));
+  --letter-paper: color-mix(in srgb, var(--color-bg) 96%, var(--color-powder));
+  --color-surface: var(--letter-paper);
+  --color-surface-subtle: color-mix(in srgb, var(--color-bg) 90%, var(--color-powder));
+  --color-border: var(--letter-edge);
+  --color-border-accent: var(--color-champagne);
+  border-radius: var(--radius-md);
+  box-shadow: 0 1px 2px #21170e0d, 0 20px 42px -32px #21170e85;
+}
+
+.letterPaper {
+  background-image: repeating-linear-gradient(transparent 0 29px, var(--letter-rule) 29px 30px);
+}
+
+.letterPaper .formHeader {
+  text-align: start;
+}
+
+.letterAddress {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .7rem;
+  margin-bottom: .15rem;
+  color: var(--color-text-secondary);
+  font-size: .69rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.letterStamp {
+  display: grid;
+  flex: none;
+  width: clamp(2.3rem, 7vw, 3.55rem);
+  aspect-ratio: .87;
+  place-items: center;
+  border: 3px solid var(--color-surface);
+  outline: 1px dashed var(--color-champagne);
+  background: var(--color-powder);
+  color: var(--brand-anthracite);
+  transform: rotate(3deg);
+}
+
+.letterPaper .stepsList {
+  --step-complete: var(--color-champagne);
+}
+
+.letterPaper .stepItem[data-completed] .stepBadge {
+  color: var(--brand-anthracite);
+}
+
+.letterPaper :is(.rangeFillBar, .dropdownOption, .calendarDay) {
+  transition: none;
+}
+
+.letterPaper .sliderCustomThumb {
+  transition: transform .15s ease;
+}
+
+.letterPaper .submitBtn svg {
+  transition: transform .25s ease-out;
+}
+
+.letterPaper .submitBtn:hover:not(:disabled) svg {
+  transform: translate(3px, -3px) rotate(-7deg);
+}
+
+.letterPaper .submitErrorAlert {
+  animation: letterErrorShake .35s ease both;
+}
+
+@keyframes letterErrorShake {
+  25% { transform: translateX(-4px); }
+  55% { transform: translateX(3px); }
+  80% { transform: translateX(-1px); }
+}
+
+.letterReceipt {
+  justify-content: center;
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+  border-top: 2px solid var(--color-champagne);
+  animation: letterReceiptOpen .42s cubic-bezier(.22, .7, .25, 1) both;
+}
+
+.letterReceipt .successHeader {
+  gap: .85rem;
+  padding: 0;
+  border: 0;
+}
+
+.letterReceipt .successTitle {
+  scroll-margin-top: calc(var(--site-header-height) + var(--safe-top) + 1.25rem);
+}
+
+.letterReceipt .successTitle:focus {
+  outline: none;
+}
+
+.letterReceipt .successIconWrapper {
+  border: 1px solid var(--letter-edge);
+}
+
+.letterReceipt .successSubtitle {
+  margin-bottom: 1.4rem;
+}
+
+.letterReceipt .receiptBox {
+  padding: 1rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--letter-edge);
+  border-radius: 0;
+  background: transparent;
+}
+
+.letterReceipt .receiptTitle {
+  margin-bottom: .75rem;
+  color: var(--color-text-secondary);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.letterReceipt .receiptGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem 1.2rem;
+}
+
+.letterReceipt .receiptGrid > :first-child,
+.letterReceipt .receiptGrid > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.letterReceipt .receiptGrid > :first-child {
+  padding: .65rem .8rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-subtle);
+}
+
+.letterReceipt .receiptGrid > :first-child dd {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes letterReceiptOpen {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .letterReceipt {
+    justify-content: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letterPaper .submitBtn svg,
+  .letterPaper .sliderCustomThumb {
+    transition: none;
+  }
+
+  .letterPaper .submitBtn:hover:not(:disabled) svg {
+    transform: none;
+  }
+
+  .letterPaper .submitErrorAlert,
+  .letterReceipt {
+    animation: none;
+  }
+}

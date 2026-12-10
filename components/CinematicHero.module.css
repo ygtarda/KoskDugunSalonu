@@ -4,6 +4,7 @@
   --fold-shadow: color-mix(in srgb, var(--color-champagne) 73%, var(--brand-anthracite));
   --fold-edge: color-mix(in srgb, var(--paper) 75%, transparent);
   --fold-depth: color-mix(in srgb, var(--brand-anthracite) 19%, transparent);
+  --fold-sheen: color-mix(in srgb, var(--fold-face) 66%, var(--paper));
   position: relative;
   isolation: isolate;
   display: grid;
@@ -22,6 +23,7 @@
   --fold-shadow: var(--paper);
   --fold-edge: color-mix(in srgb, var(--color-powder) 25%, transparent);
   --fold-depth: rgb(0 0 0 / 32%);
+  --fold-sheen: color-mix(in srgb, var(--fold-face) 87%, var(--color-powder));
 }
 
 .artwork,
@@ -49,7 +51,9 @@
     linear-gradient(130deg, var(--fold-edge), transparent 27%, var(--fold-depth) 79%),
     repeating-radial-gradient(ellipse at 48% 45%,
       var(--fold-edge) 0 1px,
-      var(--fold-face) 2px 7px,
+      var(--fold-face) 2px,
+      var(--fold-sheen) 4px,
+      var(--fold-face) 7px,
       var(--fold-shadow) 13px,
       var(--fold-face) 15px 18px);
   box-shadow: 0 1.1rem 3rem var(--fold-depth);
@@ -162,8 +166,21 @@
   font-size: .8rem;
 }
 
+.exploreLabel { position: relative; }
+
+.exploreLabel::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -.08em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .34s cubic-bezier(.22, 1, .36, 1);
+}
+
+.explore:is(:hover, :focus-visible) .exploreLabel::after { transform: scaleX(1); }
 .explore svg { transition: transform .24s ease; }
-.explore:hover { text-decoration: underline; text-underline-offset: .24em; }
 .explore:hover svg { transform: translateY(3px); }
 
 @keyframes arrive {
@@ -202,7 +219,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .foldLeft, .foldRight, .light, .rings, .explore svg { transition: none; }
+  .foldLeft, .foldRight, .light, .rings, .exploreLabel::after, .explore svg { transition: none; }
   .rings { transform: none; }
   .content { animation: none; }
 }

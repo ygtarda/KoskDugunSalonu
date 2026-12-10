@@ -47,9 +47,31 @@
 .desktopNav { display: flex; align-items: center; gap: clamp(.8rem, 2.2vw, 2.1rem); }
 .desktopNav a, .drawerNav a { color: var(--color-text-primary); }
 .desktopNav a { display: inline-flex; align-items: center; min-height: 44px; }
-.desktopNav a:hover, .header a[aria-current="page"], .drawerNav a:hover, .drawerNav a[aria-current="page"] {
-  text-decoration: underline;
-  text-underline-offset: .4em;
+
+.navLabel { position: relative; }
+
+.navLabel::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 .08em;
+  height: 1px;
+  background: color-mix(in srgb, var(--color-champagne) 72%, currentColor);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+a:focus-visible > .navLabel::after,
+.desktopNav a[aria-current="page"] > .navLabel::after,
+.contact[aria-current="page"] > .navLabel::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  a:hover > .navLabel::after { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navLabel::after { transition: transform .34s cubic-bezier(.22, 1, .36, 1); }
 }
 
 .contact, .menuButton, .closeButton {
@@ -151,7 +173,6 @@
 .drawerNav a[aria-current="page"] {
   background: var(--color-accent-subtle);
   box-shadow: inset 2px 0 var(--color-border-accent);
-  text-decoration: none;
   font-weight: 700;
 }
 .drawer .address {

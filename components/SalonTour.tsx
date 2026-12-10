@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import panorama from '@/public/images/venue/kosk-balo-salonu-panoramik-oturma-duzeni.webp';
@@ -9,6 +8,7 @@ import stage from '@/public/images/venue/kosk-nikah-kursusu-ve-dans-pisti-acisi.
 import floor from '@/public/images/venue/kosk-orkestra-sahnesi-ve-dans-pisti.webp';
 import tables from '@/public/images/venue/kosk-masa-duzeni-gold-vazo-samdan.webp';
 import MobileStepper from './MobileStepper';
+import SlidingPhotos from './SlidingPhotos';
 import styles from './SalonTour.module.css';
 
 const views = [
@@ -17,17 +17,15 @@ const views = [
   { label: 'Dans pisti', image: floor, description: 'Orkestra sahnesinin önündeki dans pisti.' },
   { label: 'Masa düzeni', image: tables, description: 'Davet masasından çiçek ve şamdan detayı.' },
 ];
+const photos = views.map(({ image, description }) => ({ image, alt: description }));
 
 export default function SalonTour() {
-  const [active, setActive] = useState(0);
+  const [{ active, direction }, setSelection] = useState<{ active: number; direction: -1 | 0 | 1 }>({ active: 0, direction: 0 });
   const [displayed, setDisplayed] = useState(0);
-  const [ready, setReady] = useState<Record<number, boolean>>({});
-  const [failed, setFailed] = useState<Record<number, boolean>>({});
-  const current = ready[active] ? active : displayed;
-  const view = views[current];
-  function select(index: number) {
-    setDisplayed(current);
-    setActive(index);
+
+  function select(index: number, stepDirection?: -1 | 1) {
+    if (index === active) return;
+    setSelection({ active: index, direction: stepDirection ?? (index > active ? 1 : -1) });
   }
 
   return (
@@ -46,24 +44,10 @@ export default function SalonTour() {
         </div>
       </header>
       <figure className={styles.view}>
-        <div className={styles.photo} aria-busy={active !== current && !failed[active]}>
-          {views.map((item, index) => (
-            <Image key={item.label} src={item.image} alt={index === current ? item.description : ''}
-              fill loading={index === active && index !== 0 ? 'eager' : 'lazy'}
-              fetchPriority={index === active ? 'auto' : 'low'} placeholder="blur"
-              className={index === current ? undefined : styles.preparing}
-              sizes="(max-width: 1310px) 90vw, 1174px"
-              onLoad={() => setReady((photos) => ({ ...photos, [index]: true }))}
-              onError={() => setFailed((photos) => ({ ...photos, [index]: true }))} />
-          ))}
-          {active !== current && (
-            <span className={styles.photoStatus} role="status">
-              {failed[active] ? 'Fotoğraf yüklenemedi' : 'Fotoğraf yükleniyor'}
-            </span>
-          )}
-        </div>
+        <SlidingPhotos photos={photos} active={active} direction={direction} className={styles.photo}
+          sizes="(max-width: 1310px) 90vw, 1174px" onDisplayed={setDisplayed} />
         <figcaption className={styles.caption}>
-          <span aria-live="polite">{view.description}</span>
+          <span aria-live="polite">{views[displayed].description}</span>
           <Link href="/galeri">Tüm fotoğraflar <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </figcaption>
       </figure>
