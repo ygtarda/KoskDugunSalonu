@@ -1,20 +1,22 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { ArrowUpRight, MapPin, Phone } from 'lucide-react';
-import BookingForm from '@/components/BookingForm';
+import EventPlanner from './EventPlanner';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { buildPageMetadata } from '@/lib/og';
 import { venueAddress, venueDirectionsUrl, venueName, venueTelephone } from '@/lib/venue-details';
 import styles from './page.module.css';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'İletişim · Köşk Düğün Salonu',
-  description: 'Köşk Düğün Salonu’ndan keşif randevusu ve teklif alın. Telefon, WhatsApp ve yol tarifi bilgilerine ulaşın.',
-  canonicalPath: '/iletisim-yeni',
-  ogTitle: 'İletişim',
-  ogSubtitle: venueAddress,
-  ogTag: 'RANDEVU VE TEKLİF',
-});
+export const metadata: Metadata = {
+  ...buildPageMetadata({
+    title: 'Davet planlayıcı · Köşk Düğün Salonu',
+    description: 'Davet türü, tarih, seans ve davetli sayısını seçerek tarayıcınızda bir plan özeti hazırlayın.',
+    canonicalPath: '/iletisim-yeni',
+    ogTitle: 'Davet planlayıcı',
+    ogSubtitle: venueAddress,
+    ogTag: 'DAVET PLANI',
+  }),
+  robots: { index: false, follow: true },
+};
 
 export default function NewContactPage() {
   return (
@@ -24,14 +26,12 @@ export default function NewContactPage() {
           <p className={styles.venueName}>{venueName}</p>
           <h1 id="contact-heading">İletişim</h1>
           <p className={styles.description}>
-            Davetiniz için müsait tarihleri sorun, teklif alın veya salonu yerinde görmek için keşif randevusu isteyin.
+            Davetiniz için bir plan özeti hazırlayın. Müsaitlik ve teklif için salona doğrudan ulaşabilirsiniz.
           </p>
         </header>
 
         <div className={styles.form} id="randevu-formu" tabIndex={-1}>
-          <Suspense fallback={<div className={styles.formPlaceholder} />}>
-            <BookingForm presentation="letter" />
-          </Suspense>
+          <EventPlanner />
         </div>
 
         <div className={styles.channels}>

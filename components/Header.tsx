@@ -18,6 +18,7 @@ const links = [
 
 export default function Header() {
   const pathname = usePathname();
+  const currentPath = pathname.replace(/\/+$/, '') || '/';
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerTitle = useRef<HTMLHeadingElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -67,7 +68,7 @@ export default function Header() {
   }, [menuOpen]);
 
   const navigationLinks = links.map(({ href, label }) => (
-    <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}
+    <Link key={href} href={href} aria-current={currentPath === href ? 'page' : undefined}
       onClick={() => drawer.current?.close()}>
       <span className={styles.navLabel}>{label}</span>
     </Link>
@@ -86,11 +87,11 @@ export default function Header() {
       <header className={`${styles.header} ${hidden && !menuOpen ? styles.hidden : ''}`}>
         <div className={`container ${styles.inner}`}>
           <Link href="/" className={styles.brand} aria-label="Köşk Düğün Salonu ana sayfa">
-            <Image src="/kosk_logo.jpg" alt="" width={48} height={48} loading="eager" sizes="(max-width: 760px) 39px, 48px" />
+            <Image src="/kosk_logo.webp" alt="" width={48} height={48} loading="eager" sizes="(max-width: 760px) 39px, 48px" />
             <span>Köşk<span>Düğün Salonu</span></span>
           </Link>
           <nav className={styles.desktopNav} aria-label="Ana menü">{navigationLinks}</nav>
-          <Link href="/iletisim" className={styles.contact} aria-current={pathname === '/iletisim' ? 'page' : undefined}>
+          <Link href="/iletisim" className={styles.contact} aria-current={currentPath === '/iletisim' ? 'page' : undefined}>
             <span className={styles.navLabel}>İletişim</span>
             <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
@@ -104,7 +105,7 @@ export default function Header() {
         onClose={() => setMenuOpen(false)}>
         <div className={styles.drawerHeader}>
           <div className={styles.drawerIdentity}>
-            <Image src="/kosk_logo.jpg" alt="" width={40} height={40} loading="lazy" sizes="40px" />
+            <Image src="/kosk_logo.webp" alt="" width={40} height={40} loading="lazy" sizes="40px" />
             <div>
               <h2 ref={drawerTitle} id="mobile-menu-title" tabIndex={-1}>Köşk</h2>
               <span>Düğün Salonu</span>
@@ -117,7 +118,7 @@ export default function Header() {
         </div>
         <nav className={styles.drawerNav} aria-label="Mobil menü">
           {navigationLinks}
-          <Link href="/iletisim" aria-current={pathname === '/iletisim' ? 'page' : undefined}
+          <Link href="/iletisim" aria-current={currentPath === '/iletisim' ? 'page' : undefined}
             onClick={() => drawer.current?.close()}>
             <span className={styles.navLabel}>İletişim</span>
             <ArrowUpRight size={17} aria-hidden="true" />

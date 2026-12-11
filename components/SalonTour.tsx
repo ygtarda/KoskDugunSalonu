@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import panorama from '@/public/images/venue/kosk-balo-salonu-panoramik-oturma-duzeni.webp';
+import stageAndScreen from '@/public/images/venue/kosk-dev-projeksiyon-ve-sahne-duzeni.webp';
 import stage from '@/public/images/venue/kosk-nikah-kursusu-ve-dans-pisti-acisi.webp';
 import floor from '@/public/images/venue/kosk-orkestra-sahnesi-ve-dans-pisti.webp';
 import tables from '@/public/images/venue/kosk-masa-duzeni-gold-vazo-samdan.webp';
@@ -18,9 +20,28 @@ const views = [
   { label: 'Masa düzeni', image: tables, description: 'Davet masasından çiçek ve şamdan detayı.' },
 ];
 const photos = views.map(({ image, description }) => ({ image, alt: description }));
+const desktopViews = [
+  { label: 'Genel görünüm', image: stageAndScreen, description: 'Salonun sahnesi ve arkasındaki ekran.' },
+  views[1],
+  views[2],
+  { label: 'Masa düzeni', image: panorama, description: 'Genel salon düzeninde davet masalarının yerleşimi.' },
+  { label: 'Nişan alanı', image: tables, description: 'Nişan davetleri için hazırlanan masalar ve salon köşesi.' },
+];
+const desktopPhotos = desktopViews.map(({ image, description }) => ({ image, alt: description }));
+const desktopQuery = '(min-width: 961px)';
+const desktopMatches = () => window.matchMedia(desktopQuery).matches;
+const serverUsesMobilePhotos = () => false;
+
+function subscribeToDesktopLayout(listener: () => void) {
+  const media = window.matchMedia(desktopQuery);
+  media.addEventListener('change', listener);
+  return () => media.removeEventListener('change', listener);
+}
 
 export default function SalonTour() {
-  const [{ active, direction }, setSelection] = useState<{ active: number; direction: -1 | 0 | 1 }>({ active: 0, direction: 0 });
+  const isDesktop = useSyncExternalStore(subscribeToDesktopLayout, desktopMatches, serverUsesMobilePhotos);
+  const [selection, setSelection] = useState<{ active: number; direction: -1 | 0 | 1 }>({ active: 0, direction: 0 });
+  const active = isDesktop || selection.active < views.length ? selection.active : 0;
   const [displayed, setDisplayed] = useState(0);
 
   function select(index: number, stepDirection?: -1 | 1) {
@@ -43,14 +64,32 @@ export default function SalonTour() {
           <MobileStepper label="Salon açısı" labels={views.map(({ label }) => label)} active={active} onSelect={select} />
         </div>
       </header>
-      <figure className={styles.view}>
-        <SlidingPhotos photos={photos} active={active} direction={direction} className={styles.photo}
-          sizes="(max-width: 1310px) 90vw, 1174px" onDisplayed={setDisplayed} />
-        <figcaption className={styles.caption}>
-          <span aria-live="polite">{views[displayed].description}</span>
+      <div className={styles.tourMedia}>
+        <div className={styles.photoOptions} role="group" aria-label="Salonun farklı açıları">
+          {desktopViews.map(({ label, image }, index) => (
+            <button key={label} type="button" aria-pressed={active === index} onClick={() => select(index)}>
+              <span className={styles.thumbnail}>
+                <Image src={image} alt="" fill sizes="(max-height: 720px) 56px, 68px" loading="lazy" placeholder="blur" />
+              </span>
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+        <figure className={styles.view}>
+          <SlidingPhotos key={isDesktop ? 'desktop' : 'original'} photos={isDesktop ? desktopPhotos : photos}
+            active={active} direction={selection.direction} className={styles.photo}
+            transition={isDesktop ? 'vertical-slide' : 'slide'}
+            sizes="(max-width: 960px) 90vw, (max-width: 1310px) 68vw, 865px" onDisplayed={setDisplayed} />
+          <figcaption className={styles.caption}>
+            <span aria-live="polite">{(views[displayed] ?? views[0]).description}</span>
+            <Link href="/galeri">Tüm fotoğraflar <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          </figcaption>
+        </figure>
+        <div className={styles.photoNotes}>
+          <p aria-live="polite">{desktopViews[displayed].description}</p>
           <Link href="/galeri">Tüm fotoğraflar <ArrowUpRight size={16} aria-hidden="true" /></Link>
-        </figcaption>
-      </figure>
+        </div>
+      </div>
     </section>
   );
 }

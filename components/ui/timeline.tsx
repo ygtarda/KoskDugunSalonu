@@ -263,7 +263,7 @@ export default function Timeline({
     };
 
     if (reducedMotion) {
-      gsap.set(".journey-progress-line", { width: "100%" });
+      gsap.set(".journey-progress-line", { scaleX: 1, transformOrigin: "left center" });
       milestoneList.forEach((m) => {
         gsap.set(`.card-box-${m.id}`, { opacity: 1, scale: 1, y: 0 });
         gsap.set(`.jl-${m.id}`, { scaleY: 1 });
@@ -274,7 +274,7 @@ export default function Timeline({
     }
 
     // 1. Initial Hidden States (Cards are strictly hidden until golden line reaches them)
-    gsap.set(".journey-progress-line", { width: "0%" });
+    gsap.set(".journey-progress-line", { scaleX: 0, transformOrigin: "left center" });
     gsap.set(".finale-card", { opacity: 0, scale: 0.9 });
 
     milestoneList.forEach((m) => {
@@ -326,7 +326,7 @@ export default function Timeline({
     masterTl.to(
       ".journey-progress-line",
       {
-        width: "100%",
+        scaleX: 1,
         ease: "none",
         duration: 1,
       },
@@ -470,7 +470,7 @@ export default function Timeline({
               {/* Active Golden Progress Line */}
               <div
                 ref={trackLineRef}
-                className="h-[3px] w-[0%] rounded-full journey-progress-line shadow-sm z-1"
+                className="h-[3px] w-full origin-left scale-x-0 rounded-full journey-progress-line shadow-sm z-1"
                 style={activeStyle}
               ></div>
             </div>

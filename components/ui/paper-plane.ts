@@ -229,85 +229,123 @@ function buildPlane(W: number, H: number) {
   /* 1 · top corners to the centre line */
   const L1 = norm(-hw, -hw);
   const R1 = norm(hw, -hw);
+  const paperLayer = Math.max(.9, W * .0045);
   addStage([
-    { ls: 0, a: [0, hh], d: L1, probe: [-hw, hh], th: Math.PI, lift: 1.4, up: true },
-    { ls: 0, a: [0, hh], d: R1, probe: [hw, hh], th: Math.PI, lift: 1.4, up: true },
+    { ls: 0, a: [0, hh], d: L1, probe: [-hw, hh], th: Math.PI, lift: paperLayer, up: true },
+    { ls: 0, a: [0, hh], d: R1, probe: [hw, hh], th: Math.PI, lift: paperLayer, up: true },
   ]);
-  /* 2 · the new edges to the centre again */
+  /* 2 · turn the stacked layers around a crease above the original sheet */
   const b = Math.tan(Math.PI / 8);
+  const secondLeft = norm(-b, -1);
+  const secondRight = norm(b, -1);
   addStage([
-    { ls: 1, a: [0, hh], d: norm(-b, -1), probe: [-hw, -hh * 0.2], th: Math.PI, lift: 3.2, up: true },
-    { ls: 1, a: [0, hh], d: norm(b, -1), probe: [hw, -hh * 0.2], th: Math.PI, lift: 3.2, up: true },
+    { ls: 1, a: [0, hh], d: secondLeft, probe: [-hw, -hh * 0.2], th: Math.PI, lift: paperLayer * 2.35, up: true,
+      axis: () => ({ A: [0, hh, paperLayer / 2], U: [...secondLeft, 0] }) },
+    { ls: 1, a: [0, hh], d: secondRight, probe: [hw, -hh * 0.2], th: Math.PI, lift: paperLayer * 2.35, up: true,
+      axis: () => ({ A: [0, hh, paperLayer / 2], U: [...secondRight, 0] }) },
   ]);
-  /* 3 · fold in half: both halves rise into a V around the keel */
-  const keel = (85 * Math.PI) / 180;
-  addStage([
-    { ls: 2, a: [0, 0], d: [0, 1], probe: [-hw, 0], th: keel, lift: 0, up: true },
-    { ls: 2, a: [0, 0], d: [0, -1], probe: [hw, 0], th: keel, lift: 0, up: true },
-  ]);
-  /* 4 · open the wings with a slight upward angle from the keel */
-  const dk = Math.max(14, W * 0.1);
-  const s3 = stages[2];
-  const hingeL = rotAbout([-dk, 0, 0], s3.rots[0].axisA, s3.rots[0].axisU, s3.rots[0].th);
-  const hingeR = rotAbout([dk, 0, 0], s3.rots[1].axisA, s3.rots[1].axisU, s3.rots[1].th);
-  const wingTh = keel - Math.PI / 30;
-  addStage([
-    { ls: 2, a: [-dk, 0], d: [0, 1], probe: [-hw, 0], th: wingTh, lift: 0, axis: () => ({ A: hingeL, U: [0, 1, 0] }), up: false },
-    { ls: 2, a: [dk, 0], d: [0, -1], probe: [hw, 0], th: wingTh, lift: 0, axis: () => ({ A: hingeR, U: [0, 1, 0] }), up: false },
-  ]);
-  /* pick the wing direction that lands level with the hinge */
-  for (let r = 0; r < 2; r++) {
-    const R = stages[3].rots[r];
-    const tip = rotAbout(r === 0 ? [-hw, 0, 0] : [hw, 0, 0], s3.rots[r].axisA, s3.rots[r].axisU, s3.rots[r].th);
-    const a1 = rotAbout(tip, R.axisA, R.axisU, R.th);
-    const a2 = rotAbout(tip, R.axisA, R.axisU, -R.th);
-    if (Math.abs(a2[2] - R.axisA[2]) < Math.abs(a1[2] - R.axisA[2])) {
-      R.th = -R.th;
+  // Split the folded sheet into the center crease, two keel panels, and two wings.
+  const wingHinge = Math.max(14, W * .1);
+  const crease = [0, 1];
+  split(2, [0, 0], crease);
+  split(2, [-wingHinge, 0], crease);
+  split(2, [wingHinge, 0], crease);
+
+  const closingAngle = 85 * Math.PI / 180;
+  const flyingAngle = Math.PI / 30;
+  const creaseRadius = paperLayer * 4;
+  // A corner folded on top of a previous flap reverses its layer order.
+  // Vertices on either side of that crease must keep their own layer heights.
+  const stackTop = paperLayer * 3;
+  const layerVertices: { vertex: Vert; height: number }[] = [];
+  const layerIndices = new Map<string, number>();
+  const idx = new Uint16Array(tris.flatMap(triangle => {
+    const center = (stage: number) => [0, 1, 2].map(axis =>
+      triangle.reduce((total, index) => total + verts[index].st[stage][axis], 0) / 3,
+    );
+    const firstCenter = center(0);
+    const secondCenter = center(1);
+    const firstFlap = stages[0].rots.some(rotation => rotation.side(firstCenter));
+    const secondFlap = stages[1].rots.some(rotation => rotation.side(secondCenter));
+    const layer = secondFlap ? (firstFlap ? 2 : 3) : (firstFlap ? 1 : 0);
+
+    return triangle.map(index => {
+      const key = `${index}:${layer}`;
+      const existing = layerIndices.get(key);
+      if (existing !== undefined) return existing;
+      const next = layerVertices.length;
+      layerVertices.push({ vertex: verts[index], height: layer * paperLayer });
+      layerIndices.set(key, next);
+      return next;
+    });
+  }));
+
+  const wings = layerVertices.map(({ vertex, height }) => {
+    const [x, y] = vertex.st[2];
+    const distance = Math.abs(x);
+    return {
+      y,
+      side: Math.sign(x),
+      keel: Math.min(distance, wingHinge),
+      wing: Math.max(0, distance - wingHinge),
+      gap: stackTop - height,
+      centerBlend: smoothStep(clamp01(distance / creaseRadius)),
+      wingBlend: smoothStep(span(wingHinge - creaseRadius, wingHinge + creaseRadius, distance)),
+    };
+  });
+
+  /** Both the wing hinge and the stack's thickness follow the outer face of the fold. */
+  function poseWingStack(keelAngle: number, wingAngle: number, out: Float32Array) {
+    const keelCos = Math.cos(keelAngle);
+    const keelSin = Math.sin(keelAngle);
+    const wingCos = Math.cos(wingAngle);
+    const wingSin = Math.sin(wingAngle);
+    for (let i = 0; i < wings.length; i++) {
+      const { y, side, keel, wing, gap, centerBlend, wingBlend } = wings[i];
+      const normal = mix(keelAngle, wingAngle, wingBlend) * centerBlend;
+      // With the hinge above the stack, thickness projects away from the centerline.
+      out[i * 3] = side * (keel * keelCos + wing * wingCos + gap * Math.sin(normal));
+      out[i * 3 + 1] = y;
+      out[i * 3 + 2] = keel * keelSin + wing * wingSin + stackTop - gap * Math.cos(normal);
     }
-  }
-  /* recompute stage 4 with the chosen directions */
-  for (const vt of verts) {
-    const prev = vt.st[3];
-    let next = prev;
-    for (let r = 0; r < 2; r++) {
-      const R = stages[3].rots[r];
-      if (R.side(vt.st[2])) {
-        next = rotAbout(prev, R.axisA, R.axisU, R.th);
-        break;
-      }
-    }
-    vt.st[4] = next;
+    return out;
   }
 
-  const idx = new Uint16Array(tris.flat());
-  const uv = new Float32Array(verts.length * 2);
-  verts.forEach((v, i) => {
-    uv[i * 2] = v.u;
-    uv[i * 2 + 1] = v.v;
-  });
+  const uv = new Float32Array(layerVertices.length * 2);
+  layerVertices.forEach(({ vertex }, i) => uv.set([vertex.u, vertex.v], i * 2));
 
   /** positions at stage s (0–4) with progress t into stage s+1 */
   const pose = (s: number, t: number, out: Float32Array) => {
-    const stagger = s < 2 ? .13 : s === 3 ? .09 : 0;
+    if (s === 2) {
+      const angle = closingAngle * smoothStep(t);
+      return poseWingStack(angle, angle, out);
+    }
+    if (s >= 3) {
+      const wingAngle = mix(closingAngle, flyingAngle, s === 3 ? smoothStep(t) : 1);
+      return poseWingStack(closingAngle, wingAngle, out);
+    }
+
+    const stagger = .13;
+    const settleStack = s === 1 ? smoothStep(span(.8, 1, t)) : 0;
     const folds = [
       smoothStep(clamp01(t / (1 - stagger))),
       smoothStep(clamp01((t - stagger) / (1 - stagger))),
     ];
-    for (let i = 0; i < verts.length; i++) {
-      const vt = verts[i];
-      let p = vt.st[s];
-      if (s < 4 && t > 0) {
+    for (let i = 0; i < layerVertices.length; i++) {
+      const { vertex, height } = layerVertices[i];
+      let p = vertex.st[s];
+      if (t > 0) {
         const st = stages[s];
         const ls = sideStage[s];
         for (let r = 0; r < st.rots.length; r++) {
           const R = st.rots[r];
-          const sp = vt.st[ls[r]];
+          const sp = vertex.st[ls[r]];
           if (R.side(sp)) {
             const progress = folds[r];
             const distance = R.dist(sp);
             // The free edge bows during the turn. The crease itself stays fixed.
             const bend = Math.sin(Math.PI * progress) * Math.min(1, distance / (W * .34));
-            const angle = R.th * progress + Math.sign(R.th) * .085 * bend;
+            const angle = R.th * progress + Math.sign(R.th) * .028 * bend;
             p = rotAbout(p, R.axisA, R.axisU, angle);
             if (R.lift) p = [p[0], p[1], p[2] + R.lift * progress * Math.min(1, distance / 18)];
             break;
@@ -316,12 +354,13 @@ function buildPlane(W: number, H: number) {
       }
       out[i * 3] = p[0];
       out[i * 3 + 1] = p[1];
-      out[i * 3 + 2] = p[2];
+      // Transition from the corner fold into the layered wing stack.
+      out[i * 3 + 2] = mix(p[2], height, settleStack);
     }
     return out;
   };
 
-  return { count: verts.length, idx, uv, pose };
+  return { count: layerVertices.length, idx, uv, pose };
 }
 
 /* ── letter texture ────────────────────────────────────────────────────── */
@@ -428,10 +467,13 @@ void main(){
   vec3 n = normalize(cross(dFdx(vP), dFdy(vP)));
   vec3 L = normalize(vec3(-.48,.43,.76));
   float d = abs(dot(n, L));
-  float sh = .73 + .27 * d;
-  vec3 back = mix(texture(tx, vec2(.01)).rgb, vec3(.68,.56,.44), .24);
-  vec3 paper = gl_FrontFacing ? texture(tx, vUv).rgb : back;
-  o = vec4(paper * sh + vec3(.045,.034,.023) * pow(d, 12.), fade);
+  float sh = .8 + .19 * d;
+  vec3 stock = texture(tx, vec2(.002)).rgb;
+  vec3 face = mix(stock, texture(tx, vUv).rgb, .82);
+  vec3 paper = gl_FrontFacing ? face : stock * vec3(.97,.96,.94);
+  // Break precision ties between individual sheets at a nearly coincident crease.
+  gl_FragDepth = gl_FragCoord.z + .00002 * dot(vUv, vec2(.71,.29));
+  o = vec4(paper * sh, fade);
 }`;
 
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
@@ -579,7 +621,7 @@ function createCanvasRenderer(canvas: HTMLCanvasElement, mesh: Mesh, tex: HTMLCa
           - (positions[j * 3 + 1] - positions[i * 3 + 1]) * (positions[k * 3] - positions[i * 3]);
         const normalLength = Math.hypot(normalX, normalY, normalZ);
         const light = normalLength ? Math.abs((-.48 * normalX + .43 * normalY + .76 * normalZ) / normalLength) : 0;
-        const shade = .76 + .24 * light;
+        const shade = .8 + .19 * light;
         const iu = mesh.uv[i * 2] * aw, ju = mesh.uv[j * 2] * bw, ku = mesh.uv[k * 2] * cw;
         const iv = mesh.uv[i * 2 + 1] * aw, jv = mesh.uv[j * 2 + 1] * bw, kv = mesh.uv[k * 2 + 1] * cw;
 
@@ -591,21 +633,24 @@ function createCanvasRenderer(canvas: HTMLCanvasElement, mesh: Mesh, tex: HTMLCa
             const w = 1 - u - v;
             if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue;
             const index = y * width + x;
-            const z = projected[a + 2] * u + projected[b + 2] * v + projected[c + 2] * w;
+            const reciprocal = 1 / (aw * u + bw * v + cw * w);
+            const paperU = clamp01((iu * u + ju * v + ku * w) * reciprocal);
+            const paperV = clamp01((iv * u + jv * v + kv * w) * reciprocal);
+            const z = projected[a + 2] * u + projected[b + 2] * v + projected[c + 2] * w
+              + .00004 * (.71 * paperU + .29 * paperV);
             if (z >= depth[index]) continue;
             depth[index] = z;
 
             let sample = 0;
             if (front) {
-              const reciprocal = 1 / (aw * u + bw * v + cw * w);
-              const tx = Math.min(tex.width - 1, Math.floor(clamp01((iu * u + ju * v + ku * w) * reciprocal) * tex.width));
-              const ty = Math.min(tex.height - 1, Math.floor(clamp01(1 - (iv * u + jv * v + kv * w) * reciprocal) * tex.height));
+              const tx = Math.min(tex.width - 1, Math.floor(paperU * tex.width));
+              const ty = Math.min(tex.height - 1, Math.floor((1 - paperV) * tex.height));
               sample = (ty * tex.width + tx) * 4;
             }
             const color = index * 4;
-            pixels[color] = texture[sample] * shade * (front ? 1 : .95);
-            pixels[color + 1] = texture[sample + 1] * shade * (front ? 1 : .92);
-            pixels[color + 2] = texture[sample + 2] * shade * (front ? 1 : .88);
+            pixels[color] = (front ? mix(texture[0], texture[sample], .82) : texture[0] * 0.97) * shade;
+            pixels[color + 1] = (front ? mix(texture[1], texture[sample + 1], .82) : texture[1] * 0.96) * shade;
+            pixels[color + 2] = (front ? mix(texture[2], texture[sample + 2], .82) : texture[2] * 0.94) * shade;
             pixels[color + 3] = alpha;
           }
         }
@@ -652,7 +697,7 @@ function fly(
   const pos = new Float32Array(P.count * 3);
   const fov = Math.PI / 6;
   const D = vh / 2 / Math.tan(fov / 2);
-  const pr = persp(fov, vw / vh, 20, D * 6);
+  const pr = persp(fov, vw / vh, D * .45, D * 2.6);
   const view = tr(0, 0, -D);
 
   let renderer = createWebGLRenderer(cv, P, tex, pr);
@@ -821,7 +866,14 @@ export async function animatePaperPlane(
   const visibleTop = Math.max(bounds.top - viewport.top, margin);
   const visibleBottom = Math.min(bounds.bottom - viewport.top, viewport.height - margin);
   const visibleHeight = visibleBottom - visibleTop;
-  const width = Math.min(bounds.width || viewport.width, viewport.width - margin * 2, viewport.height * .56, 520);
+  const desktop = viewport.width >= 961;
+  const cardWidth = bounds.width || viewport.width;
+  const width = Math.min(
+    cardWidth * (desktop ? .76 : .66),
+    viewport.width * (desktop ? .48 : .62),
+    viewport.height * (desktop ? .5 : .43),
+    desktop ? 430 : 265,
+  );
   if (width < 50) return;
   const height = width / .78;
   const preferredLeft = bounds.left - viewport.left + (bounds.width - width) / 2;

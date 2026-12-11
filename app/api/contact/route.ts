@@ -43,7 +43,7 @@ function generateBookingEmailHtml(data: BookingPayload, isPreview = false): stri
     timeZone: 'Europe/Istanbul',
   }).format(new Date());
 
-  const logoSrc = isPreview ? '/kosk_logo.jpg' : 'cid:kosk_logo';
+  const logoSrc = isPreview ? '/kosk_logo.webp' : 'cid:kosk_logo';
   const fullName = escapeHtml(data.fullName);
   const eventType = escapeHtml(data.eventType);
   const requestedDate = escapeHtml(data.formattedDate || 'Belirtilmedi');

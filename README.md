@@ -8,16 +8,16 @@
     <th scope="col">Koyu tema</th>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/polaroid-vitrin-ekran-masaustu.jpg"><img src="docs/screenshots/polaroid-vitrin-ekran-masaustu.jpg" alt="Masaüstünde Polaroid fotoğraf vitrini" width="320"></a></td>
-    <td align="center"><a href="docs/screenshots/kosk-alt-bilgi-masaustu.jpg"><img src="docs/screenshots/kosk-alt-bilgi-masaustu.jpg" alt="Koyu temada noktalı KÖŞK yazısı" width="320"></a></td>
+    <td align="center"><a href="docs/screenshots/polaroid-vitrin-ekran-masaustu.webp"><img src="docs/screenshots/polaroid-vitrin-ekran-masaustu.webp" alt="Masaüstünde Polaroid fotoğraf vitrini" width="320"></a></td>
+    <td align="center"><a href="docs/screenshots/kosk-alt-bilgi-masaustu.webp"><img src="docs/screenshots/kosk-alt-bilgi-masaustu.webp" alt="Koyu temada noktalı KÖŞK yazısı" width="320"></a></td>
   </tr>
   <tr>
     <th scope="col">Mobil salon turu</th>
     <th scope="col">Mobil fotoğraf penceresi</th>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/salon-turu-mobil.jpg"><img src="docs/screenshots/salon-turu-mobil.jpg" alt="Telefonda salon turunun seçim şeridi ve salon fotoğrafı" width="160"></a></td>
-    <td align="center"><a href="docs/screenshots/galeri-fotograf-penceresi-mobil.jpg"><img src="docs/screenshots/galeri-fotograf-penceresi-mobil.jpg" alt="Telefonda açık galeri fotoğrafı ve gezinme okları" width="160"></a></td>
+    <td align="center"><a href="docs/screenshots/salon-turu-mobil.webp"><img src="docs/screenshots/salon-turu-mobil.webp" alt="Telefonda salon turunun seçim şeridi ve salon fotoğrafı" width="160"></a></td>
+    <td align="center"><a href="docs/screenshots/galeri-fotograf-penceresi-mobil.webp"><img src="docs/screenshots/galeri-fotograf-penceresi-mobil.webp" alt="Telefonda açık galeri fotoğrafı ve gezinme okları" width="160"></a></td>
   </tr>
 </table>
 

@@ -202,6 +202,54 @@
 
 .mobileSelector { display: none; margin-bottom: .65rem; }
 
+@media (min-width: 961px) {
+  .selector {
+    gap: 0;
+    padding: 0;
+    margin-bottom: 1.15rem;
+    border: 0;
+    border-block-end: 1px solid var(--color-border);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .selector a {
+    position: relative;
+    min-height: 52px;
+    border: 0;
+    border-radius: 0;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+
+  .selector a::after {
+    content: "";
+    position: absolute;
+    inset-block-end: -1px;
+    inset-inline: 18%;
+    height: 2px;
+    background: var(--color-champagne);
+    transform: scaleX(.45);
+    opacity: 0;
+  }
+
+  .selector a:is(:hover, :focus-visible, [aria-current="true"]) {
+    background: transparent;
+    color: var(--color-text-primary);
+  }
+
+  .selector a:is(:hover, :focus-visible)::after { opacity: .55; }
+
+  .selector a[aria-current="true"]::after {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  .selector a::after { transition: opacity .2s ease, transform .25s ease; }
+}
+
 .more a svg { transition: transform .2s ease; }
 .more a:is(:hover, :focus-visible) {
   text-decoration: underline;

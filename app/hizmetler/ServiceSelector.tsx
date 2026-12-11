@@ -126,7 +126,9 @@ export default function ServiceSelector({ options }: { options: Option[] }) {
       <div className={styles.panel} onClick={toggleDetails}>
         <div className={styles.panelSurface} aria-hidden="true" />
         <SlidingPhotos photos={options} active={active} direction={selection?.direction ?? 0}
-          className={styles.photo} sizes="(max-width: 760px) 89vw, (max-width: 1200px) 49vw, 615px" priority />
+          className={styles.photo}
+          sizes="(max-width: 760px) calc(100vw - 3rem), (max-width: 1200px) 45vw, 565px"
+          priority warmOnIdle />
         {options.map(({ id, content }, index) => (
           <article key={id} id={id} className={styles.copy} hidden={active !== index}>
             {content}

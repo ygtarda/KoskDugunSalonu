@@ -171,8 +171,9 @@ a:focus-visible > .navLabel::after,
 .drawerIdentity span { color: var(--color-text-secondary); font-size: .78rem; }
 .drawerNav a { justify-content: space-between; padding-inline: .65rem; }
 .drawerNav a[aria-current="page"] {
-  background: var(--color-accent-subtle);
-  box-shadow: inset 2px 0 var(--color-border-accent);
+  background: color-mix(in srgb, var(--color-champagne) 16%, var(--color-bg));
+  box-shadow: inset 2px 0 var(--color-champagne);
+  color: var(--color-text-primary);
   font-weight: 700;
 }
 .drawer .address {

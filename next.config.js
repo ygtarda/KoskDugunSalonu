@@ -29,6 +29,7 @@ const nextConfig = {
   trailingSlash: isGithubPages ? true : false,
   experimental: {
     outputFileTracingExcludes: { '*': ['.env*', '_originals/**'] },
+    optimizePackageImports: ['lucide-react'],
   },
   images: {
     unoptimized: isGithubPages ? true : false,

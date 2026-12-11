@@ -633,6 +633,7 @@ html.dark .principle-card:hover {
 .reveal-init.is-revealed {
   opacity: 1;
   transform: translateY(0);
+  will-change: auto;
 }
 
 /* Subtle luxury gold shimmer sweep on cards */
@@ -726,63 +727,6 @@ html.dark .principle-card:hover {
   }
 }
 
-/* Keyframe Animations for Cinematic Hero */
-@keyframes heroLineExpand {
-  0% {
-    transform: scaleX(0);
-    opacity: 0;
-  }
-
-  50% {
-    opacity: 1;
-  }
-
-  100% {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-}
-
-@keyframes heroLetterReveal {
-  0% {
-    transform: translateY(105%);
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-  }
-
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes heroFadeUp {
-  0% {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes heroScrollPulse {
-
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.6;
-  }
-
-  50% {
-    transform: translateY(8px);
-    opacity: 1;
-  }
-}
-
 /* Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
 
@@ -794,52 +738,6 @@ html.dark .principle-card:hover {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* ==========================================================================
-   Clean Elfsight Reviews Stream (Remove Free Watermarks & Owner Toolbar)
-   ========================================================================== */
-a[href*="elfsight.com"],
-a[href*="elfsight.com"] *,
-a[href*="dash.elfsight.com"],
-a[href*="dash.elfsight.com"] *,
-[class*="Badge__BadgeContainer"],
-[class*="Badge__Container"],
-[class*="WidgetBackground__Container"] a,
-[class*="elfsight-app"] a[href*="elfsight.com"],
-[class*="elfsight-app"] [class*="Badge"],
-[class*="elfsight-app"] [class*="badge"],
-[class*="elfsight-app"] [class*="UserPanel"],
-[class*="elfsight-app"] [class*="user-panel"],
-[class*="elfsight-app"] [class*="OwnerPanel"],
-[class*="elfsight-app"] [class*="owner-panel"],
-div[class*="UserPanel"],
-div[class*="user-panel"],
-div[class*="OwnerPanel"],
-div[class*="owner-panel"] {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  height: 0 !important;
-  width: 0 !important;
-  max-height: 0 !important;
-  max-width: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  position: absolute !important;
-  pointer-events: none !important;
-  clip: rect(0, 0, 0, 0) !important;
-  clip-path: inset(100%) !important;
-  transform: scale(0) !important;
-  overflow: hidden !important;
-}
-
-[class*="WidgetTitle__Header"],
-[class*="widget-title-header"] {
-  font-family: var(--font-serif, 'Fraunces', serif) !important;
-  color: var(--color-anthracite, #2C2826) !important;
-  letter-spacing: -0.015em !important;
 }
 
 /* Tailwind CSS Utilities */

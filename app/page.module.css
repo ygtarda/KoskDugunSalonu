@@ -125,9 +125,17 @@
   }
 
   .tourScreen .overview {
-    padding-block: clamp(1rem, 2.5svh, 1.75rem);
+    padding-block: clamp(.8rem, 1.8svh, 1.35rem);
     align-items: center;
   }
+
+  .visitLayout {
+    padding-block: clamp(2rem, 5svh, 3.65rem) clamp(2rem, 4.4svh, 3.25rem);
+  }
+}
+
+@media (min-width: 961px) and (min-height: 600px) and (max-height: 700px) {
+  .tourScreen { block-size: 100svh; }
 }
 
 .overview > .weddingLink {
