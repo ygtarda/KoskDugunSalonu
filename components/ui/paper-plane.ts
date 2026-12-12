@@ -416,12 +416,12 @@ function drawLetter(W: number, H: number, dpr: number, data: BookingPayload, for
   context.save();
   context.translate(right - stampWidth, pad);
   context.rotate(0.06);
-  context.fillStyle = surface.getPropertyValue("--color-powder").trim();
+  context.fillStyle = surface.getPropertyValue("--letter-stamp-bg").trim();
   context.fillRect(0, 0, stampWidth, stampWidth * 1.16);
   context.setLineDash([2, 2]);
-  context.strokeStyle = "#775d46";
+  context.strokeStyle = surface.getPropertyValue("--letter-stamp-edge").trim() || "#775d46";
   context.strokeRect(4, 4, stampWidth - 8, stampWidth * 1.16 - 8);
-  context.strokeStyle = "#2c2826";
+  context.strokeStyle = surface.getPropertyValue("--letter-stamp-ink").trim();
   context.setLineDash([]);
   context.beginPath();
   context.moveTo(stampWidth * .28, stampWidth * .56);

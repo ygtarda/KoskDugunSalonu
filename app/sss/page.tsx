@@ -1,11 +1,11 @@
-import { venueParking, venueSeating, venueAir, venueGenerator, venueBridalRoom, outsideServices } from '@/lib/venue-details';
+import { venueParking, venueSeating, venueAir, venueGenerator, venueBridalRoom, outsideServices, venueTelephone } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import FaqAccordion, { FaqItem } from '@/components/FaqAccordion';
+import FaqAccordion, { type FaqItem } from '@/components/FaqAccordion';
 import { GOOGLE_BUSINESS_URL } from '@/data/reviews';
 import Breadcrumb from '@/components/Breadcrumb';
 import styles from './page.module.css';
-import { ArrowUpRight, CalendarCheck, HelpCircle, MessageSquare } from 'lucide-react';
+import { ArrowUpRight, CalendarCheck, Check, MessageSquare } from 'lucide-react';
 
 import { buildPageMetadata } from '@/lib/og';
 
@@ -24,48 +24,55 @@ export const metadata: Metadata = buildPageMetadata({
   ogTag: 'MERAK EDİLENLER',
 });
 
-const faqItems: FaqItem[] = [
+const faqGroups: { id: string; title: string; items: FaqItem[] }[] = [
   {
-    question: 'Salon kaç kişilik?',
-    answer:
-      `Salonumuz kolonsuzdur ve 1.000 kişiye kadar davetli ağırlayabilir. ${venueSeating}`,
+    id: 'salon-ve-ulasim',
+    title: 'Salon ve ulaşım',
+    items: [
+      {
+        question: 'Salon kaç kişilik?',
+        answer: `Salonumuz kolonsuzdur ve 1.000 kişiye kadar davetli ağırlayabilir. ${venueSeating}`,
+      },
+      { question: 'Araçlar nereye park edilir?', answer: venueParking },
+      { question: 'Klima ve pencere var mı?', answer: venueAir },
+    ],
   },
   {
-    question: 'Klima ve pencere var mı?',
-    answer:
-      venueAir,
+    id: 'tarih-ve-teklif',
+    title: 'Tarih ve teklif',
+    items: [
+      {
+        question: 'Nasıl rezervasyon yaparım?',
+        answer: 'Tarih, rezervasyon ve ödeme koşullarını öğrenmek için bizimle iletişime geçebilirsiniz.',
+      },
+      {
+        question: 'Teklif almak için hangi bilgileri paylaşmalıyım?',
+        answer: 'Davet türünüzü, istediğiniz tarihi, gündüz veya akşam seansı tercihinizi ve tahmini davetli sayınızı paylaşabilirsiniz. Yemek tercihinizi de belirtirseniz hizmet kapsamını birlikte görüşebiliriz.',
+      },
+      {
+        question: 'Salonu önceden görebilir miyim?',
+        answer: 'Salonu gezmek ve davet hazırlıklarını konuşmak için iletişim sayfasından ziyaret talebi gönderebilirsiniz.',
+      },
+    ],
   },
   {
-    question: 'Nasıl rezervasyon yaparım?',
-    answer:
-      'Tarih, rezervasyon ve ödeme koşullarını öğrenmek için bizimle iletişime geçebilirsiniz.',
-  },
-  {
-    question: 'Salonda jeneratör var mı?',
-    answer:
-      venueGenerator,
-  },
-  {
-    question: 'Dışarıdan hizmet alabilir miyiz?',
-    answer:
-      outsideServices,
-  },
-  {
-    question: 'Salonda gelin odası var mı?',
-    answer:
-      venueBridalRoom,
-  },
-  {
-    question: 'Araçlar nereye park edilir?',
-    answer:
-      venueParking,
+    id: 'davet-hazirliklari',
+    title: 'Davet hazırlıkları',
+    items: [
+      { question: 'Dışarıdan hizmet alabilir miyiz?', answer: outsideServices },
+      { question: 'Salonda gelin odası var mı?', answer: venueBridalRoom },
+      { question: 'Salonda jeneratör var mı?', answer: venueGenerator },
+    ],
   },
 ];
+
+const planningDetails = ['Davet türünüz ve düşündüğünüz tarih', 'Tahmini davetli sayınız', 'Varsa yemek ve ikram tercihleriniz'];
+const whatsappText = encodeURIComponent('Merhaba, Köşk Düğün Salonu hakkında sorum var.');
 
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faqItems.map((item) => ({
+  mainEntity: faqGroups.flatMap(({ items }) => items).map((item) => ({
     '@type': 'Question',
     name: item.question,
     acceptedAnswer: {
@@ -77,112 +84,63 @@ const faqSchema = {
 
 export default function SssPage() {
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: 'var(--color-sand)' }}>
+    <div className={styles.page}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-
-      {/* Breadcrumb Navigation */}
       <Breadcrumb items={[{ label: 'Sıkça Sorulan Sorular' }]} />
 
-      {/* Hero Header */}
-      <section className={styles.intro}>
-        <div className="container">
-          <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-            <h1
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(1.85rem, 4vw, 3.4rem)',
-                color: 'var(--color-anthracite)',
-                marginBottom: '0.85rem',
-                fontWeight: 450,
-                lineHeight: 1.2,
-              }}
-            >
-              Sıkça Sorulan Sorular
-            </h1>
-            <p
-              style={{
-                fontSize: '1.05rem',
-                color: 'var(--color-text-secondary)',
-                lineHeight: '1.65',
-                maxWidth: '650px',
-                margin: '0 auto',
-              }}
-            >
-              Kapasite, otopark ve rezervasyon hakkında kısa yanıtlar.
-            </p>
-          </div>
-        </div>
-      </section>
+      <header className={`container ${styles.intro}`}>
+        <h1>Sıkça Sorulan Sorular</h1>
+        <p>Kapasite, otopark, rezervasyon ve davet hazırlıklarıyla ilgili yanıtlar.</p>
+        <nav className={styles.topics} aria-label="Soru konuları">
+          {faqGroups.map(({ id, title }) => <a key={id} href={`#${id}`}>{title}</a>)}
+        </nav>
+      </header>
 
-      <section className="container" aria-label="Sorular ve misafir yorumları">
-        <FaqAccordion items={faqItems} />
-        <div className={styles.reviews}>
-          <a href={GOOGLE_BUSINESS_URL} target="_blank" rel="noopener noreferrer">
-            Misafir yorumlarını Google Haritalar’da okuyun
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-        </div>
-      </section>
-
-      {/* Farklı Bir Sorunuz Mu Var? CTA Kutusu */}
-      <section className={`container ${styles.contactSection}`}>
-        <div
-          style={{
-            textAlign: 'center',
-            background: 'var(--color-surface)',
-            border: '1px solid var(--color-stone)',
-            borderTop: '3px solid var(--color-champagne)',
-            padding: 'clamp(1rem, 4vw, 2.5rem)',
-            borderRadius: 'var(--radius-md)',
-            maxWidth: '800px',
-            margin: '0 auto',
-            boxShadow: '0 8px 24px rgba(44, 40, 38, 0.04)',
-          }}
-        >
-          <HelpCircle size={32} style={{ color: 'var(--color-champagne)', margin: '0 auto 0.75rem auto' }} />
-          <h2
-            style={{
-              fontFamily: 'var(--font-serif)',
-              fontSize: '1.65rem',
-              color: 'var(--color-anthracite)',
-              marginBottom: '0.5rem',
-              fontWeight: 500,
-            }}
-          >
-            Farklı Bir Sorunuz mu Var?
-          </h2>
-          <p
-            style={{
-              maxWidth: '560px',
-              margin: '0 auto 1.75rem auto',
-              color: 'var(--color-text-secondary)',
-              lineHeight: '1.6',
-              fontSize: '0.94rem',
-            }}
-          >
-            Tarih ve teklif için bize ulaşın.
+      <div className={`container ${styles.layout}`}>
+        <div className={styles.questions}>
+          {faqGroups.map(({ id, title, items }, index) => (
+            <section key={id} id={id} className={styles.group} aria-labelledby={`${id}-baslik`}>
+              <h2 id={`${id}-baslik`}>{title}</h2>
+              <FaqAccordion items={items} openFirst={index === 0} />
+            </section>
+          ))}
+          <p className={styles.reviews}>
+            <a href={GOOGLE_BUSINESS_URL} target="_blank" rel="noopener noreferrer">
+              Google Haritalar’da misafir yorumları
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
           </p>
-          <div className={styles.actions}>
-            <Link href="/iletisim#randevu-formu" className="btn btn-primary" id="sss-cta-iletisim-btn">
-              <CalendarCheck size={17} />
-              <span>Tarih ve teklif al</span>
+        </div>
+
+        <aside className={styles.planning} aria-labelledby="gorusme-baslik">
+          <div className={styles.note}>
+            <h2 id="gorusme-baslik">Görüşmeye hazırlık</h2>
+            <p>İlk görüşmede şu bilgileri paylaşmanız planlamayı kolaylaştırır.</p>
+            <ul>
+              {planningDetails.map((detail) => (
+                <li key={detail}><Check size={16} aria-hidden="true" />{detail}</li>
+              ))}
+            </ul>
+            <Link href="/iletisim#randevu-formu" className={styles.offer} id="sss-cta-iletisim-btn">
+              <CalendarCheck size={18} aria-hidden="true" /> Tarih ve teklif al
             </Link>
+          </div>
+          <div className={styles.directContact}>
+            <p>Aklınızda başka bir soru mu var?</p>
             <a
-              href="https://wa.me/905382969079?text=Merhaba,%20K%C3%B6%C5%9Fk%20D%C3%BC%C4%9F%C3%BCn%20Salonu%20hakk%C4%B1nda%20sorum%20var."
+              href={`https://wa.me/${venueTelephone.slice(1)}?text=${whatsappText}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-outline"
               id="sss-cta-whatsapp-btn"
             >
-              <MessageSquare size={16} />
-              <span>WhatsApp’tan sorun</span>
+              <MessageSquare size={17} aria-hidden="true" /> WhatsApp’tan sorun
             </a>
           </div>
-        </div>
-      </section>
+        </aside>
+      </div>
     </div>
   );
 }

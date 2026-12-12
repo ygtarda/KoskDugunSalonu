@@ -712,7 +712,7 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
                   autoComplete="name"
                 />
                 {touched.fullName && !errors.fullName && fullName && (
-                  <span className={styles.inputIconRight} style={{ color: '#2E7D4F' }}>
+                  <span className={styles.inputIconRight}>
                     <Check size={18} />
                   </span>
                 )}
@@ -753,7 +753,7 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
                   autoComplete="tel"
                 />
                 {touched.phone && !errors.phone && phone && (
-                  <span className={styles.inputIconRight} style={{ color: '#2E7D4F' }}>
+                  <span className={styles.inputIconRight}>
                     <Check size={18} />
                   </span>
                 )}
@@ -801,7 +801,7 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
                   spellCheck={false}
                 />
                 {touched.email && !errors.email && email && (
-                  <span className={styles.inputIconRight} style={{ color: '#2E7D4F' }}>
+                  <span className={styles.inputIconRight}>
                     <Check size={18} />
                   </span>
                 )}

@@ -7,11 +7,11 @@ export interface FaqItem {
   category?: string;
 }
 
-export default function FaqAccordion({ items }: { items: FaqItem[] }) {
+export default function FaqAccordion({ items, openFirst = true }: { items: FaqItem[]; openFirst?: boolean }) {
   return (
     <FaqLayoutMotion>
       {items.map(({ question, answer }, index) => (
-        <details key={question} className={`animated-disclosure ${styles.accordionItem}`} open={index === 0}>
+        <details key={question} className={`animated-disclosure ${styles.accordionItem}`} open={openFirst && index === 0}>
           <summary className={styles.questionButton}>
             <span>{question}</span>
             <span className={styles.indicator} aria-hidden="true" />

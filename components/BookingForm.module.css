@@ -350,6 +350,7 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  color: var(--booking-valid, #2E7D4F);
 }
 
 .errorMessage {
@@ -1459,6 +1460,8 @@
 
 .letterPaper {
   --letter-rule: color-mix(in srgb, var(--color-border) 40%, transparent);
+  --letter-stamp-bg: var(--color-powder);
+  --letter-stamp-ink: var(--brand-anthracite);
   scroll-margin-top: .5rem;
   background-image: repeating-linear-gradient(transparent 0 29px, var(--letter-rule) 29px 30px);
 }
@@ -1488,8 +1491,8 @@
   place-items: center;
   border: 3px solid var(--color-surface);
   outline: 1px dashed var(--color-champagne);
-  background: var(--color-powder);
-  color: var(--brand-anthracite);
+  background: var(--letter-stamp-bg);
+  color: var(--letter-stamp-ink);
   transform: rotate(3deg);
 }
 
@@ -1580,6 +1583,64 @@
 
 .letterReceipt .receiptActions {
   margin-top: 1.2rem;
+}
+
+:global(html.dark) :is(.letterPaper, .letterReceipt) {
+  --color-border-accent: color-mix(in srgb, var(--color-champagne) 24%, var(--color-surface));
+  --letter-edge: var(--color-border-accent);
+  --booking-valid: #9CCFAB;
+  --booking-error: #F4A89D;
+  background-color: var(--color-surface);
+}
+
+:global(html.dark) .letterPaper {
+  --letter-rule: color-mix(in srgb, var(--color-champagne) 13%, transparent);
+  --letter-stamp-bg: var(--color-surface-muted);
+  --letter-stamp-ink: var(--color-champagne);
+  --letter-stamp-edge: var(--color-champagne);
+}
+
+:global(html.dark) .letterPaper :is(.textInput, .dateTrigger, .selectTrigger, .autoTextarea) {
+  background: var(--color-surface-subtle);
+  border-color: var(--letter-edge) !important;
+}
+
+:global(html.dark) .letterPaper :is(.textInput:focus, .dateTrigger:focus-visible, .dateTriggerOpen,
+  .selectTrigger:focus-visible, .selectTriggerOpen, .autoTextarea:focus) {
+  border-color: var(--color-champagne) !important;
+}
+
+:global(html.dark) .letterPaper .inputValid:not(:focus) {
+  border-color: color-mix(in srgb, var(--booking-valid) 52%, var(--color-surface)) !important;
+}
+
+:global(html.dark) .letterPaper .textInput.inputError {
+  border-color: var(--booking-error) !important;
+  box-shadow: 0 0 0 3px rgb(244 168 157 / 12%) !important;
+}
+
+:global(html.dark) .letterPaper :is(.btnNext, .submitBtn) {
+  background: var(--color-action-bg);
+  color: var(--color-action-text);
+}
+
+:global(html.dark) .letterPaper :is(.btnNext, .submitBtn):hover:not(:disabled) {
+  background: var(--color-action-hover);
+}
+
+:global(html.dark) .letterPaper .stepPreviewCard {
+  background: var(--color-surface-subtle);
+  border-color: var(--letter-edge);
+}
+
+:global(html.dark) .letterPaper :is(.errorMessage, .submitErrorIcon) {
+  color: var(--booking-error);
+}
+
+:global(html.dark) .letterPaper .submitErrorAlert {
+  background: color-mix(in srgb, var(--booking-error) 11%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--booking-error) 45%, var(--color-surface));
+  color: var(--color-text-primary);
 }
 
 @keyframes letterReceiptOpen {

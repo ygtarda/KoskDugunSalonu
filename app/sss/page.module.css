@@ -1,55 +1,197 @@
-.reviews {
-  max-width: 860px;
-  margin: .55rem auto 0;
-  text-align: end;
-}
-
-.reviews a {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  min-height: 44px;
-  color: var(--color-text-secondary);
-  font-size: .9rem;
-  text-decoration: underline;
-  text-underline-offset: .2em;
-}
-
-.reviews a:hover { color: var(--color-text-primary); }
-.reviews a svg { flex: none; }
-
-@media (max-width: 600px) {
-  .reviews { text-align: start; }
+.page {
+  min-height: 100vh;
+  background: var(--color-bg);
 }
 
 .intro {
-  padding: 2.5rem 0 2rem;
-  text-align: center;
+  padding-block: clamp(1.7rem, 4vw, 3.6rem) clamp(1.6rem, 3.5vw, 3rem);
 }
 
-.actions {
+.intro h1 {
+  margin: 0;
+  font: 400 clamp(2.45rem, 6vw, 5.35rem)/.99 var(--font-serif);
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+
+.intro p {
+  max-width: 53ch;
+  margin: 1rem 0 1.25rem;
+  color: var(--color-text-secondary);
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+.topics a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .4rem .85rem;
+  border: 1px solid var(--color-border-accent);
+  border-radius: 2rem;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 650;
+}
+
+.topics a:hover {
+  background: var(--color-surface-subtle);
+}
+
+.layout {
+  --faq-heading-size: clamp(1.5rem, 3vw, 2.05rem);
+  --faq-heading-gap: .72rem;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  max-width: 35rem;
-  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr) minmax(17.5rem, 32%);
+  align-items: start;
+  gap: clamp(1.5rem, 3.25vw, 3rem);
+  padding-bottom: clamp(2.5rem, 6vw, 5.25rem);
 }
 
-.actions > a {
+.group {
+  scroll-margin-top: .3rem;
+}
+
+.group + .group {
+  margin-top: clamp(1.45rem, 3vw, 2.5rem);
+}
+
+.group h2 {
+  margin: 0 0 var(--faq-heading-gap);
+  font: 400 var(--faq-heading-size)/1.15 var(--font-serif);
+  letter-spacing: -.025em;
+}
+
+.planning {
+  --note-paper: #402e29;
+  --note-ink: #fcf2e8;
+  --note-gold: #e3bd9d;
+  --note-rule: var(--note-gold);
+  --note-button-ink: var(--note-paper);
+  --note-padding: clamp(1.15rem, 2.4vw, 1.8rem);
+
+  margin-block-start: calc(var(--faq-heading-size) * 1.15 + var(--faq-heading-gap));
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+:global(html.dark) .planning {
+  --note-paper: var(--color-surface-subtle);
+  --note-ink: var(--color-text-primary);
+  --note-gold: var(--color-powder);
+  --note-rule: var(--color-border-accent);
+  --note-button-ink: var(--color-action-text);
+}
+
+.note {
+  padding: var(--note-padding);
+  background: var(--note-paper);
+  color: var(--note-ink);
+}
+
+.note h2 {
+  color: inherit;
+  margin: 0;
+  font: 400 clamp(1.58rem, 2.15vw, 2rem)/1.15 var(--font-serif);
+  letter-spacing: -.03em;
+}
+
+.note p {
+  margin: .85rem 0 0;
+  color: inherit;
+  font-size: .94rem;
+}
+
+.note ul {
+  list-style: none;
+  padding: .85rem 0;
+  margin: 1.2rem 0;
+  border-block: 1px solid var(--note-rule);
+}
+
+.note li {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  padding-block: .35rem;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+
+.note li svg {
+  flex: none;
+  margin-top: .12rem;
+  color: var(--note-gold);
+}
+
+.offer {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  white-space: normal;
-  text-align: center;
+  gap: .55rem;
+  min-height: 44px;
+  width: 100%;
+  padding: .45rem .7rem;
+  border-radius: var(--radius-xs);
+  background: var(--note-gold);
+  color: var(--note-button-ink);
+  font-weight: 700;
+  text-decoration: none;
 }
 
-.actions svg { flex: none; }
-
-@media (max-width: 600px) {
-  .intro { padding: 1rem 0 1.25rem; }
-  .actions { grid-template-columns: minmax(0, 1fr); }
+.note .offer:hover {
+  background: var(--note-ink);
+  color: var(--note-button-ink);
 }
 
-.contactSection { padding-block: 3.5rem 5rem; }
+.note .offer:focus-visible {
+  outline-color: var(--note-ink);
+}
 
-@media (max-width: 600px) {
-  .contactSection { padding-block: 1.85rem 3rem; }
+.directContact {
+  padding: 1rem var(--note-padding) .65rem;
+  border-top: 1px solid var(--note-rule);
+  background: var(--color-surface);
+}
+
+.directContact p,
+.reviews {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: .9rem;
+}
+
+.reviews {
+  margin-top: .55rem;
+}
+
+.directContact a,
+.reviews a {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.directContact a {
+  font-weight: 700;
+}
+
+.directContact svg,
+.reviews svg {
+  flex: none;
+}
+
+@media (max-width: 840px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .planning { margin-block-start: 0; }
 }

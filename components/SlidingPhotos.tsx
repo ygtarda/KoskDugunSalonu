@@ -5,7 +5,11 @@ import Image, { type StaticImageData } from 'next/image';
 import styles from './SlidingPhotos.module.css';
 
 type Photo = { image: StaticImageData; alt: string };
-type Frame = { current: number; outgoing: { index: number; direction: -1 | 1 } | null };
+type Frame = {
+  current: number;
+  outgoing: { index: number; direction: -1 | 1; resume?: { time: number; reversed: boolean } } | null;
+};
+const slideTiming = { duration: 500, easing: 'cubic-bezier(.38, .08, .2, 1)', fill: 'both' } as const;
 
 export default function SlidingPhotos({
   photos, active, direction, sizes, className, priority = false, transition = 'slide', warmOnIdle = false, onDisplayed,
@@ -24,7 +28,9 @@ export default function SlidingPhotos({
   const [loads, setLoads] = useState<Record<number, 'ready' | 'failed'>>({});
   const [canWarm, setCanWarm] = useState(false);
   const slides = useRef<(HTMLDivElement | null)[]>([]);
+  const verticalAnimation = useRef<Animation | null>(null);
   const { current, outgoing } = frame;
+  const displayed = transition === 'vertical-slide' && outgoing ? outgoing.index : current;
 
   const currentReady = loads[current] === 'ready';
   useEffect(() => {
@@ -40,22 +46,22 @@ export default function SlidingPhotos({
     return () => window.clearTimeout(timeout);
   }, [warmOnIdle, currentReady, canWarm]);
 
-  // Keep both images in place until the new one is decoded, then finish the slide before handling another selection.
+  // Keep both images in place until the new one is decoded.
   if (active !== current && !outgoing && (direction === 0 || loads[active] === 'ready')) {
-    const slideDirection = transition === 'vertical-slide' ? (active > current ? -1 : 1) : direction;
+    const slideDirection = transition === 'vertical-slide' ? (active > current ? 1 : -1) : direction;
     setFrame({ current: active, outgoing: slideDirection === 0 ? null : { index: current, direction: slideDirection } });
   }
 
   useLayoutEffect(() => {
-    onDisplayed?.(current);
-  }, [current, onDisplayed]);
+    onDisplayed?.(displayed);
+  }, [displayed, onDisplayed]);
 
   useLayoutEffect(() => {
     if (!outgoing) return;
     const incomingSlide = slides.current[current];
     const outgoingSlide = slides.current[outgoing.index];
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const finish = () => setFrame({ current, outgoing: null });
+    const finish = () => setFrame(previous => previous === frame ? { current, outgoing: null } : previous);
 
     if (!incomingSlide?.animate || !outgoingSlide || motion.matches) {
       finish();
@@ -63,14 +69,23 @@ export default function SlidingPhotos({
     }
 
     const axis = transition === 'vertical-slide' ? 'Y' : 'X';
-    const timing = { duration: 500, easing: 'cubic-bezier(.38, .08, .2, 1)', fill: 'both' } as const;
     const distance = outgoing.direction * 100;
-    const enter = incomingSlide.animate([
-      { transform: `translate${axis}(${distance}%)` }, { transform: `translate${axis}(0)` },
-    ], timing);
-    const exit = outgoingSlide.animate([
-      { transform: `translate${axis}(0)` }, { transform: `translate${axis}(${-distance}%)` },
-    ], timing);
+    const center = { transform: `translate${axis}(0)` };
+    const entry = { transform: `translate${axis}(${distance}%)` };
+    const departure = { transform: `translate${axis}(${-distance}%)` };
+    const { resume } = outgoing;
+    const enter = incomingSlide.animate(resume?.reversed ? [center, entry] : [entry, center], slideTiming);
+    const exit = outgoingSlide.animate(resume?.reversed ? [departure, center] : [center, departure], slideTiming);
+    if (transition === 'vertical-slide') {
+      verticalAnimation.current = enter;
+      if (resume) {
+        // Both panels share a timeline. Seeking it (or playing it backward) keeps their edges joined.
+        for (const animation of [enter, exit]) {
+          animation.playbackRate = resume.reversed ? -1 : 1;
+          animation.currentTime = resume.time;
+        }
+      }
+    }
     enter.onfinish = finish;
 
     function respectMotionPreference() {
@@ -82,9 +97,29 @@ export default function SlidingPhotos({
       enter.onfinish = null;
       enter.cancel();
       exit.cancel();
+      if (verticalAnimation.current === enter) verticalAnimation.current = null;
       motion.removeEventListener('change', respectMotionPreference);
     };
-  }, [current, outgoing, transition]);
+  }, [current, frame, outgoing, transition]);
+
+  useLayoutEffect(() => {
+    if (transition !== 'vertical-slide' || !outgoing || active === current || loads[active] !== 'ready') return;
+    const time = verticalAnimation.current?.currentTime;
+    if (typeof time !== 'number') return;
+
+    const returnsToOutgoing = active === outgoing.index;
+    const nextDirection = returnsToOutgoing ? -outgoing.direction as -1 | 1 : (active > current ? 1 : -1);
+    const changesDirection = nextDirection !== outgoing.direction;
+    const reversed = Boolean(outgoing.resume?.reversed) !== changesDirection;
+    setFrame({
+      current: active,
+      outgoing: {
+        index: changesDirection ? current : outgoing.index,
+        direction: nextDirection,
+        resume: { time, reversed },
+      },
+    });
+  }, [active, current, loads, outgoing, transition]);
 
   const waiting = active !== current && !loads[active];
   const failed = active !== current && loads[active] === 'failed';

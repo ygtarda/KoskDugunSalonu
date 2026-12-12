@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, MapPin, Phone } from 'lucide-react';
 import CinematicHero from '@/components/CinematicHero';
+import DavetSeckisi from '@/components/DavetSeckisi';
 import VenueCount from '@/components/VenueCount';
 import SalonTour from '@/components/SalonTour';
 import { venueAddress } from '@/lib/venue-details';
@@ -51,6 +52,7 @@ export default function HomePage() {
             </section>
           )}
         </div>
+        <DavetSeckisi />
       </div>
 
       <section className={styles.visit} aria-labelledby="visit-title">
