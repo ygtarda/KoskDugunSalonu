@@ -1,5 +1,6 @@
 'use client';
 
+import { PrivacyButton } from './Privacy';
 import React from 'react';
 import { venueAddress, venueDirectionsUrl } from '@/lib/venue-details';
 import HalftoneWordmarkFooter, {
@@ -50,7 +51,7 @@ export default function Footer() {
       collapseMobileColumns
       backToTop={true}
       backToTopLabel="Yukarı çık ↑"
-      copyright="© 2026 Köşk Düğün Salonu Polatlı. Tüm Hakları Saklıdır."
+      copyright={<>© 2026 Köşk Düğün Salonu Polatlı. Tüm Hakları Saklıdır. · <PrivacyButton /></>}
       preset="kosk"
       palette={{
         background: '#1A1716',

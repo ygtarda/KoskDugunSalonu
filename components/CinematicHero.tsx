@@ -3,7 +3,8 @@
 import { useRef, type PointerEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import WhatsAppIcon from './WhatsAppIcon';
+import { ArrowDown, ArrowUpRight, Phone } from 'lucide-react';
 import rings from '@/public/images/altin-alyans.webp';
 import styles from './CinematicHero.module.css';
 
@@ -45,6 +46,18 @@ export default function CinematicHero({ exploreHref = "#salon-ozellikleri" }: { 
         <p className={styles.location}>Polatlı, Ankara</p>
         <h1 id="home-title">Köşk <em>Düğün Salonu</em></h1>
         <p className={styles.lead}>Düğün, nişan ve kına geceleriniz için 1.000 kişilik, kolonsuz kapalı salon.</p>
+        <div className={styles.contacts}>
+          <a className={styles.call} href="tel:+905382969079">
+            <span className={styles.seal}><Phone size={16} strokeWidth={1.7} aria-hidden /></span>
+            <span><small>Hemen ara</small>0538 296 90 79</span>
+            <ArrowUpRight size={14} aria-hidden />
+          </a>
+          <a className={styles.chat} href="https://wa.me/905382969079" target="_blank" rel="noopener noreferrer">
+            <span className={styles.seal}><WhatsAppIcon size={18} /></span>
+            <span><small>WhatsApp</small>Bilgi al</span>
+            <ArrowUpRight size={14} aria-hidden />
+          </a>
+        </div>
         <Link href="/iletisim#randevu-formu" className={`btn-enquiry ${styles.primary}`}>
           Tarih ve teklif sor <ArrowUpRight size={18} aria-hidden="true" />
         </Link>

@@ -223,3 +223,95 @@
   .rings { transform: none; }
   .content { animation: none; }
 }
+
+.contacts { display: none; }
+@media (min-width: 1025px) {
+  .contacts {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 1.65rem auto .65rem;
+  }
+
+  .contacts a {
+    display: grid;
+    grid-template-columns: 32px 1fr 14px;
+    align-items: center;
+    gap: 10px;
+    width: 214px;
+    min-height: 60px;
+    padding: 8px 15px;
+    border: 1px solid var(--rim);
+    border-radius: 11px;
+    box-shadow: 0 4px 12px -6px #38210d38;
+    text-align: left;
+    font: 500 .94rem/1.22 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: transform .25s ease;
+  }
+
+  .call {
+    --rim: #493829;
+    --detail: #f0d1a6;
+    color: #fffaf1;
+    background: linear-gradient(115deg, #493b30, #261f1b 70%);
+  }
+
+  .chat {
+    --rim: #d3bda4;
+    --detail: #765534;
+    color: #2c251f;
+    background: linear-gradient(115deg, #fffdf9, #faf3ea);
+  }
+
+  .contacts small {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--detail);
+    font: 500 .72rem/1.15 var(--font-sans);
+    letter-spacing: .065em;
+  }
+
+  .seal {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: var(--detail);
+    border: 1px solid #f0d1a652;
+  }
+
+  .chat .seal {
+    color: #28634e;
+    border-color: #28634e40;
+  }
+
+  .contacts a > svg { color: var(--detail); transition: transform .25s ease; }
+  .contacts a:is(:hover, :focus-visible) { transform: translateY(-2px); }
+  .contacts a:is(:hover, :focus-visible) > svg { transform: translate(2px, -2px); }
+  .contacts a:active { transform: translateY(0); }
+  .contacts a:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 4px; }
+
+  .content .primary {
+    background: transparent;
+    color: var(--color-text-primary);
+    padding: 0 .5rem;
+    gap: .35rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-champagne);
+    text-underline-offset: 5px;
+  }
+  .content .primary:hover { text-decoration-color: currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contacts a, .contacts a > svg { transition: none; }
+  .contacts a:is(:hover, :focus-visible),
+  .contacts a:is(:hover, :focus-visible) > svg { transform: none; }
+}
+@media (min-width: 1025px) and (max-height: 820px) {
+  .content h1 { font-size: min(15vw, 22svh); }
+  .hero { padding-block: 3svh 1svh; }
+}

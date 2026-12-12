@@ -5,6 +5,7 @@
   --disclosure-ease: cubic-bezier(.25, .72, .28, 1);
   --faq-inset: clamp(1rem, 3vw, 1.8rem);
 
+  position: relative;
   max-width: 860px;
   margin-inline: auto;
   isolation: isolate;
@@ -20,11 +21,24 @@
 }
 
 .accordionItem:first-child { border-radius: var(--radius-md) var(--radius-md) 0 0; }
-.accordionItem:last-child {
-  border-bottom: 1px solid var(--color-border);
+.surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform-origin: top;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.accordionItem:last-of-type {
+  background: transparent;
+  border-inline-color: transparent;
+  border-bottom: 1px solid transparent;
   border-radius: 0 0 var(--radius-md) var(--radius-md);
 }
-.accordionItem:only-child { border-radius: var(--radius-md); }
+.accordionItem:only-of-type { border-radius: var(--radius-md); }
 
 .questionButton {
   position: relative;

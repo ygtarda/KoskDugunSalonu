@@ -4,42 +4,59 @@
 }
 
 .intro {
+  text-align: center;
   padding-block: clamp(1.7rem, 4vw, 3.6rem) clamp(1.6rem, 3.5vw, 3rem);
 }
 
 .intro h1 {
   margin: 0;
-  font: 400 clamp(2.45rem, 6vw, 5.35rem)/.99 var(--font-serif);
+  font: 400 clamp(2rem, 5.6vw, 4.6rem)/1.1 var(--font-serif);
   letter-spacing: -.05em;
   text-wrap: balance;
 }
 
 .intro p {
-  max-width: 53ch;
-  margin: 1rem 0 1.25rem;
+  max-width: 68ch;
+  margin: .85rem auto 1.65rem;
   color: var(--color-text-secondary);
 }
 
 .topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .45rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 46rem;
+  margin-inline: auto;
+  border-block: 1px solid var(--color-border-accent);
+  padding-block: .4rem;
 }
 
 .topics a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: .4rem .85rem;
-  border: 1px solid var(--color-border-accent);
-  border-radius: 2rem;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 46px;
+  padding: .4rem;
   color: var(--color-text-primary);
   text-decoration: none;
-  font-size: .86rem;
-  font-weight: 650;
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
-.topics a:hover {
+.topics a + a {
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.topics svg,
+.note li svg,
+.directContact svg {
+  color: var(--color-champagne);
+}
+
+.topics a:hover,
+.topics a:focus-visible {
   background: var(--color-surface-subtle);
 }
 
@@ -68,11 +85,8 @@
 }
 
 .planning {
-  --note-paper: #402e29;
-  --note-ink: #fcf2e8;
-  --note-gold: #e3bd9d;
-  --note-rule: var(--note-gold);
-  --note-button-ink: var(--note-paper);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
   --note-padding: clamp(1.15rem, 2.4vw, 1.8rem);
 
   margin-block-start: calc(var(--faq-heading-size) * 1.15 + var(--faq-heading-gap));
@@ -81,18 +95,8 @@
   overflow: hidden;
 }
 
-:global(html.dark) .planning {
-  --note-paper: var(--color-surface-subtle);
-  --note-ink: var(--color-text-primary);
-  --note-gold: var(--color-powder);
-  --note-rule: var(--color-border-accent);
-  --note-button-ink: var(--color-action-text);
-}
-
 .note {
   padding: var(--note-padding);
-  background: var(--note-paper);
-  color: var(--note-ink);
 }
 
 .note h2 {
@@ -104,15 +108,14 @@
 
 .note p {
   margin: .85rem 0 0;
-  color: inherit;
+  color: var(--color-text-secondary);
   font-size: .94rem;
 }
 
 .note ul {
   list-style: none;
-  padding: .85rem 0;
-  margin: 1.2rem 0;
-  border-block: 1px solid var(--note-rule);
+  padding: 0;
+  margin: 1rem 0 1.3rem;
 }
 
 .note li {
@@ -127,7 +130,6 @@
 .note li svg {
   flex: none;
   margin-top: .12rem;
-  color: var(--note-gold);
 }
 
 .offer {
@@ -139,24 +141,25 @@
   width: 100%;
   padding: .45rem .7rem;
   border-radius: var(--radius-xs);
-  background: var(--note-gold);
-  color: var(--note-button-ink);
+  background: var(--color-text-primary);
+  color: var(--color-bg);
   font-weight: 700;
   text-decoration: none;
 }
 
 .note .offer:hover {
-  background: var(--note-ink);
-  color: var(--note-button-ink);
+  background: var(--color-action-bg);
+  color: var(--color-action-text);
 }
 
 .note .offer:focus-visible {
-  outline-color: var(--note-ink);
+  outline-color: var(--color-text-primary);
 }
 
 .directContact {
+  text-align: center;
   padding: 1rem var(--note-padding) .65rem;
-  border-top: 1px solid var(--note-rule);
+  border-top: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 
@@ -194,4 +197,22 @@
 @media (max-width: 840px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .planning { margin-block-start: 0; }
+}
+
+@media (max-width: 640px) {
+  .intro p {
+    margin: .7rem auto 1.2rem;
+    font-size: .92rem;
+    text-wrap: balance;
+  }
+
+  .topics a {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: .4rem;
+    padding: .35rem .12rem;
+    font-size: .82rem;
+  }
+
+  .reviews { text-align: center; }
 }

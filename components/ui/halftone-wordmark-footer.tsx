@@ -56,7 +56,7 @@ export interface HalftoneWordmarkFooterProps {
   /** Show the Sun/Moon day/night theme toggle button. Defaults to true. */
   showThemeToggle?: boolean
   /** Copyright line displayed in bottom hairline rule. */
-  copyright?: string
+  copyright?: React.ReactNode
   /** Starting colours. Defaults to "kosk". */
   preset?: HalftonePreset
   /** Colour overrides, merged over the preset. */

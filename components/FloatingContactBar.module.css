@@ -139,6 +139,8 @@
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
+  [aria-labelledby="privacy-title"] ~ .floatingDock { display: none; }
+
   .floatingDock {
     bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     right: calc(1rem + env(safe-area-inset-right, 0px));
@@ -166,3 +168,7 @@
 
 .hideNearFooter,
 .hideOnContact { display: none; }
+
+@media (min-width: 1025px) {
+  .hideOnHero { display: none; }
+}

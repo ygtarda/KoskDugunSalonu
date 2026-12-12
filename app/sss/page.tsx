@@ -5,7 +5,7 @@ import FaqAccordion, { type FaqItem } from '@/components/FaqAccordion';
 import { GOOGLE_BUSINESS_URL } from '@/data/reviews';
 import Breadcrumb from '@/components/Breadcrumb';
 import styles from './page.module.css';
-import { ArrowUpRight, CalendarCheck, Check, MessageSquare } from 'lucide-react';
+import { ArrowUpRight, CalendarCheck, Check, MapPin, MessageSquare, Flower2 } from 'lucide-react';
 
 import { buildPageMetadata } from '@/lib/og';
 
@@ -24,9 +24,10 @@ export const metadata: Metadata = buildPageMetadata({
   ogTag: 'MERAK EDİLENLER',
 });
 
-const faqGroups: { id: string; title: string; items: FaqItem[] }[] = [
+const faqGroups: { id: string; title: string; icon: typeof MapPin; items: FaqItem[] }[] = [
   {
     id: 'salon-ve-ulasim',
+    icon: MapPin,
     title: 'Salon ve ulaşım',
     items: [
       {
@@ -39,6 +40,7 @@ const faqGroups: { id: string; title: string; items: FaqItem[] }[] = [
   },
   {
     id: 'tarih-ve-teklif',
+    icon: CalendarCheck,
     title: 'Tarih ve teklif',
     items: [
       {
@@ -57,6 +59,7 @@ const faqGroups: { id: string; title: string; items: FaqItem[] }[] = [
   },
   {
     id: 'davet-hazirliklari',
+    icon: Flower2,
     title: 'Davet hazırlıkları',
     items: [
       { question: 'Dışarıdan hizmet alabilir miyiz?', answer: outsideServices },
@@ -95,7 +98,12 @@ export default function SssPage() {
         <h1>Sıkça Sorulan Sorular</h1>
         <p>Kapasite, otopark, rezervasyon ve davet hazırlıklarıyla ilgili yanıtlar.</p>
         <nav className={styles.topics} aria-label="Soru konuları">
-          {faqGroups.map(({ id, title }) => <a key={id} href={`#${id}`}>{title}</a>)}
+          {faqGroups.map(({ id, title, icon: Icon }) => (
+            <a key={id} href={`#${id}`}>
+              <Icon size={19} strokeWidth={1.6} aria-hidden="true" />
+              {title}
+            </a>
+          ))}
         </nav>
       </header>
 
@@ -107,7 +115,7 @@ export default function SssPage() {
               <FaqAccordion items={items} openFirst={index === 0} />
             </section>
           ))}
-          <p className={styles.reviews}>
+          <p className={styles.reviews} data-reveal-fade>
             <a href={GOOGLE_BUSINESS_URL} target="_blank" rel="noopener noreferrer">
               Google Haritalar’da misafir yorumları
               <ArrowUpRight size={15} aria-hidden="true" />
@@ -118,7 +126,7 @@ export default function SssPage() {
         <aside className={styles.planning} aria-labelledby="gorusme-baslik">
           <div className={styles.note}>
             <h2 id="gorusme-baslik">Görüşmeye hazırlık</h2>
-            <p>İlk görüşmede şu bilgileri paylaşmanız planlamayı kolaylaştırır.</p>
+            <p>İlk görüşmede bu bilgileri paylaşabilirsiniz.</p>
             <ul>
               {planningDetails.map((detail) => (
                 <li key={detail}><Check size={16} aria-hidden="true" />{detail}</li>

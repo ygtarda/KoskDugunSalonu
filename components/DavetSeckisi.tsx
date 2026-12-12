@@ -5,11 +5,17 @@ import firstDance from '@/public/images/venue/kosk-ilk-dans-sis-bulutu.webp';
 import { dugunPage } from '@/lib/landing-pages/dugun';
 import { kinaPage } from '@/lib/landing-pages/kina';
 import { nisanPage } from '@/lib/landing-pages/nisan';
+import { sunnetPage } from '@/lib/landing-pages/sunnet';
+import { mezuniyetPage } from '@/lib/landing-pages/mezuniyet';
+import { kurumsalPage } from '@/lib/landing-pages/kurumsal';
+import table from '@/public/images/venue/kosk-masa-duzeni-gold-vazo-samdan.webp';
+import type { CSSProperties } from 'react';
 import styles from './DavetSeckisi.module.css';
 
 const events = [
   {
     title: 'Düğün',
+    detail: 'Nikâh masanızdan ilk dansa kadar gecenin akışını birlikte planlayalım. Kolonsuz salonumuzda 1.000 kişiye kadar misafirinizi ağırlayabilirsiniz.',
     description: 'Nikâhtan ilk dansa',
     href: `/${dugunPage.slug}`,
     image: firstDance,
@@ -17,16 +23,42 @@ const events = [
   },
   {
     title: 'Söz ve nişan',
+    detail: 'Yüzükler takılırken aileleriniz hemen yanınızda olsun. Merasim alanını, aile masalarını ve fotoğraf köşesini davetli sayınıza göre düzenleyelim.',
     description: 'Yüzük merasimi ve aile fotoğrafları',
     href: `/${nisanPage.slug}`,
     ...nisanPage.hero,
   },
   {
     title: 'Kına gecesi',
+    detail: 'Kına türküsünden son dansa kadar gecenin ritmini siz belirleyin. Kına sahnesini, ışıkları ve pist çevresindeki masaları birlikte planlayalım.',
     description: 'Kına merasimi, müzik ve dans',
     href: `/${kinaPage.slug}`,
-    image: kinaPage.hero.image,
-    alt: 'Köşk’ün sahnesi ve dans pisti',
+    ...kinaPage.hero,
+  },
+  {
+    title: 'Sünnet düğünü',
+    detail: 'Aileniz ve dostlarınızla aynı sofrada buluşun. Misafirlerin karşılanmasından merasime, ikramdan eğlenceye kadar günün akışını birlikte belirleyelim.',
+    href: `/${sunnetPage.slug}`,
+    ...sunnetPage.hero,
+  },
+  {
+    title: 'Mezuniyet balosu',
+    detail: 'Son dersin ardından bu kez dans pistinde buluşun. Öğretmenleriniz ve ailelerinizle paylaşacağınız gece için sahne sırasını ve sınıf masalarını planlayalım.',
+    href: `/${mezuniyetPage.slug}`,
+    ...mezuniyetPage.detailPhoto,
+  },
+  {
+    title: 'Kokteyl ve özel davet',
+    detail: 'Bir yıl dönümü, aile buluşması ya da dostlarınızla özel bir akşam… Davetli sayınızı ve aklınızdaki ikramları paylaşın, salon düzenini birlikte seçelim.',
+    href: '/iletisim#randevu-formu',
+    image: table,
+    alt: 'Köşk’te altın tonlarında şamdan ve çiçeklerle hazırlanmış davet masası',
+  },
+  {
+    title: 'Kurumsal davet ve gala',
+    detail: 'Yıl sonu yemeğiniz veya gala geceniz için sahne, projeksiyon ve masa düzenini konuşmacıların programına göre hazırlayalım.',
+    href: `/${kurumsalPage.slug}`,
+    ...kurumsalPage.hero,
   },
 ];
 
@@ -34,38 +66,54 @@ export default function DavetSeckisi() {
   return (
     <section className={styles.section} aria-labelledby="davet-seckisi-baslik">
       <div className={styles.header}>
-        <h2 id="davet-seckisi-baslik">Köşk’te nasıl bir davet hayal ediyorsunuz?</h2>
+        <h2 id="davet-seckisi-baslik">Köşk’te davetler</h2>
         <Link href="/hizmetler" className={styles.allEvents}>
-          Tüm davet türleri <ArrowUpRight size={16} aria-hidden="true" />
+          Tüm hizmetler <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </div>
-      <ul className={styles.events}>
-        {events.map(({ title, description, href, image, alt }, index) => (
-          <li key={href} className={index === 0 ? styles.featured : undefined}>
-            <Link href={href} className={styles.event}>
-              <div className={styles.photo}>
-                <Image
-                  src={image}
-                  alt={alt}
-                  fill
-                  sizes={index === 0
-                    ? '(max-width: 760px) 90vw, (max-width: 1310px) 54vw, 710px'
-                    : '(max-width: 380px) 85px, (max-width: 760px) 24vw, (max-width: 1310px) 15vw, 190px'}
-                  loading="lazy"
-                  placeholder="blur"
-                />
-              </div>
-              <div className={styles.caption}>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </div>
-                <span className={styles.arrow} aria-hidden="true"><ArrowUpRight size={19} /></span>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <DavetKartlari />
     </section>
+  );
+}
+
+function DavetKartlari() {
+  return (
+    <ul className={styles.events} style={{ '--count': events.length } as CSSProperties}>
+      {events.map(({ title, description, detail, href, image, alt }, index) => (
+        <li key={href} style={{ '--index': index } as CSSProperties} className={index === 0 ? styles.featured : undefined}>
+          <div className={styles.event}>
+            <span className={styles.branch} aria-hidden="true" />
+            <div className={styles.photo}>
+              <Image
+                src={image}
+                alt={alt}
+                width={image.width}
+                height={image.height}
+                sizes={index === 0
+                  ? '(max-width: 760px) 90vw, (max-width: 1024px) 54vw, (max-width: 1310px) 45vw, 590px'
+                  : '(max-width: 380px) 85px, (max-width: 760px) 24vw, (max-width: 1024px) 15vw, (max-width: 1310px) 45vw, 590px'}
+                loading="lazy"
+                placeholder="blur"
+              />
+            </div>
+            <div className={styles.caption} data-card-caption>
+              <div>
+                <span className={styles.number} aria-hidden="true">
+                  <b>0{index + 1}</b><span className={styles.track} />0{events.length}
+                </span>
+                <h3>{title}</h3>
+                <p className={styles.summary}>{description}</p>
+                <p className={styles.detail}>{detail}</p>
+                <Link href={href} prefetch={false} className={styles.more}
+                  aria-label={`${title} — ${href.startsWith('/iletisim') ? 'Davetinizi planlayın' : 'Ayrıntıları incele'}`}>
+                  <span>{href.startsWith('/iletisim') ? 'Davetinizi planlayın' : 'Ayrıntıları incele'}</span>
+                  <ArrowUpRight size={18} aria-hidden />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

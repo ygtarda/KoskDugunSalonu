@@ -20,12 +20,25 @@ export default function FloatingContactBar() {
     return () => observer.disconnect();
   }, []);
 
+  const [heroVisible, setHeroVisible] = useState(pathname === '/');
+
+  useEffect(() => {
+    const hero = document.querySelector('section[aria-labelledby="home-title"]');
+    if (!hero || !('IntersectionObserver' in window)) {
+      setHeroVisible(false);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setHeroVisible(entry.isIntersecting));
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [pathname]);
+
   const whatsappUrl =
     'https://wa.me/905382969079?text=Merhaba,%20K%C3%B6%C5%9Fk%20D%C3%BC%C4%9F%C3%BCn%20Salonu%20hakk%C4%B1nda%20bilgi%20ve%20tarih%20m%C3%BCsaitli%C4%9Fi%20%C3%B6%C4%9Frenmek%20istiyorum.';
 
   return (
     <aside
-      className={`${styles.floatingDock} ${isContact ? styles.hideOnContact : ''} ${footerVisible ? styles.hideNearFooter : ''}`}
+      className={`${styles.floatingDock} ${heroVisible ? styles.hideOnHero : ''} ${isContact ? styles.hideOnContact : ''} ${footerVisible ? styles.hideNearFooter : ''}`}
       aria-label="Hızlı İletişim Kanalları"
     >
       <a

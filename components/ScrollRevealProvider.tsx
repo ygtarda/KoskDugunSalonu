@@ -1,66 +1,131 @@
 'use client';
 
 import { useEffect } from 'react';
-import { usePathname } from 'next/navigation';
+
+const footerBlocks = '.hwf-top,.hwf-rule';
+const fadeTargets = `${footerBlocks},summary,[data-reveal-fade]`;
+const targets = [
+  'h1,h2,h3,h4,h5,h6,p,dt,dd,summary,figcaption,blockquote,li,label,legend,address,a',
+  footerBlocks, '[data-reveal-text]',
+].join(',');
+// Keep existing hero, disclosure, and live feedback animations independent.
+const excluded = 'section[aria-labelledby="home-title"],[aria-hidden="true"],[role="alert"],[role="status"],dialog,[data-no-reveal]';
 
 export default function ScrollRevealProvider() {
-  const pathname = usePathname();
-
   useEffect(() => {
-    // Only run in browser with IntersectionObserver
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const main = document.querySelector('main');
+    const footer = document.querySelector('body > footer');
+    if (!main || !window.IntersectionObserver || !Element.prototype.animate) return;
 
-    // Elements to automatically animate with scroll reveal
-    const targetSelectors = [
-      '.reveal-on-scroll',
-      '.arch-card',
-      '.specCard',
-      '.serviceStripe',
-      '.packageCard',
-      '.editorialQuote',
-    ].join(', ');
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const seen = new WeakSet<Element>();
+    const active = new Map<Element, Animation>();
 
-    const elements = document.querySelectorAll<HTMLElement>(targetSelectors);
+    const offscreen = new WeakSet<Element>();
 
-    if (elements.length === 0) return;
+    function reveal(node: Element, delay: number) {
+      if (node.matches(':focus-within')) return;
+      const caption = node.closest('[data-card-caption]');
+      if (caption && getComputedStyle(caption).animationName !== 'none') return;
+      // Layout animations own the position of disclosures and the footer.
+      const fadeOnly = node.matches(fadeTargets);
+      // Server-rendered text may already be readable before hydration.
+      const start = offscreen.has(node)
+        ? { opacity: 0, transform: 'translateY(12px)' }
+        : { opacity: .55, transform: 'translateY(5px)' };
+      const animation = node.animate(
+        fadeOnly ? [{ opacity: .65 }, {}] : [start, {}],
+        { duration: fadeOnly ? 280 : 520, delay: fadeOnly ? 0 : delay, easing: 'cubic-bezier(.22,.76,.24,1)', fill: 'backwards' },
+      );
+      active.set(node, animation);
+      animation.onfinish = animation.oncancel = () => active.delete(node);
+    }
 
-    const observer = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const el = entry.target as HTMLElement;
-            el.classList.add('is-revealed');
-            // Unobserve once revealed to save resources
-            obs.unobserve(el);
-          }
-        });
-      },
-      {
-        root: null,
-        rootMargin: '0px 0px -40px 0px',
-        threshold: 0.12,
-      }
-    );
-
-    elements.forEach((el) => {
-      // Add initial state if not already revealed
-      if (!el.classList.contains('is-revealed')) {
-        el.classList.add('reveal-init');
-        // If element doesn't have an explicit delay, stagger based on sibling index in its parent
-        const parent = el.parentElement;
-        if (parent && parent.children.length > 1) {
-          const childIndex = Array.prototype.indexOf.call(parent.children, el);
-          const delayMs = (childIndex % 4) * 110;
-          el.style.setProperty('--reveal-delay', `${delayMs}ms`);
+    // Stagger only the visible batch. Fast scrolling never queues a long sequence.
+    const observer = new IntersectionObserver(entries => {
+      const copy: IntersectionObserverEntry[] = [];
+      for (const entry of entries) {
+        if (!entry.isIntersecting || !entry.boundingClientRect.height) {
+          offscreen.add(entry.target);
+          continue;
         }
-        observer.observe(el);
+        const { target } = entry;
+        observer.unobserve(target);
+        seen.add(target);
+        if (!motion.matches) continue;
+        if (target.matches(fadeTargets)) reveal(target, 0);
+        else copy.push(entry);
+      }
+
+      copy.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      const interval = Math.min(65, 420 / Math.max(1, copy.length - 1));
+      copy.forEach(({ target }, index) => reveal(target, Math.round(index * interval)));
+    });
+
+    function register(node: Element) {
+      if (seen.has(node) || node.closest(excluded)) return;
+      // Reveal the footer in two blocks, never its individual controls.
+      if (footer?.contains(node) && !node.matches(footerBlocks)) return;
+      // Never move a sticky list item, an image link or a parent of another text block.
+      if (node.matches('li,a,blockquote,address,label') && node.querySelector('h1,h2,h3,h4,h5,h6,p,ul,ol,details,img,input,select,textarea')) return;
+      if (node.matches('a') && node.parentElement?.closest('li,p,dt,dd,h1,h2,h3,h4,h5,h6,figcaption,summary')) return;
+      if (node.closest('details') && !node.matches('summary')) return;
+      if (node.textContent?.trim()) observer.observe(node);
+    }
+
+    function scan(root: Element) {
+      if (root.matches(targets)) register(root);
+      root.querySelectorAll(targets).forEach(register);
+    }
+
+    // The layout persists across routes. Observe streamed sections and new pages too.
+    const changes = new MutationObserver(records => {
+      for (const record of records) {
+        record.removedNodes.forEach(node => {
+          if (!(node instanceof Element)) return;
+          observer.unobserve(node);
+          node.querySelectorAll(targets).forEach(child => observer.unobserve(child));
+        });
+        record.addedNodes.forEach(node => {
+          if (node instanceof Element && node.isConnected) scan(node);
+        });
       }
     });
 
-    return () => {
+    function stop() {
+      changes.disconnect();
       observer.disconnect();
+      active.forEach(animation => animation.cancel());
+      active.clear();
+    }
+
+    function sync() {
+      stop();
+      if (!motion.matches) return;
+      for (const root of [main, footer]) {
+        if (!root) continue;
+        scan(root);
+        changes.observe(root, { childList: true, subtree: true });
+      }
+    }
+
+    function showFocused(event: FocusEvent) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      active.forEach((animation, node) => {
+        if (node.contains(target) || target.contains(node)) animation.cancel();
+      });
+    }
+
+    sync();
+    motion.addEventListener('change', sync);
+    document.addEventListener('focusin', showFocused);
+    return () => {
+      stop();
+      motion.removeEventListener('change', sync);
+      document.removeEventListener('focusin', showFocused);
     };
-  }, [pathname]);
+  }, []);
 
   return null;
 }

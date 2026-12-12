@@ -1,5 +1,4 @@
 import { venueSchemaId } from '@/lib/venue-details';
-import ScrollRevealProvider from '@/components/ScrollRevealProvider';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -55,7 +54,6 @@ const blogSchema = {
 export default function RehberPage() {
   return (
     <div className={styles.rehberPage}>
-      <ScrollRevealProvider />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }}

@@ -620,22 +620,6 @@ html.dark .principle-card:hover {
 /* ==========================================================================
    Luxury Scroll Reveal & Gold Shimmer Animations
    ========================================================================== */
-.reveal-init {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.4s ease;
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
-}
-
-.reveal-init.is-revealed {
-  opacity: 1;
-  transform: translateY(0);
-  will-change: auto;
-}
-
 /* Subtle luxury gold shimmer sweep on cards */
 .arch-card,
 .serviceStripe,

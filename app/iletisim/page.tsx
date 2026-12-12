@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { MapConsent } from '@/components/Privacy';
 import BookingForm from '@/components/BookingForm';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 import Breadcrumb from '@/components/Breadcrumb';
@@ -167,13 +168,15 @@ export default function IletisimPage() {
             </div>
 
             <div className={styles.mapFrameWrapper}>
-              <iframe
-                title="Köşk Düğün Salonu Polatlı Haritası"
-                src="https://maps.google.com/maps?q=Polatl%C4%B1%20K%C3%B6%C5%9Fk%20d%C3%BC%C4%9F%C3%BCn%20salonu%2C%20G%C3%BClveren%2C%20Kutluhan%20Sk.%202%2F2%2C%2006960%20Polatl%C4%B1%2FAnkara&t=&z=16&ie=UTF8&iwloc=&output=embed"
-                className={styles.mapFrame}
-                loading="lazy"
-                allowFullScreen
-              />
+              <MapConsent>
+                <iframe
+                  title="Köşk Düğün Salonu Polatlı Haritası"
+                  src="https://maps.google.com/maps?q=Polatl%C4%B1%20K%C3%B6%C5%9Fk%20d%C3%BC%C4%9F%C3%BCn%20salonu%2C%20G%C3%BClveren%2C%20Kutluhan%20Sk.%202%2F2%2C%2006960%20Polatl%C4%B1%2FAnkara&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                  className={styles.mapFrame}
+                  loading="lazy"
+                  allowFullScreen
+                />
+              </MapConsent>
             </div>
           </div>
         </div>

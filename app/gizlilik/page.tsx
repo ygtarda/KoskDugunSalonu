@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import Breadcrumb from '@/components/Breadcrumb';
 import { buildPageMetadata } from '@/lib/og';
 import styles from './page.module.css';
@@ -43,6 +44,10 @@ export default function GizlilikPage() {
             <div><dt>İşleme şartı</dt><dd>[DOLDURULACAK]</dd></div>
             <div><dt>Saklama süresi</dt><dd>[DOLDURULACAK]</dd></div>
           </dl>
+        </section>
+        <section>
+          <h2>Tarayıcı tercihleri ve harita</h2>
+          <p>Tema ve harita tercihlerinizi tarayıcınızda saklıyoruz. İzin verirseniz Google Haritalar yüklenir ve tarayıcınız Google’a bağlanır. Ayrıntılar için <Link href="/cerez-politikasi"><u>Çerez Politikası</u></Link> sayfasını inceleyebilirsiniz.</p>
         </section>
         <section>
           <h2>Aktarım ve bildirimler</h2>

@@ -14,6 +14,8 @@ export const viewport: Viewport = {
 import { Fraunces, DM_Sans, Cinzel } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
+import { PrivacyProvider } from '@/components/Privacy';
+import ScrollRevealProvider from '@/components/ScrollRevealProvider';
 import Footer from '@/components/Footer';
 import FloatingContactBar from '@/components/FloatingContactBar';
 import { siteUrl, venueLocationUrl, venueName, venuePostalAddress, venueSchemaId, venueTelephone } from '@/lib/venue-details';
@@ -182,8 +184,11 @@ export default function RootLayout({
           İçeriğe Atla
         </a>
         <Header />
-        <main id="main-content" tabIndex={-1}>{children}</main>
-        <Footer />
+        <PrivacyProvider>
+          <main id="main-content" tabIndex={-1}>{children}</main>
+          <Footer />
+        </PrivacyProvider>
+        <ScrollRevealProvider />
         <FloatingContactBar />
       </body>
     </html>
