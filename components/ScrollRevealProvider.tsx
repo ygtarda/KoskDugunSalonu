@@ -25,8 +25,7 @@ export default function ScrollRevealProvider() {
 
     function reveal(node: Element, delay: number) {
       if (node.matches(':focus-within')) return;
-      const caption = node.closest('[data-card-caption]');
-      if (caption && getComputedStyle(caption).animationName !== 'none') return;
+      if (node.closest('[data-card-caption]') && window.matchMedia('(min-width: 1025px) and (min-height: 560px)').matches) return;
       // Layout animations own the position of disclosures and the footer.
       const fadeOnly = node.matches(fadeTargets);
       // Server-rendered text may already be readable before hydration.

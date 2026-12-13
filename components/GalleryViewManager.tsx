@@ -88,7 +88,7 @@ export default function GalleryViewManager({ galleryItems, venueSlides }: {
               blurDataURL: galleryItems.find((item) => item.src === slide.image)?.blurDataURL,
             }))}
             height="clamp(430px, 57vh, 565px)" cardWidth={270} sag={22} topOffset={23} swing={1.05}
-            autoplay={0} background="var(--color-bg)" string="var(--color-text-muted)" />
+            autoplay={0} background="transparent" string="var(--color-text-muted)" />
         </section>
       ) : (
         <div className={`container ${styles.gridEntrance}`}><GalleryLightbox items={galleryItems} /></div>

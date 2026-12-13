@@ -5,7 +5,6 @@
 
 .pageWrapper {
   padding-top: 1rem;
-  background-color: var(--color-sand, #FAF8F5);
   min-height: 100vh;
 }
 

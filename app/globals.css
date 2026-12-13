@@ -278,6 +278,45 @@ body {
   position: relative;
 }
 
+/* Shared stationery. The two edges repeat independently of the page length. */
+.page-enter {
+  --paper-edge: clamp(380px, 45vw, 760px);
+  --paper-strength: .52;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(1px 1px at 1px 1px, #aa805321, transparent) 0 0 / 5px 5px,
+    var(--color-bg);
+}
+.page-enter::before,
+.page-enter::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: var(--paper-edge);
+  max-width: 47%;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/images/kosk-paper.svg') top left / 100% clamp(790px, 73vw, 1080px) repeat-y;
+  opacity: var(--paper-strength);
+}
+.page-enter::before { left: 0; }
+.page-enter::after {
+  right: 0;
+  transform: scaleX(-1);
+  background-position: left -390px;
+}
+html.dark .page-enter { --paper-strength: .33; }
+@media (max-width: 780px) {
+  .page-enter { --paper-strength: .37; }
+  html.dark .page-enter { --paper-strength: .26; }
+  .page-enter::before, .page-enter::after { background-size: 100% 520px; }
+  .page-enter::after { background-position: left -260px; }
+}
+@media print {
+  .page-enter::before, .page-enter::after { display: none; }
+}
+
 /* Touch & Mobile First Micro-Interactions (Section 3.2: Mobilde Dokunma/Active Hissi) */
 @media (hover: none) and (pointer: coarse) {
   a.btn:active,

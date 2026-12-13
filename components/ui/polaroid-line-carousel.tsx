@@ -263,7 +263,7 @@ const PL_CSS = [
   ".pl-count{font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:var(--pl-detail,var(--pl-muted));flex-shrink:0}",
   ".pl-count b{color:var(--pl-ink);font-weight:500}",
   ".pl-btn{appearance:none;width:44px;height:44px;min-width:44px;min-height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--pl-control-border,var(--pl-line));background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;transition:background .2s ease,color .2s ease}",
-  ".pl-btn:hover{background:var(--pl-ink);color:var(--pl-bg)}",
+  ".pl-btn:hover{background:var(--pl-ink);color:var(--color-bg)}",
   ".pl-btn:focus-visible{outline:2px solid var(--pl-ink);outline-offset:2px}",
   ".pl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
   "@media (max-width:560px){.pl-bar{display:grid;grid-template-columns:1fr auto auto}.pl-cap{grid-column:1/-1}}",

@@ -48,17 +48,13 @@ const events = [
     ...mezuniyetPage.detailPhoto,
   },
   {
-    title: 'Kokteyl ve özel davet',
-    detail: 'Bir yıl dönümü, aile buluşması ya da dostlarınızla özel bir akşam… Davetli sayınızı ve aklınızdaki ikramları paylaşın, salon düzenini birlikte seçelim.',
+    title: 'Özel ve kurumsal davetler',
+    detail: 'Kokteyl, yıl dönümü ya da şirket galası için masa düzenini, ikramları ve sahne akışını birlikte planlayalım.',
     href: '/iletisim#randevu-formu',
+    label: 'Özel davet planla',
+    secondary: { href: `/${kurumsalPage.slug}`, label: 'Kurumsal ve gala' },
     image: table,
     alt: 'Köşk’te altın tonlarında şamdan ve çiçeklerle hazırlanmış davet masası',
-  },
-  {
-    title: 'Kurumsal davet ve gala',
-    detail: 'Yıl sonu yemeğiniz veya gala geceniz için sahne, projeksiyon ve masa düzenini konuşmacıların programına göre hazırlayalım.',
-    href: `/${kurumsalPage.slug}`,
-    ...kurumsalPage.hero,
   },
 ];
 
@@ -79,7 +75,7 @@ export default function DavetSeckisi() {
 function DavetKartlari() {
   return (
     <ul className={styles.events} style={{ '--count': events.length } as CSSProperties}>
-      {events.map(({ title, description, detail, href, image, alt }, index) => (
+      {events.map(({ title, description, detail, href, label = 'Ayrıntıları incele', secondary, image, alt }, index) => (
         <li key={href} style={{ '--index': index } as CSSProperties} className={index === 0 ? styles.featured : undefined}>
           <div className={styles.event}>
             <span className={styles.branch} aria-hidden="true" />
@@ -104,11 +100,18 @@ function DavetKartlari() {
                 <h3>{title}</h3>
                 <p className={styles.summary}>{description}</p>
                 <p className={styles.detail}>{detail}</p>
-                <Link href={href} prefetch={false} className={styles.more}
-                  aria-label={`${title} — ${href.startsWith('/iletisim') ? 'Davetinizi planlayın' : 'Ayrıntıları incele'}`}>
-                  <span>{href.startsWith('/iletisim') ? 'Davetinizi planlayın' : 'Ayrıntıları incele'}</span>
-                  <ArrowUpRight size={18} aria-hidden />
-                </Link>
+                <div className={styles.actions}>
+                  <Link href={href} prefetch={false} className={styles.more} aria-label={`${title} — ${label}`}>
+                    <span>{label}</span>
+                    <ArrowUpRight size={18} aria-hidden />
+                  </Link>
+                  {secondary && (
+                    <Link href={secondary.href} prefetch={false} className={styles.more}>
+                      <span>{secondary.label}</span>
+                      <ArrowUpRight size={18} aria-hidden />
+                    </Link>
+                  )}
+                </div>
               </div>
             </div>
           </div>

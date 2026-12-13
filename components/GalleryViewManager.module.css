@@ -50,7 +50,6 @@
 
 .carousel {
   min-height: clamp(430px, 57vh, 565px);
-  background: var(--color-bg);
 }
 
 .viewEntrance,

@@ -122,9 +122,11 @@
     width: 100%;
     column-gap: .4rem;
   }
-  .more {
+  .actions {
     grid-area: 1 / 2 / 3 / 3;
     align-self: center;
+  }
+  .more {
     display: grid;
     place-items: center;
     width: 44px;
@@ -217,7 +219,6 @@
   .events li:nth-child(4) { --paper: #dce4df; --ink: #202f2b; --foil: #4a6359; }
   .events li:nth-child(5) { --paper: #222f3e; --ink: #fffbf4; --foil: #ebcea6; }
   .events li:nth-child(6) { --paper: #e4c5a2; --ink: #322019; --foil: #70432a; }
-  .events li:nth-child(7) { --paper: #273934; --ink: #fff9ee; --foil: #ead1a3; }
 
   .event {
     position: relative;
@@ -326,6 +327,8 @@
     font: 400 clamp(1rem, 1.16vw, 1.1rem)/1.65 var(--font-sans);
     text-wrap: pretty;
   }
+  .actions { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+  .actions:has(a + a) .more { gap: .5rem; font-size: .88rem; }
   .more {
     display: inline-flex;
     align-items: center;
@@ -358,7 +361,7 @@
   .events {
     --step: 8px;
     --depth: calc((var(--count) - 1) * var(--step));
-    --pause: clamp(110px, 19svh, 190px);
+    --pause: clamp(36px, 7svh, 82px);
     --pin: calc(var(--site-header-height) + 2.5svh);
     gap: var(--pause);
     display: flex;
@@ -375,49 +378,29 @@
   .events li:has(:focus-visible) { z-index: 1; }
   .more svg { transition: transform .24s ease; }
   .more:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
-}
 
-/* Smooth the change from moving to pinned without intercepting wheel or touch. */
-@media (min-width: 1025px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  /* Native sticky positioning handles all vertical travel. Only the card
+     being covered recedes, on the scroll timeline of the whole list. */
   @supports (animation-timeline: view()) and (animation-range: contain 1px contain 2px) {
     .events {
       view-timeline-name: --davet;
       view-timeline-inset: var(--pin) 0px;
       --stride: calc(var(--height) + var(--depth) + var(--pause));
-      --ease-distance: clamp(76px, 14svh, 144px);
     }
-    .event {
-      /* Containment begins when the first card reaches the header. */
-      --stop: calc(var(--index) * var(--stride));
-      animation: settle linear both;
+    .events li:not(:last-child) .event {
+      --start: calc(var(--index) * var(--stride));
+      transform-origin: top center;
+      animation-name: recede;
       animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: --davet;
-      animation-range: contain calc(var(--stop) - var(--ease-distance)) contain calc(var(--stop) + var(--ease-distance));
-    }
-    .caption {
-      --arrival: calc(var(--stop) - var(--height));
-      animation: read-in ease-out both;
-      animation-duration: auto;
-      animation-timeline: --davet;
-      animation-range: contain var(--arrival) contain calc(var(--arrival) + var(--height) * .65);
+      animation-range: contain var(--start) contain calc(var(--start) + var(--stride));
     }
   }
 }
 
-/* The two quadratic halves meet at half speed on either side of the sticky point. */
-@keyframes settle {
-  0% {
-    transform: translateY(0);
-    animation-timing-function: cubic-bezier(.3333, 0, .6667, .3333);
-  }
-  50% {
-    transform: translateY(calc(var(--ease-distance) / 4));
-    animation-timing-function: cubic-bezier(.3333, .6667, .6667, 1);
-  }
-  100% { transform: translateY(0); }
-}
-
-@keyframes read-in {
-  from { opacity: .35; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes recede {
+  from { transform: scale(1); }
+  to { transform: scale(.95); }
 }
