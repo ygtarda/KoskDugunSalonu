@@ -186,7 +186,7 @@
   .intro h1 { font-size: var(--mobile-page-title); }
   .copy h2 { font-size: var(--mobile-section-title); }
   .panel { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
-  .copy { grid-row: 1; }
+  .copyTrack { grid-row: 1; }
   .photo { aspect-ratio: 16 / 10; }
   .intro { margin-bottom: 1.15rem; }
   .offer { width: 100%; min-height: 48px; justify-content: space-between; }

@@ -42,7 +42,7 @@ export default function CinematicHero({ exploreHref = "#salon-ozellikleri" }: { 
 
       <div className={styles.content}>
         <Image ref={ringArtwork} className={styles.rings} src={rings} alt="" width={48} height={32}
-          priority loading="eager" sizes="(max-width: 382px) 26px, (max-width: 705px) 6.8vw, 48px" />
+          priority loading="eager" sizes="(max-width: 740px) 38px, 48px" />
         <p className={styles.location}>Polatlı, Ankara</p>
         <h1 id="home-title">Köşk <em>Düğün Salonu</em></h1>
         <p className={styles.lead}>Düğün, nişan ve kına geceleriniz için 1.000 kişilik, kolonsuz kapalı salon.</p>

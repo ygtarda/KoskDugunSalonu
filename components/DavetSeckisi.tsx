@@ -37,18 +37,21 @@ const events = [
   },
   {
     title: 'Sünnet düğünü',
+    description: 'Ailece kutlama ve ikramlar',
     detail: 'Aileniz ve dostlarınızla aynı sofrada buluşun. Misafirlerin karşılanmasından merasime, ikramdan eğlenceye kadar günün akışını birlikte belirleyelim.',
     href: `/${sunnetPage.slug}`,
     ...sunnetPage.hero,
   },
   {
     title: 'Mezuniyet balosu',
+    description: 'Son dersten dans pistine',
     detail: 'Son dersin ardından bu kez dans pistinde buluşun. Öğretmenleriniz ve ailelerinizle paylaşacağınız gece için sahne sırasını ve sınıf masalarını planlayalım.',
     href: `/${mezuniyetPage.slug}`,
     ...mezuniyetPage.detailPhoto,
   },
   {
     title: 'Özel ve kurumsal davetler',
+    description: 'Kokteyl, yıl dönümü ve gala',
     detail: 'Kokteyl, yıl dönümü ya da şirket galası için masa düzenini, ikramları ve sahne akışını birlikte planlayalım.',
     href: '/iletisim#randevu-formu',
     label: 'Özel davet planla',
@@ -87,7 +90,7 @@ function DavetKartlari() {
                 height={image.height}
                 sizes={index === 0
                   ? '(max-width: 760px) 90vw, (max-width: 1024px) 54vw, (max-width: 1310px) 45vw, 590px'
-                  : '(max-width: 380px) 85px, (max-width: 760px) 24vw, (max-width: 1024px) 15vw, (max-width: 1310px) 45vw, 590px'}
+                  : '(max-width: 760px) 90vw, (max-width: 1024px) 15vw, (max-width: 1310px) 45vw, 590px'}
                 loading="lazy"
                 placeholder="blur"
               />

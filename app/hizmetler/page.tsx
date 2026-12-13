@@ -121,7 +121,7 @@ export default function HizmetlerPage() {
             <>
               <h2>{service.title}</h2>
               <p>{service.description}</p>
-              <Link href={`/iletisim?paket=${service.id}#randevu-formu`} className={`btn-enquiry ${styles.offer}`}>
+              <Link href={`/iletisim?paket=${service.id}#randevu-formu`} data-no-reveal className={`btn-enquiry ${styles.offer}`}>
                 Bu davet için teklif iste <ArrowUpRight size={18} aria-hidden="true" />
               </Link>
               <details className={`animated-disclosure ${styles.details}`}>

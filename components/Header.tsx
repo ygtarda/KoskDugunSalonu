@@ -24,8 +24,25 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
 
+  function closeMenu() {
+    const dialog = drawer.current;
+    if (!dialog?.open) return;
+
+    // Reverse the opening slide from its current position, even mid-animation.
+    const slide = dialog.getAnimations().find(animation => animation instanceof CSSAnimation);
+    if (!slide) {
+      dialog.close();
+      return;
+    }
+    if (slide.playbackRate < 0) return;
+    slide.updatePlaybackRate(-1.35);
+    slide.play();
+    const finish = () => dialog.close();
+    slide.finished.then(finish, finish);
+  }
+
   useEffect(() => {
-    drawer.current?.close();
+    closeMenu();
   }, [pathname]);
 
   useEffect(() => {
@@ -69,7 +86,7 @@ export default function Header() {
 
   const navigationLinks = links.map(({ href, label }) => (
     <Link key={href} href={href} aria-current={currentPath === href ? 'page' : undefined}
-      onClick={() => drawer.current?.close()}>
+      onClick={closeMenu}>
       <span className={styles.navLabel}>{label}</span>
     </Link>
   ));
@@ -102,6 +119,15 @@ export default function Header() {
         </div>
       </header>
       <dialog ref={drawer} id="mobile-menu" className={styles.drawer} aria-labelledby="mobile-menu-title"
+        onCancel={event => {
+          event.preventDefault();
+          closeMenu();
+        }}
+        onClick={event => {
+          if (event.target === event.currentTarget && event.clientX < event.currentTarget.getBoundingClientRect().left) {
+            closeMenu();
+          }
+        }}
         onClose={() => setMenuOpen(false)}>
         <div className={styles.drawerHeader}>
           <div className={styles.drawerIdentity}>
@@ -112,14 +138,14 @@ export default function Header() {
             </div>
           </div>
           <button type="button" className={styles.closeButton} aria-label="Menüyü kapat"
-            onClick={() => drawer.current?.close()}>
+            onClick={closeMenu}>
             <X size={24} aria-hidden="true" />
           </button>
         </div>
         <nav className={styles.drawerNav} aria-label="Mobil menü">
           {navigationLinks}
           <Link href="/iletisim" aria-current={currentPath === '/iletisim' ? 'page' : undefined}
-            onClick={() => drawer.current?.close()}>
+            onClick={closeMenu}>
             <span className={styles.navLabel}>İletişim</span>
             <ArrowUpRight size={17} aria-hidden="true" />
           </Link>

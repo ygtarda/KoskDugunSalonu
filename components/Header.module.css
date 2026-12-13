@@ -136,7 +136,7 @@ a:focus-visible > .navLabel::after,
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .drawer[open] { animation: drawer-enter .32s cubic-bezier(.2, .75, .25, 1) both; }
+    .drawer[open] { animation: drawer-enter .62s cubic-bezier(.25, .65, .25, 1) both; }
   }
 
   .drawerHeader { margin-bottom: .65rem; }

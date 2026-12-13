@@ -209,7 +209,7 @@
   .light { background: radial-gradient(ellipse at center, var(--paper) 12%, transparent 74%); }
 
   .content { grid-row: 2; }
-  .rings { margin-bottom: .4rem; }
+  .rings { width: 38px; margin-bottom: .4rem; }
   .content h1 { font-size: clamp(4.3rem, 21vw, 8rem); }
   .content h1 em { font-size: .38em; margin-top: .5em; }
   .location { display: flex; width: fit-content; font-size: .69rem; margin: 0 auto 1rem; }

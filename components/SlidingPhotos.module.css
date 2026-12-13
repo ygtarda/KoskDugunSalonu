@@ -16,3 +16,7 @@
   color: white;
   font-size: .8rem;
 }
+
+.copyTrack { display: grid; min-width: 0; }
+.copyTrack[data-moving='true'] { overflow: clip; }
+.copyTrack > div { grid-area: 1 / 1; min-width: 0; }

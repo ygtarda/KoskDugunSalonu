@@ -1,18 +1,18 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import Image, { type StaticImageData } from 'next/image';
 import styles from './SlidingPhotos.module.css';
 
 type Photo = { image: StaticImageData; alt: string };
-type Frame = {
+export type Frame = {
   current: number;
   outgoing: { index: number; direction: -1 | 1; resume?: { time: number; reversed: boolean } } | null;
 };
 const slideTiming = { duration: 500, easing: 'cubic-bezier(.38, .08, .2, 1)', fill: 'both' } as const;
 
 export default function SlidingPhotos({
-  photos, active, direction, sizes, className, priority = false, transition = 'slide', warmOnIdle = false, onDisplayed,
+  photos, active, direction, sizes, className, priority = false, transition = 'slide', warmOnIdle = false, onFrame,
 }: {
   photos: Photo[];
   active: number;
@@ -22,7 +22,7 @@ export default function SlidingPhotos({
   priority?: boolean;
   transition?: 'slide' | 'vertical-slide';
   warmOnIdle?: boolean;
-  onDisplayed?: (index: number) => void;
+  onFrame?: (frame: Frame) => void;
 }) {
   const [frame, setFrame] = useState<Frame>({ current: active, outgoing: null });
   const [loads, setLoads] = useState<Record<number, 'ready' | 'failed'>>({});
@@ -30,7 +30,7 @@ export default function SlidingPhotos({
   const slides = useRef<(HTMLDivElement | null)[]>([]);
   const verticalAnimation = useRef<Animation | null>(null);
   const { current, outgoing } = frame;
-  const displayed = transition === 'vertical-slide' && outgoing ? outgoing.index : current;
+  const failed = active !== current && loads[active] === 'failed';
 
   const currentReady = loads[current] === 'ready';
   useEffect(() => {
@@ -53,8 +53,8 @@ export default function SlidingPhotos({
   }
 
   useLayoutEffect(() => {
-    onDisplayed?.(displayed);
-  }, [displayed, onDisplayed]);
+    onFrame?.(failed ? { current: active, outgoing: null } : frame);
+  }, [active, failed, frame, onFrame]);
 
   useLayoutEffect(() => {
     if (!outgoing) return;
@@ -68,24 +68,8 @@ export default function SlidingPhotos({
       return;
     }
 
-    const axis = transition === 'vertical-slide' ? 'Y' : 'X';
-    const distance = outgoing.direction * 100;
-    const center = { transform: `translate${axis}(0)` };
-    const entry = { transform: `translate${axis}(${distance}%)` };
-    const departure = { transform: `translate${axis}(${-distance}%)` };
-    const { resume } = outgoing;
-    const enter = incomingSlide.animate(resume?.reversed ? [center, entry] : [entry, center], slideTiming);
-    const exit = outgoingSlide.animate(resume?.reversed ? [departure, center] : [center, departure], slideTiming);
-    if (transition === 'vertical-slide') {
-      verticalAnimation.current = enter;
-      if (resume) {
-        // Both panels share a timeline. Seeking it (or playing it backward) keeps their edges joined.
-        for (const animation of [enter, exit]) {
-          animation.playbackRate = resume.reversed ? -1 : 1;
-          animation.currentTime = resume.time;
-        }
-      }
-    }
+    const [enter, exit] = animatePair(incomingSlide, outgoingSlide, outgoing, transition === 'vertical-slide');
+    verticalAnimation.current = enter;
     enter.onfinish = finish;
 
     function respectMotionPreference() {
@@ -122,7 +106,6 @@ export default function SlidingPhotos({
   }, [active, current, loads, outgoing, transition]);
 
   const waiting = active !== current && !loads[active];
-  const failed = active !== current && loads[active] === 'failed';
   // Work through nearby services one at a time after the visible image has decoded.
   const warming = canWarm && !waiting && !outgoing
     ? Array.from({ length: photos.length - 1 }, (_, offset) => (active + offset + 1) % photos.length)
@@ -156,6 +139,53 @@ export default function SlidingPhotos({
           {failed ? 'Fotoğraf yüklenemedi' : 'Fotoğraf yükleniyor'}
         </span>
       )}
+    </div>
+  );
+}
+
+function animatePair(incoming: Element, previous: Element, outgoing: NonNullable<Frame['outgoing']>, vertical: boolean) {
+  const axis = vertical ? 'Y' : 'X';
+  const distance = outgoing.direction * 100;
+  const center = { transform: `translate${axis}(0)` };
+  const entry = { transform: `translate${axis}(${distance}%)` };
+  const departure = { transform: `translate${axis}(${-distance}%)` };
+  const { resume } = outgoing;
+  const enter = incoming.animate(resume?.reversed ? [center, entry] : [entry, center], slideTiming);
+  const exit = previous.animate(resume?.reversed ? [departure, center] : [center, departure], slideTiming);
+  if (resume) {
+    for (const animation of [enter, exit]) {
+      animation.playbackRate = resume.reversed ? -1 : 1;
+      animation.currentTime = resume.time;
+    }
+  }
+  return [enter, exit];
+}
+
+export function SlidingCopy({ frame, children, vertical = false, className = '' }: {
+  frame: Frame;
+  children: ReactNode[];
+  vertical?: boolean;
+  className?: string;
+}) {
+  const container = useRef<HTMLDivElement>(null);
+  const { current, outgoing } = frame;
+
+  useLayoutEffect(() => {
+    const items = container.current?.children;
+    if (!items || !outgoing || !items[current]?.animate || !items[outgoing.index]
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const animations = animatePair(items[current], items[outgoing.index], outgoing, vertical);
+    return () => animations.forEach(animation => animation.cancel());
+  }, [current, outgoing, vertical]);
+
+  return (
+    <div ref={container} className={`${styles.copyTrack} ${className}`} data-moving={!!outgoing}>
+      {children.map((child, index) => (
+        <div key={index} hidden={index !== current && index !== outgoing?.index}
+          ref={element => { if (element) element.inert = index !== current; }}>
+          {child}
+        </div>
+      ))}
     </div>
   );
 }

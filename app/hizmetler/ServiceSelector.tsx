@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { StaticImageData } from 'next/image';
 import MobileStepper from '@/components/MobileStepper';
-import SlidingPhotos from '@/components/SlidingPhotos';
+import SlidingPhotos, { SlidingCopy, type Frame } from '@/components/SlidingPhotos';
 import styles from './hizmetler.module.css';
 
 interface Option {
@@ -18,6 +18,7 @@ export default function ServiceSelector({ options }: { options: Option[] }) {
   const selector = useRef<HTMLElement>(null);
   const layoutAnimations = useRef<Animation[]>([]);
   const [selection, setSelection] = useState<{ index: number; direction: -1 | 0 | 1 } | null>(null);
+  const [frame, setFrame] = useState<Frame>({ current: 0, outgoing: null });
   const active = selection?.index ?? 0;
 
   useLayoutEffect(() => {
@@ -128,12 +129,14 @@ export default function ServiceSelector({ options }: { options: Option[] }) {
         <SlidingPhotos photos={options} active={active} direction={selection?.direction ?? 0}
           className={styles.photo}
           sizes="(max-width: 760px) calc(100vw - 3rem), (max-width: 1200px) 45vw, 565px"
-          priority warmOnIdle />
-        {options.map(({ id, content }, index) => (
-          <article key={id} id={id} className={styles.copy} hidden={active !== index}>
-            {content}
-          </article>
-        ))}
+          priority warmOnIdle onFrame={setFrame} />
+        <SlidingCopy frame={frame} className={styles.copyTrack}>
+          {options.map(({ id, content }) => (
+            <article key={id} id={id} className={styles.copy}>
+              {content}
+            </article>
+          ))}
+        </SlidingCopy>
       </div>
     </>
   );

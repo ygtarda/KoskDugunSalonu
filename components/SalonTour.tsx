@@ -10,7 +10,7 @@ import stage from '@/public/images/venue/kosk-nikah-kursusu-ve-dans-pisti-acisi.
 import floor from '@/public/images/venue/kosk-orkestra-sahnesi-ve-dans-pisti.webp';
 import tables from '@/public/images/venue/kosk-masa-duzeni-gold-vazo-samdan.webp';
 import MobileStepper from './MobileStepper';
-import SlidingPhotos from './SlidingPhotos';
+import SlidingPhotos, { SlidingCopy, type Frame } from './SlidingPhotos';
 import styles from './SalonTour.module.css';
 
 const views = [
@@ -42,7 +42,7 @@ export default function SalonTour() {
   const isDesktop = useSyncExternalStore(subscribeToDesktopLayout, desktopMatches, serverUsesMobilePhotos);
   const [selection, setSelection] = useState<{ active: number; direction: -1 | 0 | 1 }>({ active: 0, direction: 0 });
   const active = isDesktop || selection.active < views.length ? selection.active : 0;
-  const [displayed, setDisplayed] = useState(0);
+  const [frame, setFrame] = useState<Frame>({ current: 0, outgoing: null });
 
   function select(index: number, stepDirection?: -1 | 1) {
     if (index === active) return;
@@ -79,15 +79,27 @@ export default function SalonTour() {
           <SlidingPhotos key={isDesktop ? 'desktop' : 'original'} photos={isDesktop ? desktopPhotos : photos}
             active={active} direction={selection.direction} className={styles.photo}
             transition={isDesktop ? 'vertical-slide' : 'slide'}
-            sizes="(max-width: 960px) 90vw, (max-width: 1310px) 68vw, 865px" onDisplayed={setDisplayed} />
-          <figcaption className={styles.caption}>
-            <span aria-live="polite">{(views[displayed] ?? views[0]).description}</span>
-            <Link href="/galeri">Tüm fotoğraflar <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            sizes="(max-width: 960px) 90vw, (max-width: 1310px) 68vw, 865px" onFrame={setFrame} />
+          <figcaption aria-live="polite" className={styles.caption}>
+            <SlidingCopy frame={frame}>
+              {views.map(view => (
+                <div className={styles.captionRow} key={view.label}>
+                  <span>{view.description}</span>
+                  <Link href="/galeri">Tüm fotoğraflar <ArrowUpRight size={16} aria-hidden="true" /></Link>
+                </div>
+              ))}
+            </SlidingCopy>
           </figcaption>
         </figure>
-        <div className={styles.photoNotes}>
-          <p aria-live="polite">{desktopViews[displayed].description}</p>
-          <Link href="/galeri">Tüm fotoğraflar <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <div className={styles.photoNotes} aria-live="polite">
+          <SlidingCopy frame={frame} vertical>
+            {desktopViews.map(view => (
+              <div className={styles.noteRow} key={view.label}>
+                <p>{view.description}</p>
+                <Link href="/galeri">Tüm fotoğraflar <ArrowUpRight size={16} aria-hidden="true" /></Link>
+              </div>
+            ))}
+          </SlidingCopy>
         </div>
       </div>
     </section>
