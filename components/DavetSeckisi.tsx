@@ -1,4 +1,5 @@
-import Image from 'next/image';
+import EventIntent from './EventIntent';
+import LoadingImage from '@/components/LoadingImage';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import firstDance from '@/public/images/venue/kosk-ilk-dans-sis-bulutu.webp';
@@ -15,6 +16,7 @@ import styles from './DavetSeckisi.module.css';
 const events = [
   {
     title: 'Düğün',
+    hero: dugunPage.hero.image,
     detail: 'Nikâh masanızdan ilk dansa kadar gecenin akışını birlikte planlayalım. Kolonsuz salonumuzda 1.000 kişiye kadar misafirinizi ağırlayabilirsiniz.',
     description: 'Nikâhtan ilk dansa',
     href: `/${dugunPage.slug}`,
@@ -44,6 +46,7 @@ const events = [
   },
   {
     title: 'Mezuniyet balosu',
+    hero: mezuniyetPage.hero.image,
     description: 'Son dersten dans pistine',
     detail: 'Son dersin ardından bu kez dans pistinde buluşun. Öğretmenleriniz ve ailelerinizle paylaşacağınız gece için sahne sırasını ve sınıf masalarını planlayalım.',
     href: `/${mezuniyetPage.slug}`,
@@ -51,6 +54,7 @@ const events = [
   },
   {
     title: 'Özel ve kurumsal davetler',
+    hero: kurumsalPage.hero.image,
     description: 'Kokteyl, yıl dönümü ve gala',
     detail: 'Kokteyl, yıl dönümü ya da şirket galası için masa düzenini, ikramları ve sahne akışını birlikte planlayalım.',
     href: '/iletisim#randevu-formu',
@@ -78,12 +82,12 @@ export default function DavetSeckisi() {
 function DavetKartlari() {
   return (
     <ul className={styles.events} style={{ '--count': events.length } as CSSProperties}>
-      {events.map(({ title, description, detail, href, label = 'Ayrıntıları incele', secondary, image, alt }, index) => (
+      {events.map(({ title, description, detail, href, label = 'Ayrıntıları incele', secondary, image, hero, alt }, index) => (
         <li key={href} style={{ '--index': index } as CSSProperties} className={index === 0 ? styles.featured : undefined}>
-          <div className={styles.event}>
+          <EventIntent className={styles.event} href={secondary?.href ?? href} src={(hero ?? image).src}>
             <span className={styles.branch} aria-hidden="true" />
             <div className={styles.photo}>
-              <Image
+              <LoadingImage
                 src={image}
                 alt={alt}
                 width={image.width}
@@ -117,7 +121,7 @@ function DavetKartlari() {
                 </div>
               </div>
             </div>
-          </div>
+          </EventIntent>
         </li>
       ))}
     </ul>

@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
 
 export default function PageTemplate({ children }: { children: ReactNode }) {
-  return <div className="page-enter">{children}</div>;
+  return (
+    <>
+      <span className="page-accent" aria-hidden="true" />
+      <div className="page-enter">{children}</div>
+    </>
+  );
 }

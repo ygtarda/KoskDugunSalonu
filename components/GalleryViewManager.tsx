@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { SectionSkeleton } from './Skeleton';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowUpRight, Grid2X2, Images } from 'lucide-react';
@@ -12,8 +13,12 @@ import styles from './GalleryViewManager.module.css';
 // Bundle with the gallery during hot reload so an older tab cannot request a stale carousel chunk.
 const PolaroidLineCarousel = process.env.NODE_ENV === 'development'
   ? (require('@/components/ui/polaroid-line-carousel') as typeof import('@/components/ui/polaroid-line-carousel')).default
-  : dynamic(() => import('@/components/ui/polaroid-line-carousel'));
+  : dynamic(() => import('@/components/ui/polaroid-line-carousel'), { loading: () => <SectionSkeleton layout="carousel" /> });
 
+const GalleryGrid = dynamic(() => import('@/components/GalleryLightbox'), {
+  ssr: false,
+  loading: () => <SectionSkeleton layout="gallery" />,
+});
 const GalleryLightbox = dynamic(() => import('@/components/GalleryLightbox'), { ssr: false });
 
 type GalleryView = 'vitrin' | 'klasik';
@@ -91,7 +96,7 @@ export default function GalleryViewManager({ galleryItems, venueSlides }: {
             autoplay={0} background="transparent" string="var(--color-text-muted)" />
         </section>
       ) : (
-        <div className={`container ${styles.gridEntrance}`}><GalleryLightbox items={galleryItems} /></div>
+        <div className={`container ${styles.gridEntrance}`}><GalleryGrid items={galleryItems} /></div>
       )}
 
       {view === 'vitrin' && preview && previewIndex >= 0 && (

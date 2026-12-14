@@ -1,3 +1,4 @@
+import ReviewInvitation from '@/components/ReviewInvitation';
 import Link from 'next/link';
 import { CalendarCheck, Phone, Sparkles } from 'lucide-react';
 import GoogleReviewsWidget from '@/components/GoogleReviewsWidget';
@@ -13,6 +14,7 @@ export default function ReferanslarClient() {
             Köşk Düğün Salonu hakkındaki güncel puanı ve yorumları Google Haritalar profilimizden inceleyebilirsiniz.
           </p>
           <GoogleReviewsWidget />
+          <ReviewInvitation />
         </div>
       </section>
 

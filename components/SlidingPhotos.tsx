@@ -1,7 +1,10 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import Image, { type StaticImageData } from 'next/image';
+import type { StaticImageData } from 'next/image';
+import { useLimitedDownloads } from './connection';
+import PhotoRetry, { useReconnect } from './PhotoRetry';
+import LoadingImage from './LoadingImage';
 import styles from './SlidingPhotos.module.css';
 
 type Photo = { image: StaticImageData; alt: string };
@@ -30,13 +33,23 @@ export default function SlidingPhotos({
   const slides = useRef<(HTMLDivElement | null)[]>([]);
   const verticalAnimation = useRef<Animation | null>(null);
   const { current, outgoing } = frame;
-  const failed = active !== current && loads[active] === 'failed';
+  const failed = loads[active] === 'failed';
 
+  const limited = useLimitedDownloads();
+  const [attempts, setAttempts] = useState<Record<number, number>>({});
+  function retry() {
+    setAttempts(previous => ({ ...previous, [active]: (previous[active] ?? 0) + 1 }));
+    setLoads(previous => {
+      const next = { ...previous };
+      delete next[active];
+      return next;
+    });
+  }
+  useReconnect(failed, retry);
   const currentReady = loads[current] === 'ready';
   useEffect(() => {
     if (!warmOnIdle || !currentReady || canWarm) return;
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    if (connection?.saveData || connection?.effectiveType?.endsWith('2g')) return;
+    if (limited) return;
     const start = () => setCanWarm(true);
     if (typeof window.requestIdleCallback === 'function') {
       const idle = window.requestIdleCallback(start, { timeout: 1000 });
@@ -44,7 +57,7 @@ export default function SlidingPhotos({
     }
     const timeout = window.setTimeout(start, 250);
     return () => window.clearTimeout(timeout);
-  }, [warmOnIdle, currentReady, canWarm]);
+  }, [warmOnIdle, currentReady, canWarm, limited]);
 
   // Keep both images in place until the new one is decoded.
   if (active !== current && !outgoing && (direction === 0 || loads[active] === 'ready')) {
@@ -107,13 +120,13 @@ export default function SlidingPhotos({
 
   const waiting = active !== current && !loads[active];
   // Work through nearby services one at a time after the visible image has decoded.
-  const warming = canWarm && !waiting && !outgoing
-    ? Array.from({ length: photos.length - 1 }, (_, offset) => (active + offset + 1) % photos.length)
+  const warming = canWarm && !limited && !waiting && !outgoing
+    ? [(active + 1) % photos.length, (active + photos.length - 1) % photos.length]
       .find(index => index !== current && loads[index] === undefined)
     : undefined;
 
   return (
-    <div className={className} data-transition={transition} aria-busy={waiting}>
+    <div className={className} data-transition={transition} aria-busy={waiting || !loads[current]}>
       {photos.map(({ image, alt }, index) => {
         const visible = index === current || index === outgoing?.index;
         const selected = index === active;
@@ -126,7 +139,7 @@ export default function SlidingPhotos({
             className={styles.slide} data-visible={visible} data-current={index === current}
             hidden={!visible && !selected && !background}
             aria-hidden={index !== current}>
-            <Image src={image} alt={alt} fill sizes={sizes} placeholder="blur"
+            <LoadingImage key={attempts[index] ?? 0} retryMode="parent" showSkeleton={index === current && !outgoing} src={image} alt={alt} fill sizes={sizes} placeholder="blur"
               priority={priority && index === 0} loading={eager || background ? 'eager' : 'lazy'}
               fetchPriority={background && !selected ? 'low' : undefined}
               onLoad={() => setLoads((previous) => ({ ...previous, [index]: 'ready' }))}
@@ -134,6 +147,7 @@ export default function SlidingPhotos({
           </div>
         );
       })}
+      {failed && <PhotoRetry retry={retry} label={photos[active].alt} />}
       {(waiting || failed) && (
         <span className={styles.status} role="status">
           {failed ? 'Fotoğraf yüklenemedi' : 'Fotoğraf yükleniyor'}

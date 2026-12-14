@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
-import Image from 'next/image';
+import { remember, visit } from './VisitMemory';
+import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import LoadingImage from '@/components/LoadingImage';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import panorama from '@/public/images/venue/kosk-balo-salonu-panoramik-oturma-duzeni.webp';
@@ -44,8 +45,14 @@ export default function SalonTour() {
   const active = isDesktop || selection.active < views.length ? selection.active : 0;
   const [frame, setFrame] = useState<Frame>({ current: 0, outgoing: null });
 
+  useLayoutEffect(() => {
+    const saved = visit().tour;
+    if (saved && desktopViews[saved]) setSelection({ active: saved, direction: 0 });
+  }, []);
+
   function select(index: number, stepDirection?: -1 | 1) {
     if (index === active) return;
+    remember({ tour: index });
     setSelection({ active: index, direction: stepDirection ?? (index > active ? 1 : -1) });
   }
 
@@ -69,7 +76,7 @@ export default function SalonTour() {
           {desktopViews.map(({ label, image }, index) => (
             <button key={label} type="button" aria-pressed={active === index} onClick={() => select(index)}>
               <span className={styles.thumbnail}>
-                <Image src={image} alt="" fill sizes="(max-height: 720px) 56px, 68px" loading="lazy" placeholder="blur" />
+                <LoadingImage retryMode="auto" src={image} alt="" fill sizes="(max-height: 720px) 56px, 68px" loading="lazy" placeholder="blur" />
               </span>
               <span>{label}</span>
             </button>
@@ -79,7 +86,8 @@ export default function SalonTour() {
           <SlidingPhotos key={isDesktop ? 'desktop' : 'original'} photos={isDesktop ? desktopPhotos : photos}
             active={active} direction={selection.direction} className={styles.photo}
             transition={isDesktop ? 'vertical-slide' : 'slide'}
-            sizes="(max-width: 960px) 90vw, (max-width: 1310px) 68vw, 865px" onFrame={setFrame} />
+            sizes={isDesktop ? '(max-width: 1310px) 68vw, 865px' : '(max-width: 960px) 90vw, 1px'}
+            onFrame={setFrame} />
           <figcaption aria-live="polite" className={styles.caption}>
             <SlidingCopy frame={frame}>
               {views.map(view => (

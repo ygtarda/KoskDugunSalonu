@@ -1,7 +1,11 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type TouchEvent } from 'react';
-import Image from 'next/image';
+import PhotoRetry, { useReconnect } from './PhotoRetry';
+import { MediaSkeleton } from './Skeleton';
+import { useLimitedDownloads } from './connection';
+import { remember, visit } from './VisitMemory';
+import LoadingImage from './LoadingImage';
 import Link from 'next/link';
 import { X, ChevronLeft, ChevronRight, ArrowUpRight, Phone, CalendarCheck } from 'lucide-react';
 import styles from './GalleryLightbox.module.css';
@@ -44,7 +48,7 @@ export default function GalleryLightbox({ items, preview }: GalleryLightboxProps
     () => window.matchMedia(mobileGridQuery).matches,
     () => false,
   );
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(() => visit().grid ?? 0);
   const gridStart = useRef<HTMLDivElement>(null);
   const lastPage = Math.max(0, Math.ceil(items.length / photosPerPage) - 1);
   const currentPage = Math.min(page, lastPage);
@@ -52,6 +56,7 @@ export default function GalleryLightbox({ items, preview }: GalleryLightboxProps
   const visibleItems = isMobileGrid ? items.slice(firstIndex, firstIndex + photosPerPage) : items;
 
   function changePage(next: number) {
+    remember({ grid: next });
     setPage(next);
     gridStart.current?.focus();
   }
@@ -67,7 +72,7 @@ export default function GalleryLightbox({ items, preview }: GalleryLightboxProps
                 className={styles.galleryCard}
               >
                 <div className={styles.cardMediaWrapper}>
-                  <Image
+                  <LoadingImage
                     src={item.src}
                     alt={item.title}
                     fill
@@ -175,6 +180,12 @@ function PhotoDialog({ items, index, trigger, onClose }: PhotoOpening & { items:
   const requested = resolveFrame(requestedIndex);
   const requestedImage = decoded[requested.key];
   const requestFailed = Boolean(failed[requested.key]);
+  const [attempts, setAttempts] = useState<Record<string, number>>({});
+  function retry() {
+    setAttempts(previous => ({ ...previous, [requested.key]: (previous[requested.key] ?? 0) + 1 }));
+    setFailed(previous => ({ ...previous, [requested.key]: false }));
+  }
+  useReconnect(requestFailed, retry);
   const pending = visible?.key !== requested.key && !requestFailed;
 
   // Keep the decoded element mounted so its pixels and metadata can be committed together.
@@ -183,8 +194,9 @@ function PhotoDialog({ items, index, trigger, onClose }: PhotoOpening & { items:
     setVisible({ index: requestedIndex, src: requested.src, key: requested.key });
   }, [requestedIndex, requested.src, requested.key, requestedImage, visible?.key]);
 
+  const limited = useLimitedDownloads();
   const frames = new Map<string, Frame>();
-  const neighbors = [resolveFrame(wrapIndex(requestedIndex - 1)), resolveFrame(wrapIndex(requestedIndex + 1))];
+  const neighbors = limited || !visible ? [] : [resolveFrame(wrapIndex(requestedIndex - 1)), resolveFrame(wrapIndex(requestedIndex + 1))];
   [requested, ...neighbors, ...(visible ? [visible] : [])].forEach((frame) => frames.set(frame.key, frame));
 
   async function markReady(frame: Frame, image: HTMLImageElement) {
@@ -194,7 +206,10 @@ function PhotoDialog({ items, index, trigger, onClose }: PhotoOpening & { items:
     try {
       await image.decode();
     } catch {
-      return;
+      if (image.isConnected && actualSource === image.currentSrc && !image.naturalWidth) {
+        setFailed(photos => ({ ...photos, [frame.key]: true }));
+        return;
+      }
     }
     if (image.isConnected && actualSource === image.currentSrc && image.naturalWidth > 0) {
       setDecoded((photos) => photos[frame.key] === image ? photos : { ...photos, [frame.key]: image });
@@ -293,7 +308,7 @@ function PhotoDialog({ items, index, trigger, onClose }: PhotoOpening & { items:
             const [width, height] = (item.aspectRatio ?? '3/4').split('/').map(Number);
             return (
               <div key={frame.key} className={styles.imageCanvas} data-visible={shown} aria-hidden={!shown}>
-                <Image src={frame.src} alt={shown ? item.title : ''} width={width * 320} height={height * 320}
+                <LoadingImage key={attempts[frame.key] ?? 0} retryMode="parent" showSkeleton={false} src={frame.src} alt={shown ? item.title : ''} width={width * 320} height={height * 320}
                   sizes="(max-width: 680px) calc(100vw - 52px), (max-width: 959px) 600px, (max-width: 1128px) 55vw, 660px"
                   className={styles.stageImage} loading="eager" fetchPriority={isRequested ? 'high' : 'low'}
                   draggable={false}
@@ -302,12 +317,14 @@ function PhotoDialog({ items, index, trigger, onClose }: PhotoOpening & { items:
               </div>
             );
           })}
+          {pending && !visible && <MediaSkeleton />}
           {pending && (
             <div className={`${styles.loadingSpinner} ${visible ? styles.pendingPhoto : ''}`} role="status">
               <span className={styles.spinnerRing} aria-hidden="true" />
               Fotoğraf yükleniyor
             </div>
           )}
+          {requestFailed && <PhotoRetry retry={retry} label={items[requested.index].title} />}
           {requestFailed && (
             <p className={styles.photoError} role="status">Fotoğraf yüklenemedi.</p>
           )}

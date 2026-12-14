@@ -1,4 +1,6 @@
-import Image from 'next/image';
+import CopyAddress from './CopyAddress';
+import { eventHeroSizes } from '@/lib/hero-sizes';
+import LoadingImage from '@/components/LoadingImage';
 import Link from 'next/link';
 import { ArrowUpRight, Navigation } from 'lucide-react';
 import Breadcrumb from '@/components/Breadcrumb';
@@ -41,8 +43,8 @@ export default function EventLanding({ page }: { page: LandingPageData }) {
             </div>
           </div>
           <div className={styles.panorama}>
-            <Image src={page.hero.image} alt={page.hero.alt} fill priority loading="eager" placeholder="blur"
-              sizes="(max-width: 800px) calc(100vw - 2rem), (max-width: 1200px) 55vw, 650px" />
+            <LoadingImage src={page.hero.image} alt={page.hero.alt} fill priority loading="eager" placeholder="blur"
+              sizes={eventHeroSizes} />
           </div>
         </header>
 
@@ -65,7 +67,7 @@ export default function EventLanding({ page }: { page: LandingPageData }) {
           </div>
           <figure className={styles.figure}>
             <div className={styles.detailPhoto}>
-              <Image src={page.detailPhoto.image} alt={page.detailPhoto.alt} fill loading="lazy" placeholder="blur"
+              <LoadingImage src={page.detailPhoto.image} alt={page.detailPhoto.alt} fill loading="lazy" placeholder="blur"
                 sizes="(max-width: 800px) calc(100vw - 2rem), (max-width: 1200px) 40vw, 470px" />
             </div>
             {page.serviceAnchor === 'dugun' && <figcaption>Köşk’te yuvarlak masa düzeni</figcaption>}
@@ -76,6 +78,7 @@ export default function EventLanding({ page }: { page: LandingPageData }) {
           <div>
             <h2 id="landing-visit-title">Salonu yerinde görün</h2>
             <address>{venueAddress}</address>
+            <CopyAddress />
             <p>{venueParking}</p>
           </div>
           <div className={styles.actions}>

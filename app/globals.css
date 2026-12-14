@@ -215,22 +215,23 @@ html.dark [class*="accordionItem"]:hover {
 /* Accessibility Skip Link */
 .sr-only-skip {
   position: fixed;
-  top: -120px;
+  top: 1rem;
+  transform: translateY(calc(-100% - 2rem));
   left: 1.5rem;
-  background: var(--color-champagne);
-  color: #FFFFFF;
+  background: var(--color-text-primary);
+  color: var(--color-bg);
   padding: 0.65rem 1.4rem;
   font-weight: 500;
   font-size: 0.88rem;
   z-index: 99999;
   border-radius: var(--radius-xs);
-  transition: top 0.2s ease;
+  transition: transform .18s ease;
   text-decoration: none;
   pointer-events: none;
 }
 
 .sr-only-skip:focus-visible {
-  top: 1.5rem;
+  transform: none;
   pointer-events: auto;
 }
 
@@ -440,6 +441,7 @@ textarea {
 }
 
 /* Focus Visible */
+summary:focus-visible,
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -777,7 +779,19 @@ html.dark { color-scheme: dark; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .page-enter { animation: page-enter .32s cubic-bezier(.2, .65, .3, 1); }
+  .page-enter {
+    animation: page-enter .44s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .page-accent {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1001;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, #bf9354 25%, #ffe4af, #bf9354 75%, transparent);
+    animation: page-accent .62s ease-out both;
+  }
 
   .animated-disclosure::details-content {
     opacity: 0;
@@ -841,6 +855,17 @@ html.dark { color-scheme: dark; }
 }
 
 @keyframes page-enter {
-  from { opacity: .45; transform: translateY(5px); }
+  from { opacity: .62; transform: translateY(min(1.2vw, 10px)); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes page-accent {
+  from { transform: scaleX(.04); opacity: 0; }
+  24% { opacity: 1; }
+  to { transform: scaleX(1); opacity: 0; }
+}
+
+img[data-load-error] { opacity: 0; }
+@media (max-width: 480px) {
+  .btn { padding-inline: 1rem; white-space: normal; text-align: center; }
 }

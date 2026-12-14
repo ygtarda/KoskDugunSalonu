@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import LoadingImage from './LoadingImage';
+import logo from '@/public/kosk_logo.jpg';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, Phone, X } from 'lucide-react';
 import { venueAddress } from '@/lib/venue-details';
@@ -104,7 +105,7 @@ export default function Header() {
       <header className={`${styles.header} ${hidden && !menuOpen ? styles.hidden : ''}`}>
         <div className={`container ${styles.inner}`}>
           <Link href="/" className={styles.brand} aria-label="Köşk Düğün Salonu ana sayfa">
-            <Image src="/kosk_logo.webp" alt="" width={48} height={48} loading="eager" sizes="(max-width: 760px) 39px, 48px" />
+            <LoadingImage retryMode="auto" showSkeleton={false} src={logo} alt="" width={48} height={48} priority loading="eager" sizes="(max-width: 760px) 39px, 48px" />
             <span>Köşk<span>Düğün Salonu</span></span>
           </Link>
           <nav className={styles.desktopNav} aria-label="Ana menü">{navigationLinks}</nav>
@@ -131,7 +132,7 @@ export default function Header() {
         onClose={() => setMenuOpen(false)}>
         <div className={styles.drawerHeader}>
           <div className={styles.drawerIdentity}>
-            <Image src="/kosk_logo.webp" alt="" width={40} height={40} loading="lazy" sizes="40px" />
+            <LoadingImage retryMode="auto" showSkeleton={false} src={logo} alt="" width={40} height={40} placeholder="blur" loading="lazy" sizes="40px" />
             <div>
               <h2 ref={drawerTitle} id="mobile-menu-title" tabIndex={-1}>Köşk</h2>
               <span>Düğün Salonu</span>

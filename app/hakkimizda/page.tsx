@@ -1,7 +1,7 @@
 import { venueSchemaId } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
+import LoadingImage from '@/components/LoadingImage';
 import foyer from '@/public/images/venue/kosk-karsilama-panosu-sovale-dekoru.webp';
 import DeferredTimeline from '@/components/DeferredTimeline';
 import { CalendarCheck, MessageSquare } from 'lucide-react';
@@ -68,13 +68,13 @@ export default function HakkimizdaPage() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
             gap: 'clamp(2rem, 4vw, 4rem)',
             alignItems: 'center',
           }}
         >
           <div style={{ position: 'relative', width: '100%', aspectRatio: '4/3', borderRadius: 'var(--radius-xs)', overflow: 'hidden', boxShadow: '0 12px 32px rgba(44, 40, 38, 0.08)', border: '1px solid var(--color-stone)' }}>
-            <Image
+            <LoadingImage
               src={foyer}
               alt="Köşk Düğün Salonu Giriş Fuayesi ve Karşılama Şövale Dekoru"
               fill
@@ -140,7 +140,7 @@ export default function HakkimizdaPage() {
           <span style={{ fontSize: '0.84rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--color-cashmere)', fontWeight: 500, display: 'block', marginBottom: '0.4rem' }}>
             Birlikte Planlayalım
           </span>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.4rem', color: 'var(--color-anthracite)', marginBottom: '1.25rem', fontWeight: 450 }}>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.7rem, 4vw, 2.4rem)', color: 'var(--color-anthracite)', marginBottom: '1.25rem', fontWeight: 450 }}>
             Kahvemizi İçmeye ve Salonumuzu Gezmeye Davetlisiniz
           </h2>
           <p style={{ color: 'var(--color-text-secondary)', marginBottom: '2.5rem', lineHeight: '1.75' }}>
@@ -154,7 +154,7 @@ export default function HakkimizdaPage() {
             </Link>
             <Link href="/referanslar" className="btn btn-outline">
               <MessageSquare size={18} />
-              <span>Misafir Yorumlarını & Deneyimleri İnceleyin</span>
+              <span>Misafir yorumlarını oku</span>
             </Link>
           </div>
         </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { StaticImageData } from 'next/image';
+import { remember, visit } from '@/components/VisitMemory';
 import MobileStepper from '@/components/MobileStepper';
 import SlidingPhotos, { SlidingCopy, type Frame } from '@/components/SlidingPhotos';
 import styles from './hizmetler.module.css';
@@ -71,6 +72,16 @@ export default function ServiceSelector({ options }: { options: Option[] }) {
     window.history.pushState(null, '', `#${options[index].id}`);
     setSelection({ index, direction: stepDirection ?? (index > active ? 1 : -1) });
   }
+
+  useLayoutEffect(() => {
+    const id = options[active].id;
+    const details = document.getElementById(id)?.querySelector('details');
+    if (!details) return;
+    if (visit().serviceDetails === id) details.open = true;
+    const save = () => remember({ serviceDetails: details.open ? id : undefined });
+    details.addEventListener('toggle', save);
+    return () => details.removeEventListener('toggle', save);
+  }, [active, options]);
 
   function toggleDetails(event: MouseEvent<HTMLDivElement>) {
     const panel = event.currentTarget;

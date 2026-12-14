@@ -198,7 +198,7 @@ const HWF_CSS = `
   color: inherit; text-decoration: none; opacity: .82; background: none; border: 0; padding: 0;
   font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer;
   background-image: linear-gradient(#B8956E, #B8956E); background-size: 0% 1px;
-  background-repeat: no-repeat; background-position: 0 100%; transition: opacity .25s ease, background-size .35s cubic-bezier(.2,.7,.1,1);
+  background-repeat: no-repeat; background-position: 0 100%; transition: opacity .25s ease;
 }
 .hwf-col a:hover, .hwf-up:hover { opacity: 1; background-size: 100% 1px; color: #B8956E; }
 .hwf-col a:focus-visible, .hwf-up:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; opacity: 1; }
@@ -272,6 +272,10 @@ const HWF_CSS = `
   .site-minimal-footer .hwf-up { width: auto; }
 }
 .hwf-mobile-links { display: none; }
+@media (min-width: 781px) and (max-width: 1024px) {
+  .site-minimal-footer .hwf-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site-minimal-footer .hwf-desktop-links:last-child { grid-column: auto; }
+}
 
 @media (max-width: 780px) {
   .site-minimal-footer .hwf-desktop-links { display: none; }

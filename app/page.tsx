@@ -1,3 +1,5 @@
+import CopyAddress from '@/components/CopyAddress';
+import ReviewInvitation from '@/components/ReviewInvitation';
 import Link from 'next/link';
 import { ArrowUpRight, MapPin, Phone } from 'lucide-react';
 import CinematicHero from '@/components/CinematicHero';
@@ -46,7 +48,7 @@ export default function HomePage() {
                   </div>
                 ))}
               </dl>
-              <Link href="/polatli-dugun-salonu" className={styles.weddingLink}>
+              <Link href="/polatli-dugun-salonu" prefetch={false} className={styles.weddingLink}>
                 Salon ve teklif bilgileri <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
             </section>
@@ -63,6 +65,7 @@ export default function HomePage() {
           </div>
           <address className={styles.contact}>
             <div><MapPin size={20} aria-hidden="true" /><p>{venueAddress}</p></div>
+            <CopyAddress />
             <a href="tel:+905382969079"><Phone size={18} aria-hidden="true" /> 0538 296 90 79</a>
             <Link href="/iletisim#randevu-formu" className={`btn-enquiry ${styles.appointment}`}>
               Ziyaret talebi gönder <ArrowUpRight size={18} aria-hidden="true" />
@@ -70,6 +73,7 @@ export default function HomePage() {
           </address>
         </div>
       </section>
+      <div className={styles.wrap}><ReviewInvitation /></div>
     </div>
   );
 }

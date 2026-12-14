@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { MapPin, ShieldCheck, X } from 'lucide-react';
+import { MediaSkeleton } from './Skeleton';
 import styles from './Privacy.module.css';
 
 const key = 'kosk_maps_v1';
@@ -12,14 +13,24 @@ export function PrivacyButton() {
   return <button type="button" className={styles.link} onClick={open}>Çerez tercihleri</button>;
 }
 
-export function MapConsent({ children }: { children: ReactNode }) {
+export function MapConsent(props: React.IframeHTMLAttributes<HTMLIFrameElement>) {
   const { allowed } = useContext(Privacy);
-  return allowed ? children : (
+  return allowed ? <MapFrame {...props} /> : (
     <div className={styles.map}>
       <MapPin aria-hidden />
       <p>Haritayı görmek için Google Haritalar’a izin verin.</p>
       <PrivacyButton />
     </div>
+  );
+}
+
+function MapFrame(props: React.IframeHTMLAttributes<HTMLIFrameElement>) {
+  const [pending, setPending] = useState(true);
+  return (
+    <>
+      {pending && <MediaSkeleton />}
+      <iframe {...props} title={props.title} onLoad={() => setPending(false)} onError={() => setPending(false)} />
+    </>
   );
 }
 

@@ -1,10 +1,12 @@
+import CopyAddress from '@/components/CopyAddress';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { MapConsent } from '@/components/Privacy';
+import { SectionSkeleton } from '@/components/Skeleton';
 import BookingForm from '@/components/BookingForm';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 import Breadcrumb from '@/components/Breadcrumb';
-import { ArrowUpRight, MapPin, Phone, Navigation } from 'lucide-react';
+import { ArrowUpRight, MapPin, Phone, Navigation, CircleParking } from 'lucide-react';
 import styles from './page.module.css';
 
 import { venueAddress, venueDirectionsUrl, venueLocationUrl, venueParking, venueSchemaId } from '@/lib/venue-details';
@@ -138,23 +140,18 @@ export default function IletisimPage() {
 
             {/* Sağ Kolon: 3 Adımlı Rezervasyon Formu */}
             <div className={styles.formColumn} id="randevu-formu" tabIndex={-1}>
-              <Suspense fallback={<div style={{ minHeight: '520px' }} />}>
+              <Suspense fallback={<SectionSkeleton layout="booking" />}>
                 <BookingForm presentation="letter" />
               </Suspense>
             </div>
           </div>
 
-          {/* Alt Blok: Tam Genişlikte Panoramik Harita Kartı (Üst blokların toplam genişliğinde) */}
-          <div className={styles.fullWidthMapCard}>
+          <section id="konum" aria-labelledby="konum-baslik" className={styles.fullWidthMapCard}>
             <div className={styles.mapCardHeader}>
-              <div>
-                <h2 className={styles.mapCardTitle}>Polatlı Konum Haritası</h2>
-                <div className={styles.mapAddressBadge}>
-                  <MapPin size={14} style={{ color: 'var(--color-champagne)' }} />
-                  <span>{venueAddress}</span>
-                </div>
-                <p className={styles.compactParking}>{venueParking}</p>
-              </div>
+              <h2 id="konum-baslik">Konum ve ulaşım</h2>
+              <address><MapPin size={19} aria-hidden="true" />{venueAddress}</address>
+              <CopyAddress />
+              <p><CircleParking size={19} aria-hidden="true" />{venueParking}</p>
               <a
                 href={venueDirectionsUrl}
                 target="_blank"
@@ -162,23 +159,21 @@ export default function IletisimPage() {
                 className={styles.mapExternalLink}
                 id="contact-map-external-link"
               >
-                <Navigation size={14} />
+                <Navigation size={17} aria-hidden="true" />
                 <span>Google Haritalar’da yol tarifi</span>
               </a>
             </div>
 
             <div className={styles.mapFrameWrapper}>
-              <MapConsent>
-                <iframe
-                  title="Köşk Düğün Salonu Polatlı Haritası"
-                  src="https://maps.google.com/maps?q=Polatl%C4%B1%20K%C3%B6%C5%9Fk%20d%C3%BC%C4%9F%C3%BCn%20salonu%2C%20G%C3%BClveren%2C%20Kutluhan%20Sk.%202%2F2%2C%2006960%20Polatl%C4%B1%2FAnkara&t=&z=16&ie=UTF8&iwloc=&output=embed"
-                  className={styles.mapFrame}
-                  loading="lazy"
-                  allowFullScreen
-                />
-              </MapConsent>
+              <MapConsent
+                title="Köşk Düğün Salonu Polatlı Haritası"
+                src="https://maps.google.com/maps?q=Polatl%C4%B1%20K%C3%B6%C5%9Fk%20d%C3%BC%C4%9F%C3%BCn%20salonu%2C%20G%C3%BClveren%2C%20Kutluhan%20Sk.%202%2F2%2C%2006960%20Polatl%C4%B1%2FAnkara&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                className={styles.mapFrame}
+                loading="lazy"
+                allowFullScreen
+              />
             </div>
-          </div>
+          </section>
         </div>
       </section>
     </div>

@@ -42,13 +42,6 @@
   line-height: 1.25;
 }
 
-.formSubtitle {
-  margin: 0;
-  font-size: .9rem;
-  color: var(--color-text-secondary);
-  line-height: 1.5;
-}
-
 .selectedPackageAlert {
   display: inline-flex;
   align-items: center;
@@ -741,6 +734,8 @@
 }
 
 .rangeFillBar {
+  width: 100%;
+  transform-origin: left;
   position: absolute;
   left: 0;
   top: 0;
@@ -771,13 +766,24 @@
   box-shadow: 0 3px 8px rgba(184, 149, 110, 0.35);
 }
 
-/* Sürüklenme / İlerleme Animasyonu (pat pat değil, ipeksi akışkan cubic-bezier) */
-.sliderAnimated .rangeFillBar {
-  transition: width 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+.thumbPosition {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
 }
 
-.sliderAnimated .sliderCustomThumb {
-  transition: left 0.45s cubic-bezier(0.25, 1, 0.5, 1), transform 0.15s ease, box-shadow 0.15s ease;
+.sliderTrackWrapper:has(input:focus-visible) {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sliderAnimated .rangeFillBar,
+  .sliderAnimated .thumbPosition {
+    transition: transform .44s cubic-bezier(.25, 1, .5, 1);
+  }
 }
 
 /* Tam etkileşimli görünmez yerel range input */
@@ -1504,7 +1510,7 @@
   color: var(--brand-anthracite);
 }
 
-.letterPaper :is(.rangeFillBar, .dropdownOption, .calendarDay) {
+.letterPaper :is(.dropdownOption, .calendarDay) {
   transition: none;
 }
 
@@ -1674,4 +1680,41 @@
   .letterReceipt {
     animation: none;
   }
+}
+
+.draft {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  font: 400 .8rem/1.4 var(--font-sans);
+  color: var(--color-text-secondary);
+}
+.draft > span + span { flex: none; }
+.draft button {
+  flex: none;
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: .4rem;
+  min-height: 44px;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2rem;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stepBadge svg { animation: confirmStep .32s ease-out; }
+  @keyframes confirmStep {
+    from { opacity: 0; transform: scale(.55); }
+    70% { transform: scale(1.12); }
+  }
+}
+
+.formContainer :is(.calendarDay, .calendarNavBtn, .dropdownOption):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+  text-decoration: underline;
+  text-underline-offset: .18em;
 }

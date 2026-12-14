@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import styles from './BookingForm.module.css';
+import { readDraft, saveDraft, clearDraft } from '@/lib/booking-draft';
 import { getBookingNameError } from '@/lib/booking-name';
 
 import { bookingEventTypes, type BookingReceipt } from '@/lib/contact-contract';
@@ -188,12 +189,45 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
     setDisplayGuestCount(val);
   };
 
+  const [draftReady, setDraftReady] = useState(false);
+  const [restored, setRestored] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const accepted = useRef(false);
+  const originalExpiry = useRef<number>();
+
+  useEffect(() => {
+    const record = readDraft();
+    if (record) {
+      const { draft, expires } = record;
+      originalExpiry.current = expires;
+      const day = draft.day === null ? null : new Date(draft.day);
+      const validDay = day && day.getTime() >= new Date().setHours(0, 0, 0, 0) ? day : null;
+      setFullName(draft.fullName);
+      setPhone(draft.phone);
+      setEmail(draft.email);
+      setNotes(draft.notes);
+      setSelectedDate(validDay);
+      if (validDay) setCalendarMonth(validDay);
+      setTimeSlot(draft.timeSlot);
+      setEventType(draft.eventType);
+      setGuestCount(draft.guestCount);
+      setDisplayGuestCount(draft.guestCount);
+      const step = draft.step === 3 && !validDay ? 2 : draft.step;
+      previousStep.current = step;
+      setCurrentStep(step);
+      setRestored(true);
+    }
+    setDraftReady(true);
+    return () => { if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current); };
+  }, []);
+
   // URL'deki ?paket= parametresini otomatik seç ve ardından URL'den temizle (yenilemede kalıcı olmasın)
   useEffect(() => {
     if (paketParam) {
       const cleanParam = paketParam.toLowerCase().trim();
       let matchedPackage: string | null = null;
-      if (PACKAGE_PARAM_MAP[cleanParam]) {
+      if (Object.prototype.hasOwnProperty.call(PACKAGE_PARAM_MAP, cleanParam)) {
         matchedPackage = PACKAGE_PARAM_MAP[cleanParam].eventType;
         const targetGuests = PACKAGE_PARAM_MAP[cleanParam].defaultGuests;
         setEventType(matchedPackage);
@@ -209,6 +243,11 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
           setEventType(found);
           setSelectedPackageBadge(found);
         }
+      }
+
+      if (matchedPackage) {
+        originalExpiry.current = undefined;
+        setCurrentStep(step => Math.min(step, 2));
       }
 
       // Sayfa yenilendiğinde parametrenin sabit kalmaması için adresten ?paket= sorgusunu temizle
@@ -260,6 +299,22 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
   }, [isLetter, receipt]);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!draftReady || receipt || accepted.current) return;
+    if (!fullName && !phone && !email && !notes && !selectedDate && currentStep === 1 &&
+        eventType === EVENT_TYPES[0] && guestCount === 600 && timeSlot === 'aksam') {
+      clearDraft();
+      setSaved(false);
+      setConfirmClear(false);
+      return;
+    }
+    setSaved(saveDraft({
+      fullName, phone, email, notes, timeSlot, guestCount, eventType,
+      day: selectedDate?.getTime() ?? null, step: currentStep,
+    }, originalExpiry.current));
+    originalExpiry.current = undefined;
+  }, [draftReady, receipt, fullName, phone, email, notes, timeSlot, guestCount, eventType, selectedDate, currentStep]);
+
   // Refs
   const selectRef = useRef<HTMLDivElement>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
@@ -278,17 +333,63 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Close dropdowns on Escape
+  const [focusedDay, setFocusedDay] = useState(1);
+  const focusAfterMonthChange = useRef(false);
+
   useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        setIsSelectOpen(false);
-        setIsCalendarOpen(false);
-      }
+    if (isSelectOpen) selectRef.current?.querySelector<HTMLElement>('[aria-selected=true]')?.focus();
+  }, [isSelectOpen]);
+
+  useEffect(() => {
+    if (!isCalendarOpen || !focusAfterMonthChange.current) return;
+    focusAfterMonthChange.current = false;
+    calendarRef.current?.querySelector<HTMLElement>(`[data-day="${focusedDay}"]`)?.focus();
+  }, [isCalendarOpen, calendarMonth, focusedDay]);
+
+  function closePopup(id: 'eventType' | 'eventDate') {
+    setIsSelectOpen(false);
+    setIsCalendarOpen(false);
+    document.getElementById(`field-${id}`)?.focus({ preventScroll: true });
+  }
+
+  function navigateOptions(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closePopup('eventType');
+      return;
     }
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);
+    const options = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role=option]'));
+    const index = options.indexOf(event.target as HTMLElement);
+    const target: Record<string, number> = {
+      ArrowDown: (index + 1) % options.length,
+      ArrowUp: (index + options.length - 1) % options.length,
+      Home: 0, End: options.length - 1,
+    };
+    const next = options[target[event.key]];
+    if (next) {
+      event.preventDefault();
+      options.forEach(option => { option.tabIndex = option === next ? 0 : -1; });
+      next.focus();
+    }
+  }
+
+  function navigateCalendar(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closePopup('eventDate');
+      return;
+    }
+    const day = Number((event.target as HTMLElement).dataset.day);
+    if (!day) return;
+    const offset: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    if (!(event.key in offset)) return;
+    event.preventDefault();
+    const next = new Date(year, month, day + offset[event.key]);
+    if (next < today) return;
+    focusAfterMonthChange.current = true;
+    setFocusedDay(next.getDate());
+    if (next.getMonth() !== month) setCalendarMonth(next);
+  }
 
   // Validation Functions
   const validateField = (name: string, value: any): string => {
@@ -398,7 +499,7 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
   const handleSelectDate = (dayNum: number) => {
     const picked = new Date(year, month, dayNum);
     setSelectedDate(picked);
-    setIsCalendarOpen(false);
+    closePopup('eventDate');
     setTouched((prev) => ({ ...prev, eventDate: true }));
     setErrors((prev) => ({ ...prev, eventDate: '' }));
   };
@@ -407,6 +508,10 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isLetter && paperFlight.current) return;
+    if (!navigator.onLine) {
+      setSubmitError('İnternet bağlantısı yok. Bağlantı geri geldiğinde tekrar gönderebilirsiniz.');
+      return;
+    }
     const flight = isLetter ? new AbortController() : null;
     paperFlight.current = flight;
     setIsSubmitting(true);
@@ -441,6 +546,8 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
 
       if (response.ok && result?.accepted === true && typeof result.id === 'string' &&
           ['sent', 'pending', 'failed'].includes(result.notification)) {
+        accepted.current = true;
+        clearDraft();
         let shown = false;
         const showReceipt = () => {
           if (shown || flight?.signal.aborted) return;
@@ -475,6 +582,15 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
 
   // Reset Form
   const handleReset = () => {
+    accepted.current = false;
+    clearDraft();
+    setSaved(false);
+    setRestored(false);
+    setConfirmClear(false);
+    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    setCalendarMonth(new Date());
+    setIsCalendarOpen(false);
+    setIsSelectOpen(false);
     setFullName('');
     setPhone('');
     setEmail('');
@@ -495,10 +611,7 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
     retry.current = null;
     setSubmitError(null);
 
-    if (typeof window !== 'undefined' && window.history?.replaceState) {
-      const cleanUrl = window.location.pathname;
-      window.history.replaceState(null, '', cleanUrl);
-    }
+    requestAnimationFrame(() => document.getElementById('field-fullName')?.focus({ preventScroll: true }));
   };
 
   // Formatlı Seans ve Tarih Metinleri
@@ -592,6 +705,12 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
       key={isLetter ? 'letter-form' : undefined}
       ref={isLetter ? paperRef : undefined}
       className={`${styles.formContainer}${isLetter ? ` ${styles.letterPaper}` : ''}`}
+      onKeyDown={event => {
+        if (currentStep === 1 && event.key === 'Enter' && !event.nativeEvent.isComposing && event.target instanceof HTMLInputElement) {
+          event.preventDefault();
+          handleProceedToStep2();
+        }
+      }}
       id="concierge-booking-form"
     >
       {/* Header */}
@@ -605,9 +724,20 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
           </div>
         )}
         <h2 className={styles.formTitle}>Randevu ve teklif talebi</h2>
-        <p className={styles.formSubtitle}>
-          Salon ziyareti veya davetiniz için bir talep oluşturun.
-        </p>
+        <div className={styles.draft}>
+          <span role="status">
+            {confirmClear ? 'Taslak silinsin mi?' : restored && saved ? 'Taslağınız geri yüklendi.'
+              : saved ? 'Bu sekmede 30 dk saklanır.' : 'Salon ziyareti veya davetiniz için bir talep oluşturun.'}
+          </span>
+          {saved && (confirmClear ? (
+            <span>
+              <button type="button" onClick={() => setConfirmClear(false)}>Vazgeç</button>
+              <button type="button" disabled={isSubmitting} onClick={handleReset}>Sil</button>
+            </span>
+          ) : (
+            <button type="button" disabled={isSubmitting} onClick={() => setConfirmClear(true)}>Taslağı sil</button>
+          ))}
+        </div>
         {selectedPackageBadge && (
           <div className={styles.selectedPackageAlert}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
@@ -687,7 +817,7 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
                 <UserRound size={17} className={styles.fieldIcon} aria-hidden="true" />
                 <input
                   type="text"
-                  id="field-fullName"
+                  id="field-fullName" aria-required="true"
                   aria-invalid={Boolean(touched.fullName && errors.fullName)}
                   aria-describedby={touched.fullName && errors.fullName ? 'error-fullName' : undefined}
                   name="fullName"
@@ -736,7 +866,7 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
                 <Phone size={17} className={styles.fieldIcon} aria-hidden="true" />
                 <input
                   type="tel"
-                  id="field-phone"
+                  id="field-phone" aria-required="true"
                   aria-invalid={Boolean(touched.phone && errors.phone)}
                   aria-describedby={touched.phone && errors.phone ? 'error-phone' : undefined}
                   name="phone"
@@ -836,7 +966,10 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
           <div className={styles.stepBody}>
             <div className={styles.fieldGridDouble}>
               {/* Organizasyon Türü (Custom Dropdown) */}
-              <div className={styles.fieldGroup} ref={selectRef}>
+              <div className={styles.fieldGroup} ref={selectRef}
+                onBlur={event => {
+                  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setIsSelectOpen(false);
+                }}>
                 <label htmlFor="field-eventType" className={styles.fieldLabel}>
                   <span>
                     Organizasyon Türü <span className={styles.reqStar}>*</span>
@@ -852,6 +985,14 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
                       setIsSelectOpen(!isSelectOpen);
                       setIsCalendarOpen(false);
                     }}
+                    onKeyDown={event => {
+                      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                        event.preventDefault();
+                        setIsSelectOpen(true);
+                      }
+                    }}
+                    aria-controls={isSelectOpen ? 'event-options' : undefined}
+                    aria-label={`Organizasyon türü, ${eventType}`}
                     aria-haspopup="listbox"
                     aria-expanded={isSelectOpen}
                   >
@@ -860,19 +1001,20 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
                   </button>
 
                   {isSelectOpen && (
-                    <div className={styles.dropdownMenu} role="listbox">
+                    <div className={styles.dropdownMenu} role="listbox" id="event-options" aria-label="Organizasyon türü" onKeyDown={navigateOptions}>
                       {EVENT_TYPES.map((type) => (
                         <button
                           key={type}
                           type="button"
                           role="option"
+                          tabIndex={eventType === type ? 0 : -1}
                           aria-selected={eventType === type}
                           className={`${styles.dropdownOption} ${eventType === type ? styles.dropdownOptionSelected : ''
                             }`}
                           onClick={() => {
                             setEventType(type);
                             setSelectedPackageBadge(null);
-                            setIsSelectOpen(false);
+                            closePopup('eventType');
                           }}
                         >
                           <span>{type}</span>
@@ -887,7 +1029,10 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
               </div>
 
               {/* Tahmini Tarih (Bespoke Date Picker) */}
-              <div className={styles.fieldGroup} ref={calendarRef}>
+              <div className={styles.fieldGroup} ref={calendarRef}
+                onBlur={event => {
+                  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setIsCalendarOpen(false);
+                }}>
                 <label htmlFor="field-eventDate" className={styles.fieldLabel}>
                   <span>
                     Tahmini Tarih <span className={styles.reqStar}>*</span>
@@ -900,9 +1045,18 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
                     className={`${styles.dateTrigger} ${isCalendarOpen ? styles.dateTriggerOpen : ''
                       } ${touched.eventDate && errors.eventDate ? styles.inputError : ''}`}
                     onClick={() => {
+                      if (!isCalendarOpen) {
+                        const start = selectedDate && selectedDate >= today ? selectedDate : today;
+                        setCalendarMonth(start);
+                        setFocusedDay(start.getDate());
+                        focusAfterMonthChange.current = true;
+                      }
                       setIsCalendarOpen(!isCalendarOpen);
                       setIsSelectOpen(false);
                     }}
+                    aria-label={`Tahmini tarih, ${selectedDate ? formatDisplayDate(selectedDate) : 'tarih seçin'}`}
+                    aria-controls={isCalendarOpen ? 'event-calendar' : undefined}
+                    aria-describedby={touched.eventDate && errors.eventDate ? 'error-eventDate' : undefined}
                     aria-haspopup="dialog"
                     aria-expanded={isCalendarOpen}
                   >
@@ -913,7 +1067,7 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
                   </button>
 
                   {touched.eventDate && errors.eventDate && (
-                    <div className={styles.errorMessage} role="alert">
+                    <div id="error-eventDate" className={styles.errorMessage} role="alert">
                       <AlertCircle size={13} />
                       <span>{errors.eventDate}</span>
                     </div>
@@ -921,7 +1075,7 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
 
                   {/* Calendar Popover */}
                   {isCalendarOpen && (
-                    <div className={styles.calendarPopover} role="dialog" aria-modal="false">
+                    <div className={styles.calendarPopover} role="dialog" id="event-calendar" aria-label="Tahmini tarih seçimi" onKeyDown={navigateCalendar}>
                       <div className={styles.calendarHeader}>
                         <button
                           type="button"
@@ -932,7 +1086,7 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
                         >
                           <ChevronLeft size={16} />
                         </button>
-                        <span className={styles.calendarMonthTitle}>
+                        <span className={styles.calendarMonthTitle} aria-live="polite">
                           {TURKISH_MONTHS[month]} {year}
                         </span>
                         <button
@@ -983,6 +1137,9 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
                             <button
                               key={`day-${dayNum}`}
                               type="button"
+                              data-day={dayNum}
+                              tabIndex={dayNum === Math.min(daysInMonth, Math.max(focusedDay, isPrevMonthDisabled() ? today.getDate() : 1)) ? 0 : -1}
+                              aria-current={isToday ? 'date' : undefined}
                               disabled={isPast}
                               aria-pressed={isSelected}
                               aria-label={formatDisplayDate(dateObj)}
@@ -1099,15 +1256,13 @@ export default function BookingForm({ presentation }: { presentation?: 'letter' 
                     <div
                       className={styles.rangeFillBar}
                       style={{
-                        width: `${((guestCount - 100) / 900) * 100}%`,
+                        transform: `scaleX(${(guestCount - 100) / 900})`,
                       }}
                     />
-                    <div
-                      className={styles.sliderCustomThumb}
-                      style={{
-                        left: `${((guestCount - 100) / 900) * 100}%`,
-                      }}
-                    />
+                    <div className={styles.thumbPosition} aria-hidden="true"
+                      style={{ transform: `translateX(${((guestCount - 100) / 900) * 100}%)` }}>
+                      <div className={styles.sliderCustomThumb} />
+                    </div>
                   </div>
                   <input
                     type="range"

@@ -463,3 +463,9 @@
   from { transform: scale(1); }
   to { transform: scale(var(--recede-scale, .95)); }
 }
+
+@media (max-width: 760px) {
+  .photo:has(button) { z-index: 0; }
+  .photo button { bottom: 35%; }
+  .photo:has(button) + .caption { position: relative; }
+}

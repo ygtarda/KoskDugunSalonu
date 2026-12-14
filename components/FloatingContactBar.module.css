@@ -172,3 +172,9 @@
 @media (min-width: 1025px) {
   .hideOnHero { display: none; }
 }
+
+@media (max-width: 1024px) {
+  :global(body:has(main :is(input, textarea, select):focus, main :focus-visible)) .floatingDock {
+    display: none;
+  }
+}

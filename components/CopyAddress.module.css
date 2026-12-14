@@ -1,0 +1,28 @@
+.wrap { display: grid; min-width: 0; }
+.copy {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: .5rem;
+  min-height: 44px;
+  padding: 0 .2rem;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  font: 600 .88rem/1.4 var(--font-sans);
+  cursor: pointer;
+}
+.copy:hover { text-decoration: underline; text-underline-offset: .25rem; }
+.copy:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+.manual { display: grid; gap: .25rem; font-size: .85rem; }
+.manual input { width: 100%; min-width: 0; padding: .65rem; font-size: 1rem;
+  color: var(--color-text-primary);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-md);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy svg { animation: tick .27s ease-out; }
+  @keyframes tick { from { opacity: .3; transform: scale(.7); } }
+}

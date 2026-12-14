@@ -1,3 +1,5 @@
+import NetworkNotice from '@/components/NetworkNotice';
+import VisitMemory from '@/components/VisitMemory';
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
 
@@ -188,6 +190,8 @@ export default function RootLayout({
           <main id="main-content" tabIndex={-1}>{children}</main>
           <Footer />
         </PrivacyProvider>
+        <VisitMemory />
+        <NetworkNotice />
         <ScrollRevealProvider />
         <FloatingContactBar />
       </body>

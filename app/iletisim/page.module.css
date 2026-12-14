@@ -203,85 +203,9 @@
 }
 
 /* ==========================================================================
-   Alt Kısım: Tam Genişlikte Panoramik Harita Kartı
-   Üstteki iki kartın toplam genişliğine eşit, yarısı kadar yükseklikte
-   ========================================================================== */
-.fullWidthMapCard {
-  width: 100%;
-  background: var(--color-surface, #FFFFFF);
-  border: 1px solid var(--color-stone, #E8E4DF);
-  border-radius: var(--radius-md, 6px);
-  padding: clamp(1.25rem, 2vw, 1.75rem);
-  box-shadow: 0 10px 30px rgba(44, 40, 38, 0.05);
-}
-
-.mapCardHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.85rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--color-stone, #E8E4DF);
-}
-
-.mapCardTitle {
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: var(--color-anthracite, #2C2826);
-  margin-bottom: 0.2rem;
-}
-
-.mapAddressBadge {
-  font-size: 0.82rem;
-  color: var(--color-cashmere, #7A7471);
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.mapExternalLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--color-champagne, #B8956E);
-  text-decoration: none;
-  background: var(--color-surface-subtle, #F4F1EC);
-  border: 1px solid var(--color-stone, #E8E4DF);
-  padding: 0.45rem 0.95rem;
-  border-radius: var(--radius-xs, 2px);
-  transition: all 0.2s ease;
-}
-
-.mapExternalLink:hover {
-  background-color: rgba(184, 149, 110, 0.12);
-  border-color: var(--color-champagne, #B8956E);
-}
-
-/* Üstteki kartların yaklaşık yarısı kadar yükseklik (~280px) */
-.mapFrameWrapper {
-  width: 100%;
-  height: 290px;
-  border-radius: var(--radius-xs, 2px);
-  overflow: hidden;
-  border: 1px solid var(--color-stone, #E8E4DF);
-  background: var(--color-surface-subtle, #F4F1EC);
-}
-
-.mapFrame {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  display: block;
-}
-
-/* ==========================================================================
    Responsive Adaptations
    ========================================================================== */
 .compactLabel,
-.compactParking,
 .mobileDirections { display: none; }
 
 @media (width > 960px) {
@@ -387,20 +311,11 @@
     white-space: nowrap;
   }
 
-  .compactParking {
-    display: block;
-    margin: .4rem 0 0;
-    color: var(--color-text-secondary);
-    font-size: .85rem;
-  }
 
   .formColumn {
     height: auto;
   }
 
-  .mapFrameWrapper {
-    height: 260px;
-  }
 }
 
 @media (max-width: 600px) {
@@ -421,41 +336,87 @@
     line-height: 1.5;
     text-wrap: balance;
   }
-
-  .mapCardHeader {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.85rem;
-  }
-
-  .mapExternalLink {
-    width: 100%;
-    min-height: 44px;
-    justify-content: center;
-  }
-
-  .fullWidthMapCard {
-    padding: clamp(1.25rem, 3.5vw, 1.75rem);
-  }
-
 }
 
-/* ==========================================================================
-   Comprehensive Dark Mode Overrides for İletişim Page
-   ========================================================================== */
-:global(html.dark) .fullWidthMapCard {
+.fullWidthMapCard {
+  display: grid;
+  grid-template-columns: minmax(21rem, 42%) 1fr;
+  overflow: hidden;
   background: var(--color-surface);
-  border-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  scroll-margin-top: calc(var(--site-header-height) + 1rem);
 }
 
-:global(html.dark) .mapExternalLink {
+.mapCardHeader {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  padding: clamp(1.4rem, 2.5vw, 2.25rem);
+  color: var(--color-text-primary);
+}
+
+.mapCardHeader h2 {
+  margin: 0 0 .45rem;
+  color: inherit;
+  font: 400 clamp(1.65rem, 2.5vw, 2.15rem)/1.1 var(--font-serif);
+  letter-spacing: -.035em;
+}
+
+.mapCardHeader address,
+.mapCardHeader p {
+  display: flex;
+  gap: .8rem;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: 400 .96rem/1.55 var(--font-sans);
+  text-wrap: pretty;
+}
+
+.mapCardHeader address + span { margin: -.65rem 0 -.45rem 1.85rem; }
+.mapCardHeader svg { flex: none; }
+.mapCardHeader :is(address, p) svg { color: var(--color-champagne); margin-top: .12rem; }
+
+.mapExternalLink {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  padding: .9rem 1.2rem;
+  margin-top: .6rem;
+  border-radius: var(--radius-md);
+  color: var(--color-bg);
+  background: var(--color-text-primary);
+  text-decoration: none;
+  font: 600 .94rem/1.3 var(--font-sans);
+}
+
+.mapExternalLink:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 4px; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mapExternalLink svg { transition: transform .3s ease; }
+  .mapExternalLink:hover svg { transform: translate(2px, -2px); }
+}
+
+.mapFrameWrapper {
+  position: relative;
+  min-height: 17rem;
   background: var(--color-surface-subtle);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: var(--color-champagne);
 }
 
-:global(html.dark) .mapExternalLink:hover {
-  background-color: rgba(201, 164, 119, 0.16);
-  border-color: var(--color-champagne);
+.mapFrame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
+@media (max-width: 760px) {
+  .fullWidthMapCard { grid-template-columns: 1fr; }
+  .mapCardHeader { padding: 1.35rem; gap: .75rem; }
+  .mapCardHeader address, .mapCardHeader p { font-size: .9rem; }
+  .mapExternalLink { justify-self: stretch; padding-inline: .5rem; font-size: .87rem; }
+  .mapFrameWrapper { min-height: 12rem; }
+}

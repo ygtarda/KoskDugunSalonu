@@ -47,7 +47,6 @@
 .actions button:hover, .actions button:focus-visible { background: var(--color-powder); color: #251e18; }
 .panel label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .panel input { width: 18px; height: 18px; accent-color: #76522f; }
-.map { display: grid; align-content: center; justify-items: center; gap: 12px; padding: 20px; height: 100%; text-align: center; }
 @media (max-width: 768px) {
   .panel {
     inset-inline: 12px;
@@ -66,3 +65,29 @@
   }
   .actions { grid-template-columns: 1fr; }
 }
+
+.map {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .5rem;
+  padding: 1rem;
+  height: 100%;
+  text-align: center;
+  background:
+    radial-gradient(ellipse, var(--color-surface-subtle) 26%, transparent 75%),
+    repeating-radial-gradient(ellipse at 50% 45%, transparent 0 25px, #bc945d36 26px 27px, transparent 28px 40px);
+}
+
+.map > svg {
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  border: 1px solid var(--color-border-accent);
+  border-radius: 50%;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+}
+
+.map p { margin: 0; max-width: 31ch; text-wrap: balance; font-size: .94rem; }
+.map .link { min-height: 44px; font-weight: 600; }

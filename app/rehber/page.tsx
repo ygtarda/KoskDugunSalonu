@@ -63,7 +63,7 @@ export default function RehberPage() {
       <Breadcrumb items={[{ label: 'Düğün Rehberi' }]} />
 
       {/* Header */}
-      <section style={{ padding: '3.5rem 0 2.5rem 0', textAlign: 'center' }}>
+      <section style={{ padding: 'clamp(1.4rem, 4vw, 3.5rem) 0 1.5rem', textAlign: 'center' }}>
         <div className="container">
           <div style={{ maxWidth: '840px', margin: '0 auto' }}>
             <span
@@ -106,7 +106,7 @@ export default function RehberPage() {
       </section>
 
       {/* Sayfa İçi İçindekiler Kartı (Sabit/Sticky değil, akış içinde zarif kutu) */}
-      <div className="container" style={{ marginTop: '2rem', marginBottom: '0.5rem' }}>
+      <div className="container" style={{ marginBottom: '0.5rem' }}>
         <nav aria-label="Rehber İçindekiler" className={styles.tocBox}>
           <div className={styles.tocFlex}>
             <span className={styles.tocLabel}>
@@ -122,7 +122,7 @@ export default function RehberPage() {
                   <span>2. 1.000 Kişilik Masa Düzeni</span>
                 </a>
                 <a href="#gunduz-ve-aksam-dugun-seansi-farklari" className={styles.tocLink}>
-                  <span>3. Gündüz vs Akşam Seansı</span>
+                  <span>3. Gündüz ve akşam seansları</span>
                 </a>
                 <a href="#kapali-dugun-salonunda-havadar-ortam-ve-ses-duzeni" className={styles.tocLink}>
                   <span>4. Havalandırma & Akustik</span>
@@ -134,7 +134,7 @@ export default function RehberPage() {
       </div>
 
       {/* Main Articles Container */}
-      <section className="container" style={{ padding: '3.5rem 0 6rem 0' }}>
+      <section className="container" style={{ paddingBlock: 'clamp(1rem, 3vw, 3.5rem) clamp(2rem, 5vw, 6rem)' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3.5rem' }}>
           
           {/* =========================================================================
@@ -143,7 +143,7 @@ export default function RehberPage() {
           <article
             id="polatlida-dugun-salonu-secerken-dikkat-edilmesi-gerekenler"
             className={`arch-card ${styles.articleCard}`}
-            style={{ padding: 'clamp(2rem, 4vw, 3.5rem)' }}
+            style={{ padding: 'clamp(1rem, 4vw, 3.5rem)' }}
           >
             <div
               style={{
@@ -182,7 +182,7 @@ export default function RehberPage() {
             <h2
               style={{
                 fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(1.8rem, 3vw, 2.3rem)',
+                fontSize: 'clamp(1.45rem, 3vw, 2.3rem)',
                 color: 'var(--color-anthracite)',
                 marginBottom: '1.25rem',
                 lineHeight: 1.3,
@@ -204,7 +204,7 @@ export default function RehberPage() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
                 gap: '1.5rem',
                 marginBottom: '2.25rem',
               }}
@@ -299,7 +299,7 @@ export default function RehberPage() {
               <Link href="/polatli-dugun-salonu" style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}>Polatlı düğün salonu sayfamıza</Link> bakabilirsiniz.
               </span>
               <Link href="/salon" className="btn btn-outline">
-                <span>Salonumuzun Tüm Özelliklerini İnceleyin</span>
+                <span>Salonu incele</span>
                 <ArrowRight size={15} />
               </Link>
             </div>
@@ -311,7 +311,7 @@ export default function RehberPage() {
           <article
             id="1000-kisilik-buyuk-dugunlerde-masa-duzeni-ve-misafir-konforu"
             className={`arch-card ${styles.articleCard}`}
-            style={{ padding: 'clamp(2rem, 4vw, 3.5rem)' }}
+            style={{ padding: 'clamp(1rem, 4vw, 3.5rem)' }}
           >
             <div
               style={{
@@ -350,7 +350,7 @@ export default function RehberPage() {
             <h2
               style={{
                 fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(1.8rem, 3vw, 2.3rem)',
+                fontSize: 'clamp(1.45rem, 3vw, 2.3rem)',
                 color: 'var(--color-anthracite)',
                 marginBottom: '1.25rem',
                 lineHeight: 1.3,
@@ -372,7 +372,7 @@ export default function RehberPage() {
                 background: 'var(--color-surface-subtle)',
                 border: '1px solid var(--color-stone)',
                 borderRadius: 'var(--radius-xs)',
-                padding: '2rem',
+                padding: 'clamp(1rem, 3vw, 2rem)',
                 marginBottom: '2rem',
               }}
             >
@@ -417,7 +417,7 @@ export default function RehberPage() {
               <Link href="/polatli-mezuniyet-balosu-mekani" style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}>mezuniyet balosu mekanı</Link> sayfaları da mevcuttur.
               </span>
               <Link href="/iletisim" className="btn btn-primary">
-                <span>Tarih ve Kapasite Planı İçin Keşif Randevusu Alın</span>
+                <span>Ziyaret planla</span>
               </Link>
             </div>
           </article>
@@ -428,7 +428,7 @@ export default function RehberPage() {
           <article
             id="gunduz-ve-aksam-dugun-seansi-farklari"
             className={`arch-card ${styles.articleCard}`}
-            style={{ padding: 'clamp(2rem, 4vw, 3.5rem)' }}
+            style={{ padding: 'clamp(1rem, 4vw, 3.5rem)' }}
           >
             <div
               style={{
@@ -467,7 +467,7 @@ export default function RehberPage() {
             <h2
               style={{
                 fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(1.8rem, 3vw, 2.3rem)',
+                fontSize: 'clamp(1.45rem, 3vw, 2.3rem)',
                 color: 'var(--color-anthracite)',
                 marginBottom: '1.25rem',
                 lineHeight: 1.3,
@@ -490,13 +490,13 @@ export default function RehberPage() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))',
                 gap: '1.75rem',
                 marginBottom: '2.25rem',
               }}
             >
               {/* Gündüz Seansı Kartı */}
-              <div style={{ background: 'var(--color-surface-subtle)', border: '1px solid var(--color-stone)', padding: '1.75rem', borderRadius: 'var(--radius-xs)' }}>
+              <div style={{ background: 'var(--color-surface-subtle)', border: '1px solid var(--color-stone)', padding: 'clamp(1rem, 3vw, 1.75rem)', borderRadius: 'var(--radius-xs)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
                   <Sun size={20} style={{ color: '#E5A93C' }} />
                   <h3 style={{ fontSize: '1.15rem', color: 'var(--color-anthracite)', margin: 0, fontWeight: 600 }}>
@@ -523,7 +523,7 @@ export default function RehberPage() {
               </div>
 
               {/* Akşam Seansı Kartı */}
-              <div style={{ background: 'var(--color-surface-subtle)', border: '1px solid var(--color-stone)', padding: '1.75rem', borderRadius: 'var(--radius-xs)' }}>
+              <div style={{ background: 'var(--color-surface-subtle)', border: '1px solid var(--color-stone)', padding: 'clamp(1rem, 3vw, 1.75rem)', borderRadius: 'var(--radius-xs)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
                   <Moon size={20} style={{ color: '#7E639A' }} />
                   <h3 style={{ fontSize: '1.15rem', color: 'var(--color-anthracite)', margin: 0, fontWeight: 600 }}>
@@ -555,7 +555,7 @@ export default function RehberPage() {
                 Hangi seansı seçerseniz seçin, salonumuz yalnızca size özel tahsis edilir.
               </span>
               <Link href="/iletisim#randevu-formu" className="btn btn-outline">
-                <span>Seans Müsaitliği Sorgulayın</span>
+                <span>Seans müsaitliği sor</span>
               </Link>
             </div>
           </article>

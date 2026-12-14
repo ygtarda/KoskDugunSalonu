@@ -39,6 +39,7 @@ export default function GizlilikPage() {
         <section>
           <h2>Toplama yöntemi ve işleme amacı</h2>
           <p>İletişim ve teklif formu üzerinden ad, telefon, isteğe bağlı e-posta, etkinlik tarihi, seans, davetli sayısı ve varsa ek not alınır. Bu alanlar salon ziyareti ve teklif taleplerinin değerlendirilmesi, talep sahibine dönüş yapılması ve sürecin takibi için kullanılır.</p>
+          <p>Yarım kalan teklif formuna dönebilmeniz için taslak, tarayıcınızın oturum alanında saklanır. Taslağı formdan silebilirsiniz. Talebiniz kaydedildiğinde taslak silinir. Son değişiklikten 30 dakika sonra süresi dolar.</p>
           <p>Form güvenliği için teknik istek verileri işlenebilir.</p>
           <dl>
             <div><dt>İşleme şartı</dt><dd>[DOLDURULACAK]</dd></div>

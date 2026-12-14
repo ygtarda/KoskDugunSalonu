@@ -1,7 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
+import { useLimitedDownloads } from '../connection';
+import { remember, visit } from '../VisitMemory';
+import LoadingImage from '@/components/LoadingImage';
 import { Maximize2 } from 'lucide-react';
 
 /*
@@ -245,7 +247,7 @@ const PL_CSS = [
   ".pl-root:focus-visible{box-shadow:inset 0 0 0 2px var(--pl-ink)}",
   ".pl-string{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}",
   ".pl-card{position:absolute;left:var(--container-gutter,16px);top:0;width:var(--pl-cw);transform-origin:50% 0;will-change:transform;cursor:inherit}",
-  ".pl-print{margin-top:10px;background:var(--pl-paper,#fbfaf7);padding:10px 10px 0;box-shadow:inset 0 0 0 1px var(--pl-edge,transparent),0 1px 2px rgba(0,0,0,.12),0 18px 30px -16px rgba(0,0,0,.4);transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s ease}",
+  ".pl-print{margin-top:10px;background:var(--pl-paper,#fbfaf7);padding:10px 10px 0;box-shadow:inset 0 0 0 1px var(--pl-edge,transparent),0 1px 2px rgba(0,0,0,.12),0 18px 30px -16px rgba(0,0,0,.4);transition:transform .5s cubic-bezier(.2,.7,.2,1)}",
   "html.dark .pl-card[data-on='1'] .pl-print{background:var(--pl-paper-active);--pl-edge:var(--pl-edge-active)}",
   ".pl-card[data-on='0'] .pl-print{transform:scale(.9);filter:saturate(.7) brightness(.96)}",
   ".pl-shot{position:relative;aspect-ratio:1;overflow:hidden;background:var(--pl-photo-bg,#d9d5cc)}",
@@ -288,6 +290,7 @@ export default function PolaroidLineCarousel({
   style,
   ariaLabel = 'Köşk Düğün Salonu Fotoğraf Vitrini',
 }: PolaroidLineCarouselProps) {
+  const limited = useLimitedDownloads();
   const n = slides.length;
   const srcs = useSlideImages(slides);
   const [active, setActive] = React.useState(0);
@@ -354,6 +357,14 @@ export default function PolaroidLineCarousel({
     };
   }, [goTo, n, size.w, spacing]);
 
+  React.useLayoutEffect(() => {
+    const index = visit().print;
+    if (index && index < n) {
+      activeRef.current = index;
+      setActive(index);
+    }
+  }, [n]);
+
   // keep the target on the active print when the spacing changes
   React.useEffect(() => {
     sim.current.target = activeRef.current * spacing;
@@ -368,7 +379,7 @@ export default function PolaroidLineCarousel({
   React.useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible = true;
     let raf = 0;
     let prev = performance.now();
@@ -380,13 +391,14 @@ export default function PolaroidLineCarousel({
       prev = now;
       const { w, h, cw, inset } = size;
       const y0 = opts.current.topOffset ?? Math.max(25, Math.min(50, h * 0.08));
+      const reduce = motion.matches;
       const d = drag.current;
       let lineVel: number;
       if (d && d.moved) {
         lineVel = d.v * 1000;
       } else {
         const before = S.off;
-        [S.off, S.vel] = springStep(S.off, S.vel, S.target, dt);
+        [S.off, S.vel] = reduce ? [S.target, 0] : springStep(S.off, S.vel, S.target, dt);
         lineVel = -(S.off - before) / Math.max(dt, 1e-3);
       }
       const o = opts.current;
@@ -407,7 +419,7 @@ export default function PolaroidLineCarousel({
         el.style.visibility = 'visible';
         let a = S.a[i] || 0;
         let av = S.w[i] || 0;
-        [a, av] = swingStep(a, av, lineVel, dt, g);
+        [a, av] = reduce ? [0, 0] : swingStep(a, av, lineVel, dt, g);
         if (g) a += Math.sin(now / 1300 + i * 1.7) * 0.0009 * g;
         S.a[i] = a;
         S.w[i] = av;
@@ -417,6 +429,7 @@ export default function PolaroidLineCarousel({
       }
       if (near !== activeRef.current) {
         activeRef.current = near;
+        remember({ print: near });
         setActive(near);
       }
       raf = requestAnimationFrame(frame);
@@ -447,7 +460,7 @@ export default function PolaroidLineCarousel({
   }, [autoplay, n, goTo]);
 
   const onDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest('.pl-bar')) return;
+    if ((e.target as HTMLElement).closest('.pl-bar,button')) return;
     lastTouch.current = performance.now();
     drag.current = { x: e.clientX, off: sim.current.off, lx: e.clientX, lt: e.timeStamp, v: 0, moved: false };
   };
@@ -515,7 +528,7 @@ export default function PolaroidLineCarousel({
       }}
       data-drag={dragging ? '1' : '0'}
       role="region"
-      aria-roledescription="carousel"
+      aria-roledescription="fotoğraf vitrini"
       aria-label={ariaLabel}
       tabIndex={0}
       onKeyDown={onKey}
@@ -533,7 +546,7 @@ export default function PolaroidLineCarousel({
           style={{ transform: `translate(${i * 108}%, ${ropeY + sag / 2 - 6}px)` }} aria-hidden={i === active ? undefined : true}>
           <div className="pl-print">
             <div className="pl-shot">
-              {srcs[i] ? (
+              {srcs[i] && (!limited || Math.abs(i - active) <= Math.ceil(size.w / (2 * spacing))) ? (
                 srcs[i].startsWith('data:') ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
@@ -545,13 +558,14 @@ export default function PolaroidLineCarousel({
                     style={{ objectPosition: sl.objectPosition || 'center' }}
                   />
                 ) : (
-                  <Image
+                  <LoadingImage
                     src={srcs[i]}
+                    retryMode={i === active ? 'button' : 'auto'}
                     alt={sl.alt || sl.title || ''}
                     fill
                     sizes={`(max-width: 420px) 150px, (max-width: 560px) 215px, ${Math.max(130, cardWidth - 20)}px`}
                     priority={i === 0}
-                    loading="eager"
+                    loading={i === 0 || Math.abs(i - active) <= 1 ? "eager" : "lazy"}
                     fetchPriority={i === 0 ? 'high' : 'low'}
                     placeholder={sl.blurDataURL ? 'blur' : 'empty'}
                     blurDataURL={sl.blurDataURL}

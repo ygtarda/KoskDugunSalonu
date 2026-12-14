@@ -1,6 +1,6 @@
 import { venueAddress, venueParking, venueAir, venueGenerator, venueSeating, venueDirectionsUrl } from '@/lib/venue-details';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import LoadingImage from '@/components/LoadingImage';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronDown, MapPin, Navigation } from 'lucide-react';
 import panorama from '@/public/images/venue/kosk-balo-salonu-panoramik-oturma-duzeni.webp';
@@ -98,7 +98,7 @@ export default function SalonPage() {
               <h1 id="salon-baslik" className={styles.pageTitle}>Salon mimarisi</h1>
               <p className={styles.pageLead}>Polatlı’da sahneyi ve dans pistini açıkta bırakan kolonsuz bir davet salonu.</p>
               <div className={styles.mobilePanorama}>
-                <Image src={panorama} alt="Köşk’ün salonunda dans pisti ve misafir masalarının geniş açıdan görünümü" fill sizes="(max-width: 780px) 94vw, 1px" priority loading="eager" />
+                <LoadingImage src={panorama} alt="Köşk’ün salonunda dans pisti ve misafir masalarının geniş açıdan görünümü" fill sizes="(max-width: 780px) 94vw, 1px" priority loading="eager" />
               </div>
               <ul className={styles.mobileFacts} aria-label="Salonun temel özellikleri">
                 <li><strong>1.000</strong><span>kişi kapasite</span></li>
@@ -116,7 +116,7 @@ export default function SalonPage() {
           <h2 id="salon-ozellikleri-baslik">Salon özellikleri</h2>
           <figure>
             <div className={styles.mobileDetailPhoto}>
-              <Image src={danceFloor} alt="Misafir sandalyeleri ve Köşk salonunun dans pisti" fill sizes="(max-width: 780px) 94vw, 1px" placeholder="blur" loading="lazy" />
+              <LoadingImage src={danceFloor} alt="Misafir sandalyeleri ve Köşk salonunun dans pisti" fill sizes="(max-width: 780px) 94vw, 1px" placeholder="blur" loading="lazy" />
             </div>
             <figcaption>
               <span>Misafir masaları ve dans pisti</span>
@@ -197,7 +197,7 @@ export default function SalonPage() {
             </div>
             <figure className={styles.airFigure}>
               <div className={styles.airPhoto}>
-                <Image
+                <LoadingImage
                   src={hallPhoto}
                   alt="Köşk Düğün Salonu’nun yüksek tavanı ve açık oturma düzeni"
                   fill

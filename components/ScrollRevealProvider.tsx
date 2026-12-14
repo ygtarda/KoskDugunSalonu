@@ -9,7 +9,7 @@ const targets = [
   footerBlocks, '[data-reveal-text]',
 ].join(',');
 // Keep existing hero, disclosure, and live feedback animations independent.
-const excluded = 'section[aria-labelledby="home-title"],[aria-hidden="true"],[role="alert"],[role="status"],dialog,[data-no-reveal]';
+const excluded = '[data-moving], [data-salon-motion], .pl-root, #concierge-booking-form, section[aria-labelledby="home-title"],[aria-hidden="true"],[role="alert"],[role="status"],dialog,[data-no-reveal]';
 
 export default function ScrollRevealProvider() {
   useEffect(() => {

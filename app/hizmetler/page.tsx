@@ -1,3 +1,4 @@
+import EventIntent from '@/components/EventIntent';
 import { venueSchemaId } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -129,9 +130,11 @@ export default function HizmetlerPage() {
                 <div className={styles.detailsBody}>
                   <ul>{service.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
                   {service.landing && (
-                    <Link href={`/${service.landing.slug}`} className={styles.detailLink}>
-                      {service.landing.title} <ArrowUpRight size={16} aria-hidden="true" />
-                    </Link>
+                    <EventIntent inline href={`/${service.landing.slug}`} src={service.landing.hero.image.src}>
+                      <Link href={`/${service.landing.slug}`} prefetch={false} className={styles.detailLink}>
+                        {service.landing.title} <ArrowUpRight size={16} aria-hidden="true" />
+                      </Link>
+                    </EventIntent>
                   )}
                 </div>
               </details>

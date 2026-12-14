@@ -1,3 +1,6 @@
+import LoadingImage from '@/components/LoadingImage';
+import ReviewInvitation from '@/components/ReviewInvitation';
+import ballroom from '@/public/images/venue/kosk-ana-balo-salonu-genel-perspektif.webp';
 import { venueParking, venueSeating, venueAir, venueGenerator, venueBridalRoom, outsideServices, venueTelephone } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -123,31 +126,51 @@ export default function SssPage() {
           </p>
         </div>
 
-        <aside className={styles.planning} aria-labelledby="gorusme-baslik">
-          <div className={styles.note}>
-            <h2 id="gorusme-baslik">Görüşmeye hazırlık</h2>
-            <p>İlk görüşmede bu bilgileri paylaşabilirsiniz.</p>
-            <ul>
-              {planningDetails.map((detail) => (
-                <li key={detail}><Check size={16} aria-hidden="true" />{detail}</li>
-              ))}
-            </ul>
-            <Link href="/iletisim#randevu-formu" className={styles.offer} id="sss-cta-iletisim-btn">
-              <CalendarCheck size={18} aria-hidden="true" /> Tarih ve teklif al
-            </Link>
+        <div className={styles.sidebar}>
+          <aside className={styles.planning} aria-labelledby="gorusme-baslik">
+            <div className={styles.note}>
+              <h2 id="gorusme-baslik">Görüşmeye hazırlık</h2>
+              <p>İlk görüşmede bu bilgileri paylaşabilirsiniz.</p>
+              <ul>
+                {planningDetails.map((detail) => (
+                  <li key={detail}><Check size={16} aria-hidden="true" />{detail}</li>
+                ))}
+              </ul>
+              <Link href="/iletisim#randevu-formu" className={styles.offer} id="sss-cta-iletisim-btn">
+                <CalendarCheck size={18} aria-hidden="true" /> Tarih ve teklif al
+              </Link>
+            </div>
+            <div className={styles.directContact}>
+              <p>Aklınızda başka bir soru mu var?</p>
+              <a
+                href={`https://wa.me/${venueTelephone.slice(1)}?text=${whatsappText}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                id="sss-cta-whatsapp-btn"
+              >
+                <MessageSquare size={17} aria-hidden="true" /> WhatsApp’tan sorun
+              </a>
+            </div>
+          </aside>
+
+          <div className={styles.extras}>
+            <div className={styles.gallery}>
+              <LoadingImage
+                src={ballroom}
+                alt=""
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 840px) 50vw, (max-width: 940px) 280px, (max-width: 1200px) 32vw, 384px"
+                loading="lazy"
+                placeholder="blur"
+              />
+              <Link href="/galeri" className={styles.caption}>
+                <span>Salonu keşfedin</span>
+                <span>Galeriyi aç <ArrowUpRight size={17} aria-hidden="true" /></span>
+              </Link>
+            </div>
+            <ReviewInvitation compact />
           </div>
-          <div className={styles.directContact}>
-            <p>Aklınızda başka bir soru mu var?</p>
-            <a
-              href={`https://wa.me/${venueTelephone.slice(1)}?text=${whatsappText}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              id="sss-cta-whatsapp-btn"
-            >
-              <MessageSquare size={17} aria-hidden="true" /> WhatsApp’tan sorun
-            </a>
-          </div>
-        </aside>
+        </div>
       </div>
     </div>
   );
