@@ -365,7 +365,7 @@ const imageGallerySchema = {
   name: 'Köşk Düğün Salonu Fotoğraf Galerisi',
   description: '1.000 kişilik ferah kapalı düğün salonu, gelin odası, ışık ve salon fotoğrafları.',
   url: 'https://koskdugunsalonu.com/galeri',
-  image: galleryItems.slice(0, 10).map((item) => ({
+  image: galleryItems.map((item) => ({
     '@type': 'ImageObject',
     name: item.title,
     description: item.description,

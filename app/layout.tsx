@@ -20,7 +20,7 @@ import { PrivacyProvider } from '@/components/Privacy';
 import ScrollRevealProvider from '@/components/ScrollRevealProvider';
 import Footer from '@/components/Footer';
 import FloatingContactBar from '@/components/FloatingContactBar';
-import { siteUrl, venueLocationUrl, venueName, venuePostalAddress, venueSchemaId, venueTelephone } from '@/lib/venue-details';
+import { siteUrl, venueInstagram, venueLocationUrl, venueName, venuePostalAddress, venueSchemaId, venueTelephone } from '@/lib/venue-details';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -121,6 +121,8 @@ const localBusinessSchema = {
   description: homeDescription,
   url: `${siteUrl}/`,
   telephone: venueTelephone,
+  sameAs: [venueInstagram],
+  areaServed: { '@type': 'AdministrativeArea', name: 'Polatlı, Ankara' },
   hasMap: venueLocationUrl,
   logo: `${siteUrl}/kosk_logo.jpg`,
   image: [
@@ -130,6 +132,7 @@ const localBusinessSchema = {
   address: { '@type': 'PostalAddress', ...venuePostalAddress },
   maximumAttendeeCapacity: 1000,
   amenityFeature: [
+    { '@type': 'LocationFeatureSpecification', name: 'Geniş Özel Otopark', value: true },
     {
       '@type': 'LocationFeatureSpecification',
       name: 'Kolonsuz Geniş Kapalı Salon',

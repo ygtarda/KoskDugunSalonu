@@ -2,7 +2,7 @@
 
 import { PrivacyButton } from './Privacy';
 import React from 'react';
-import { venueAddress, venueDirectionsUrl } from '@/lib/venue-details';
+import { venueAddress, venueDirectionsUrl, venueInstagram } from '@/lib/venue-details';
 import HalftoneWordmarkFooter, {
   FooterColumn,
 } from '@/components/ui/halftone-wordmark-footer';
@@ -33,8 +33,9 @@ const KOSK_FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: '0538 296 90 79', href: 'tel:+905382969079', pinOnMobile: true },
       { label: 'WhatsApp', href: 'https://wa.me/905382969079' },
-      { label: 'Instagram', href: 'https://www.instagram.com/koskdugunsalonu' },
+      { label: 'Instagram', href: venueInstagram },
       { label: 'Randevu ve teklif', href: '/iletisim' },
+      { label: 'Misafir ulaşım kartı ↗', href: '/ulasim', pinOnMobile: true, wideOnMobile: true },
       { label: 'Kişisel veri aydınlatma metni', href: '/gizlilik' },
       { label: venueAddress, href: venueDirectionsUrl, wideOnMobile: true, pinOnMobile: true },
     ],

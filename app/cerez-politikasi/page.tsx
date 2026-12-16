@@ -2,7 +2,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import { PrivacyButton } from '@/components/Privacy';
 import styles from '../gizlilik/page.module.css';
 
-export const metadata = { title: 'Çerez Politikası | Köşk Düğün Salonu', alternates: { canonical: '/cerez-politikasi' } };
+export const metadata = { title: { absolute: 'Çerez Politikası | Köşk Düğün Salonu' }, description: 'Köşk Düğün Salonu sitesinde kullanılan çerezleri inceleyin ve harita tercihlerinizi yönetin.', alternates: { canonical: '/cerez-politikasi' } };
 
 export default function CookiePolicy() {
   return (

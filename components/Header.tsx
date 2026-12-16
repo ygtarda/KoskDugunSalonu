@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { limitDownloads } from './connection';
 import LoadingImage from './LoadingImage';
 import logo from '@/public/kosk_logo.jpg';
-import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, Phone, X } from 'lucide-react';
 import { venueAddress } from '@/lib/venue-details';
 import styles from './Header.module.css';
@@ -85,8 +86,14 @@ export default function Header() {
     return () => { document.documentElement.style.overflow = previousOverflow; };
   }, [menuOpen]);
 
+  const router = useRouter();
+  function prepare(href: string) {
+    if (!document.hidden && !limitDownloads() && currentPath !== href) router.prefetch(href);
+  }
+
   const navigationLinks = links.map(({ href, label }) => (
-    <Link key={href} href={href} aria-current={currentPath === href ? 'page' : undefined}
+    <Link key={href} prefetch={false}
+      onMouseEnter={() => prepare(href)} onFocus={() => prepare(href)} href={href} aria-current={currentPath === href ? 'page' : undefined}
       onClick={closeMenu}>
       <span className={styles.navLabel}>{label}</span>
     </Link>

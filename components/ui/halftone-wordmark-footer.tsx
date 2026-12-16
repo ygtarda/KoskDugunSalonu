@@ -327,7 +327,7 @@ function FooterLinks({ links }: { links: FooterLink[] }) {
       {links.map((l) => (
         <li key={l.label} className={l.wideOnMobile ? "hwf-wide" : undefined}>
           {l.href?.startsWith("/") ? (
-            <Link href={l.href}>{l.label}</Link>
+            <Link href={l.href} prefetch={false}>{l.label}</Link>
           ) : (
             <a
               href={l.href || "#"}

@@ -1,3 +1,4 @@
+import GuestDirections from '@/components/GuestDirections';
 import { venueAddress, venueParking, venueAir, venueGenerator, venueSeating, venueDirectionsUrl } from '@/lib/venue-details';
 import type { Metadata } from 'next';
 import LoadingImage from '@/components/LoadingImage';
@@ -210,6 +211,10 @@ export default function SalonPage() {
             </figure>
           </div>
         </section>
+
+        <div className="container">
+          <GuestDirections />
+        </div>
 
         {/* Sıkça Sorulan Salon Soruları (FaqAccordion ile uyumlu) */}
         <section className={`container ${styles.faqSection}`} id="otopark">
