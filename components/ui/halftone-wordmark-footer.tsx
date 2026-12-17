@@ -28,6 +28,9 @@ export interface HalftonePalette {
 export type HalftonePreset = "night" | "paper" | "ember" | "cobalt" | "kosk"
 
 export interface FooterLink {
+  icon?: React.ReactNode
+  accessibleName?: string
+  desktopPlacement?: 'brand' | 'legal'
   wideOnMobile?: boolean
   pinOnMobile?: boolean
   label: string
@@ -56,6 +59,7 @@ export interface HalftoneWordmarkFooterProps {
   /** Show the Sun/Moon day/night theme toggle button. Defaults to true. */
   showThemeToggle?: boolean
   /** Copyright line displayed in bottom hairline rule. */
+  preferences?: React.ReactNode
   copyright?: React.ReactNode
   /** Starting colours. Defaults to "kosk". */
   preset?: HalftonePreset
@@ -200,6 +204,7 @@ const HWF_CSS = `
   background-image: linear-gradient(#B8956E, #B8956E); background-size: 0% 1px;
   background-repeat: no-repeat; background-position: 0 100%; transition: opacity .25s ease;
 }
+.hwf-social-icon { display: inline-flex; vertical-align: middle; margin-right: .45rem; color: #d4b59e; }
 .hwf-col a:hover, .hwf-up:hover { opacity: 1; background-size: 100% 1px; color: #B8956E; }
 .hwf-col a:focus-visible, .hwf-up:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; opacity: 1; }
 .hwf-rule {
@@ -272,12 +277,91 @@ const HWF_CSS = `
   .site-minimal-footer .hwf-up { width: auto; }
 }
 .hwf-mobile-links { display: none; }
-@media (min-width: 781px) and (max-width: 1024px) {
-  .site-minimal-footer .hwf-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .site-minimal-footer .hwf-desktop-links:last-child { grid-column: auto; }
+.hwf-location, .hwf-legal { display: none; }
+.hwf-preferences { color: #ccc3bb; }
+.hwf-preferences button { min-height: 44px; }
+.hwf-preferences button:hover { color: #d4b59e; }
+.hwf-preferences button:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+@media (min-width: 768px) {
+  .site-minimal-footer .hwf-top,
+  .site-minimal-footer .hwf-rule {
+    width: min(92%, 1120px);
+    margin-inline: auto;
+    font: 400 .91rem/1.45 var(--font-sans);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .site-minimal-footer .hwf-top {
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: clamp(1rem, 3vw, 3rem);
+    padding-inline: 0;
+  }
+  .site-minimal-footer .hwf-brand,
+  .site-minimal-footer .hwf-desktop-links { grid-column: auto; text-align: left; }
+  .site-minimal-footer .hwf-brand strong {
+    font: 400 clamp(1.45rem, 2.1vw, 1.9rem)/1.1 var(--font-serif);
+    letter-spacing: -.035em;
+  }
+  .site-minimal-footer .hwf-brand span,
+  .site-minimal-footer .hwf-location {
+    font-size: .86rem;
+    line-height: 1.55;
+    max-width: 30ch;
+    margin-top: .75rem;
+    opacity: 1;
+    color: #c4bab2;
+    text-wrap: balance;
+  }
+  .site-minimal-footer .hwf-location { display: block; color: var(--hwf-ink); text-decoration: none; }
+  .site-minimal-footer .hwf-col h3 {
+    font: 600 .75rem/1.5 var(--font-sans);
+    color: #d4b59e;
+    letter-spacing: .095em;
+    text-transform: uppercase;
+    margin: .25rem 0 .65rem;
+    opacity: 1;
+  }
+  .site-minimal-footer .hwf-col li { margin: 0; }
+  .site-minimal-footer .hwf-col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.95rem;
+    width: auto;
+    padding: 0;
+    font-size: .91rem;
+  }
+  .site-minimal-footer .hwf-rule {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: .25rem 1.25rem;
+    font-size: .8rem;
+  }
+  .site-minimal-footer .hwf-copyright { opacity: .76; font-size: inherit; }
+  .hwf-legal { display: inline-flex; align-items: center; min-height: 44px; color: #ccc3bb; text-underline-offset: 3px; }
+  .site-minimal-footer .hwf-actions { margin-left: auto; width: auto; }
+  .site-minimal-footer .hwf-up { white-space: nowrap; }
+  .site-minimal-footer .hwf-location:hover, .hwf-legal:hover { color: #d4b59e; text-decoration: underline; }
 }
-
-@media (max-width: 780px) {
+@media (min-width: 768px) and (max-width: 959px) {
+  .site-minimal-footer .hwf-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site-minimal-footer .hwf-brand {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid rgb(239 236 230 / 18%);
+  }
+  .site-minimal-footer .hwf-brand span { grid-column: 1; max-width: none; margin-top: .3rem; }
+  .site-minimal-footer .hwf-location { grid-area: 1 / 2 / 3 / 3; margin: 0; text-align: right; }
+  .site-minimal-footer .hwf-copyright { flex-basis: 100%; }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .site-minimal-footer .hwf-col a { min-height: 44px; }
+}
+@media (max-width: 767px) {
   .site-minimal-footer .hwf-desktop-links { display: none; }
   .site-minimal-footer .hwf-mobile-links:last-child {
     display: block;
@@ -285,10 +369,61 @@ const HWF_CSS = `
     border-top: 0;
     text-align: start;
   }
-  .site-minimal-footer .hwf-mobile-links:last-child ul { display: block; }
-  .site-minimal-footer .hwf-mobile-contact { margin-bottom: .65rem; }
+  .site-minimal-footer .hwf-mobile-links:last-child details ul { display: block; }
+  .site-minimal-footer .hwf-top { display: block; padding: 1.25rem clamp(.8rem, 4vw, 1.5rem) 0; }
+  .site-minimal-footer .hwf-brand span { display: none; }
+  .site-minimal-footer .hwf-mobile-contact { margin: .8rem auto .4rem; max-width: 30rem; }
+  .site-minimal-footer .hwf-mobile-links .hwf-mobile-contact ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: .45rem;
+  }
+  .site-minimal-footer .hwf-mobile-contact li { grid-column: auto; }
+  .site-minimal-footer .hwf-mobile-contact li:last-child { grid-column: 1 / -1; }
+  .site-minimal-footer .hwf-mobile-contact li:last-child a {
+    max-width: 34ch;
+    color: #d2cac3;
+    font-weight: 400;
+    text-wrap: balance;
+    margin: 0 auto;
+  }
+  .hwf-mobile-contact :is(a[href^="tel:"], a[href^="https://wa.me/"]) {
+    border: 1px solid #d4b59e55;
+    border-radius: .65rem;
+    background: #d4b59e0b;
+  }
+  .site-minimal-footer .hwf-mobile-contact .hwf-social-icon { margin-right: .35rem; }
+  .site-minimal-footer .hwf-rule {
+    margin: 0 clamp(.8rem, 4vw, 1.5rem);
+    border: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: .4rem 0;
+    align-items: center;
+    font-size: .8rem;
+  }
+  .site-minimal-footer .hwf-copyright {
+    grid-column: 1 / -1;
+    text-align: center;
+    line-height: 1.55;
+  }
+  .site-minimal-footer .hwf-copyright span { display: inline-block; }
+  .site-minimal-footer .hwf-preferences { grid-area: 2 / 2; }
+  .site-minimal-footer .hwf-actions { display: contents; }
+  .site-minimal-footer .hwf-up {
+    grid-area: 2 / 3;
+    justify-self: end;
+    letter-spacing: normal;
+    white-space: nowrap;
+  }
+  .site-minimal-footer .hwf-mobile-links summary { min-height: 44px; }
+
   .site-minimal-footer .hwf-mobile-contact a {
-    justify-content: flex-start;
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(.75rem, 3.5vw, .88rem);
+    opacity: 1;
     font-weight: 600;
   }
   .hwf-mobile-links details {
@@ -331,10 +466,11 @@ function FooterLinks({ links }: { links: FooterLink[] }) {
           ) : (
             <a
               href={l.href || "#"}
+              aria-label={l.accessibleName}
               target={l.href?.startsWith("http") ? "_blank" : undefined}
               rel={l.href?.startsWith("http") ? "noopener noreferrer" : undefined}
             >
-              {l.label}
+              {l.icon && <span className="hwf-social-icon">{l.icon}</span>}{l.desktopPlacement === "brand" ? l.label.replace("No: ", "No:\u00a0") : l.label}
             </a>
           )}
         </li>
@@ -352,6 +488,7 @@ export default function HalftoneWordmarkFooter({
   backToTop = true,
   backToTopLabel = "YUKARI ÇIK ↑",
   showThemeToggle = true,
+  preferences,
   copyright = "© 2026 Köşk Düğün Salonu Polatlı. Tüm Hakları Saklıdır.",
   preset = "kosk",
   palette,
@@ -728,11 +865,14 @@ export default function HalftoneWordmarkFooter({
         <div className="hwf-brand">
           <strong>{label}</strong>
           <span>{meta}</span>
+          {columns.flatMap(col => col.links).filter(l => l.desktopPlacement === "brand").map(l => (
+            <a className="hwf-location" key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">{l.label.replace("No: ", "No:\u00a0")}</a>
+          ))}
         </div>
         {columns.map((col) => (
           <nav className={collapseMobileColumns ? "hwf-col hwf-desktop-links" : "hwf-col"} key={col.title} aria-label={col.title}>
             <h3>{col.title}</h3>
-            <FooterLinks links={col.links} />
+            <FooterLinks links={col.links.filter(l => !l.desktopPlacement)} />
           </nav>
         ))}
         {collapseMobileColumns && (
@@ -754,6 +894,10 @@ export default function HalftoneWordmarkFooter({
       </div>
       <div className="hwf-rule">
         {copyright ? <span className="hwf-copyright">{copyright}</span> : null}
+        {preferences && <span className="hwf-preferences">{preferences}</span>}
+        {columns.flatMap(col => col.links).filter(l => l.desktopPlacement === "legal" && l.href).map(l => (
+          <Link className="hwf-legal" key={l.label} href={l.href!} prefetch={false}>{l.label}</Link>
+        ))}
         <div className="hwf-actions">
           {showThemeToggle ? (
             <SunMoonThemeToggle size={44} sky={true} defaultTheme="light" storageKey="kosk_theme" />

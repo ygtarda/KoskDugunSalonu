@@ -373,7 +373,7 @@
   text-wrap: pretty;
 }
 
-.mapCardHeader address + span { margin: -.65rem 0 -.45rem 1.85rem; }
+.mapCardHeader address + span { --address-gap: .8rem; margin: -.65rem 0 -.45rem; }
 .mapCardHeader svg { flex: none; }
 .mapCardHeader :is(address, p) svg { color: var(--color-champagne); margin-top: .12rem; }
 

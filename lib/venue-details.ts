@@ -1,6 +1,7 @@
 export const siteUrl = 'https://koskdugunsalonu.com';
 export const venueSchemaId = `${siteUrl}/#venue`;
-export const venueInstagram = 'https://www.instagram.com/koskdugunsalonu';
+export const instagramHandle = 'koskdugundavet';
+export const venueInstagram = `https://www.instagram.com/${instagramHandle}/`;
 export const venueName = 'Köşk Düğün Salonu';
 export const venueTelephone = '+905382969079';
 export const venuePostalAddress = {

@@ -23,7 +23,8 @@ const GalleryLightbox = dynamic(() => import('@/components/GalleryLightbox'), { 
 
 type GalleryView = 'vitrin' | 'klasik';
 
-export default function GalleryViewManager({ galleryItems, venueSlides }: {
+export default function GalleryViewManager({ galleryItems, venueSlides, children }: {
+  children: React.ReactNode;
   galleryItems: GalleryItem[];
   venueSlides: Slide[];
 }) {
@@ -105,6 +106,7 @@ export default function GalleryViewManager({ galleryItems, venueSlides }: {
       )}
 
       <div className="container">
+        {children}
         <div className={styles.visit}>
           <Link href="/iletisim#randevu-formu">Salonu yerinde görün <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>

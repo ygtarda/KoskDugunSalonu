@@ -149,7 +149,7 @@ export default function IletisimPage() {
           <section id="konum" aria-labelledby="konum-baslik" className={styles.fullWidthMapCard}>
             <div className={styles.mapCardHeader}>
               <h2 id="konum-baslik">Konum ve ulaşım</h2>
-              <address><MapPin size={19} aria-hidden="true" />{venueAddress}</address>
+              <address><MapPin size={19} aria-hidden="true" />{venueAddress.replace('No: ', 'No:\u00a0')}</address>
               <CopyAddress />
               <p><CircleParking size={19} aria-hidden="true" />{venueParking}</p>
               <a

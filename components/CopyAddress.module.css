@@ -3,9 +3,9 @@
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  gap: .5rem;
+  gap: var(--address-gap, .7rem);
   min-height: 44px;
-  padding: 0 .2rem;
+  padding: 0;
   color: var(--color-text-secondary);
   background: transparent;
   border: 0;

@@ -28,8 +28,8 @@ export default function CopyAddress() {
   return (
     <span className={styles.wrap}>
       <button type="button" onClick={copy} className={styles.copy}>
-        {state === 'copied' ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
-        <span role="status">{state === 'copied' ? 'Adres kopyalandı' : 'Adresi kopyala'}</span>
+        {state === 'copied' ? <Check size={19} aria-hidden /> : <Copy size={19} aria-hidden />}
+        <span aria-live="polite" aria-atomic="true">{state === 'copied' ? 'Adres kopyalandı' : 'Adresi kopyala'}</span>
       </button>
       {state === 'manual' && (
         <label className={styles.manual}>

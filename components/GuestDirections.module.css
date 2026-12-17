@@ -59,7 +59,7 @@
 .info :is(address, p) { color: var(--color-text-secondary); align-items: start; margin: 0; text-wrap: pretty; }
 .info svg { flex: none; }
 .info :is(address, p) svg { color: var(--color-champagne); margin-top: .15em; }
-.copy { margin-left: 1.7rem; }
+.info > a[href^="tel:"] { gap: .7rem; }
 .info a { color: inherit; min-height: 44px; width: fit-content; font: 600 .92rem/1.3 var(--font-sans); text-decoration: none; }
 .info a:hover { text-decoration: underline; text-underline-offset: .25em; }
 .info a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }

@@ -119,3 +119,11 @@
   }
   .compact a::after { content: ''; position: absolute; inset: 0; }
 }
+
+.label { display: grid; }
+.label span { grid-area: 1 / 1; }
+.label [aria-hidden="true"] { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .spinner { animation: reviewSpin .9s linear infinite; }
+}
+@keyframes reviewSpin { to { transform: rotate(1turn); } }

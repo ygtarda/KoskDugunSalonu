@@ -93,8 +93,8 @@ function DavetKartlari() {
                 width={image.width}
                 height={image.height}
                 sizes={index === 0
-                  ? '(max-width: 760px) 90vw, (max-width: 1024px) 54vw, (max-width: 1310px) 45vw, 590px'
-                  : '(max-width: 760px) 90vw, (max-width: 1024px) 15vw, (max-width: 1310px) 45vw, 590px'}
+                  ? '(max-width: 760px) 45vw, (max-width: 1024px) 54vw, (max-width: 1310px) 45vw, 590px'
+                  : '(max-width: 760px) 45vw, (max-width: 1024px) 15vw, (max-width: 1310px) 45vw, 590px'}
                 loading="lazy"
                 placeholder="blur"
               />

@@ -1,3 +1,4 @@
+import InstagramInvitation from '@/components/InstagramInvitation';
 import type { Metadata } from 'next';
 import type { GalleryItem } from '@/components/GalleryLightbox';
 import GalleryViewManager from '@/components/GalleryViewManager';
@@ -501,7 +502,9 @@ export default function GaleriPage() {
       <GalleryViewManager
         galleryItems={galleryItems}
         venueSlides={venueSlides}
-      />
+      >
+        <InstagramInvitation />
+      </GalleryViewManager>
     </div>
   );
 }

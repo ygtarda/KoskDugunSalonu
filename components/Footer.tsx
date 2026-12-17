@@ -1,8 +1,10 @@
 'use client';
 
 import { PrivacyButton } from './Privacy';
+import WhatsAppIcon from './WhatsAppIcon';
+import { Instagram, Phone } from 'lucide-react';
 import React from 'react';
-import { venueAddress, venueDirectionsUrl, venueInstagram } from '@/lib/venue-details';
+import { venueAddress, venueDirectionsUrl, venueInstagram, instagramHandle } from '@/lib/venue-details';
 import HalftoneWordmarkFooter, {
   FooterColumn,
 } from '@/components/ui/halftone-wordmark-footer';
@@ -29,15 +31,15 @@ const KOSK_FOOTER_COLUMNS: FooterColumn[] = [
     ],
   },
   {
-    title: 'İletişim ve adres',
+    title: 'İletişim',
     links: [
-      { label: '0538 296 90 79', href: 'tel:+905382969079', pinOnMobile: true },
-      { label: 'WhatsApp', href: 'https://wa.me/905382969079' },
-      { label: 'Instagram', href: venueInstagram },
+      { label: '0538 296 90 79', href: 'tel:+905382969079', icon: <Phone size={16} aria-hidden />, pinOnMobile: true },
+      { label: 'WhatsApp', href: 'https://wa.me/905382969079', icon: <WhatsAppIcon size={18} />, pinOnMobile: true },
+      { label: `@${instagramHandle}`, href: venueInstagram, icon: <Instagram size={17} aria-hidden />, accessibleName: `Instagram @${instagramHandle}`, pinOnMobile: true, wideOnMobile: true },
       { label: 'Randevu ve teklif', href: '/iletisim' },
       { label: 'Misafir ulaşım kartı ↗', href: '/ulasim', pinOnMobile: true, wideOnMobile: true },
-      { label: 'Kişisel veri aydınlatma metni', href: '/gizlilik' },
-      { label: venueAddress, href: venueDirectionsUrl, wideOnMobile: true, pinOnMobile: true },
+      { label: 'Kişisel veri aydınlatma metni', href: '/gizlilik', desktopPlacement: 'legal' },
+      { label: venueAddress, href: venueDirectionsUrl, desktopPlacement: 'brand', wideOnMobile: true, pinOnMobile: true },
     ],
   },
 ];
@@ -52,7 +54,8 @@ export default function Footer() {
       collapseMobileColumns
       backToTop={true}
       backToTopLabel="Yukarı çık ↑"
-      copyright={<>© 2026 Köşk Düğün Salonu Polatlı. Tüm Hakları Saklıdır. · <PrivacyButton /></>}
+      copyright={<><span>© 2026 Köşk Düğün Salonu Polatlı.</span>{' '}<span>Tüm hakları saklıdır.</span></>}
+      preferences={<PrivacyButton />}
       preset="kosk"
       palette={{
         background: '#1A1716',

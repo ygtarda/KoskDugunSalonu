@@ -1,5 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
-import { GOOGLE_REVIEW_URL } from '@/data/reviews';
+import ReviewLink from './ReviewLink';
 import styles from './ReviewInvitation.module.css';
 
 export default function ReviewInvitation({ compact = false }: { compact?: boolean }) {
@@ -20,9 +19,7 @@ export default function ReviewInvitation({ compact = false }: { compact?: boolea
         <h2 id="review-title">{compact ? 'Köşk’te geceniz nasıldı?' : 'Köşk’te aklınızda ne kaldı?'}</h2>
         {!compact && <p>İlk danstan son şarkıya, gecenizi bir de sizden dinleyelim.</p>}
       </div>
-      <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">
-        Google’da yorum yazın <ArrowUpRight size={18} aria-hidden="true" />
-      </a>
+      <ReviewLink />
     </section>
   );
 }

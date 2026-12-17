@@ -52,8 +52,8 @@ export default function GuestDirections({ standalone = false }: { standalone?: b
       </div>
       <div className={s.info}>
         <h1 id="guest-title">Misafir ulaşım kartı</h1>
-        <address><MapPin aria-hidden size={19} />{venueAddress}</address>
-        <div className={s.copy}><CopyAddress /></div>
+        <address><MapPin aria-hidden size={19} />{venueAddress.replace('No: ', 'No:\u00a0')}</address>
+        <CopyAddress />
         <div className={s.maps}>
           <a href={venueDirectionsUrl} target="_blank" rel="noopener noreferrer">
             <Navigation size={17} aria-hidden /> Google Haritalar
@@ -63,7 +63,7 @@ export default function GuestDirections({ standalone = false }: { standalone?: b
           </a>
         </div>
         <p><CircleParking size={19} aria-hidden />Salonun önünde geniş özel otopark bulunur.</p>
-        <a href={`tel:${venueTelephone}`}><Phone size={17} aria-hidden />0538 296 90 79</a>
+        <a href={`tel:${venueTelephone}`}><Phone size={19} aria-hidden />0538 296 90 79</a>
         <div className={s.share}>
           <div className={s.code}>
           <LoadingImage src={qr} alt="Ulaşım kartını açan QR kod" width={120} height={120}
