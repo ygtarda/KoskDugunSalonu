@@ -41,12 +41,25 @@
   font-size: .83rem;
 }
 
+/* Reserve the bold label width so switching views never moves the icons. */
+.views button span { display: grid; }
+.views button span::after {
+  content: attr(data-label);
+  font-weight: 700;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 .views button:hover { background: var(--color-accent-subtle); }
 .views button[aria-pressed='true'] {
   background: var(--color-accent-subtle);
   border-color: var(--color-border-accent);
   font-weight: 700;
 }
+
+/* Keep the following content below the fold until the chosen layout is ready. */
+.pending { min-height: 100svh; }
 
 .carousel {
   min-height: clamp(430px, 57vh, 565px);
@@ -90,3 +103,6 @@
   .views button { justify-content: center; padding-inline: .25rem; font-size: .8rem; }
   .views button svg { flex-shrink: 0; }
 }
+
+.pending + .following,
+.gridEntrance:has(.pending) + .following { display: none; }

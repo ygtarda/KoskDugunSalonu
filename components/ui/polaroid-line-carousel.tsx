@@ -234,6 +234,7 @@ function useSlideImages(slides: Slide[]): string[] {
   const key = slides.map((s) => s.image || (s.palette || 'dawn') + ':' + (s.seed ?? 1)).join('|');
   const [painted, setPainted] = React.useState(() => slides.map(() => ''));
   React.useEffect(() => {
+    if (slides.every(slide => slide.image)) return;
     setPainted(slides.map((s, i) => (s.image ? '' : paintLandscape(s.seed ?? i + 1, s.palette || 'dawn'))));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -313,16 +314,19 @@ export default function PolaroidLineCarousel({
     [n, spacing]
   );
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const ro = new ResizeObserver(() => {
+    const measure = () => {
       const r = root.getBoundingClientRect();
       const cw = Math.round(Math.max(150, Math.min(cardWidth, r.width * 0.42, r.height * 0.42)));
       const firstCard = cards.current[0];
       const inset = firstCard ? parseFloat(window.getComputedStyle(firstCard).left) : 16;
-      setSize({ w: r.width, h: r.height, cw, inset });
-    });
+      setSize(old => old.w === r.width && old.h === r.height && old.cw === cw && old.inset === inset
+        ? old : { w: r.width, h: r.height, cw, inset });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
     ro.observe(root);
     return () => ro.disconnect();
   }, [cardWidth, n]);
@@ -413,10 +417,10 @@ export default function PolaroidLineCarousel({
         const left = i * spacing - trackOffset;
         const x = inset + cw / 2 + left;
         if (x < -cw * 1.5 || x > w + cw * 1.5) {
-          el.style.visibility = 'hidden';
+          if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden';
           continue;
         }
-        el.style.visibility = 'visible';
+        if (el.style.visibility !== 'visible') el.style.visibility = 'visible';
         let a = S.a[i] || 0;
         let av = S.w[i] || 0;
         [a, av] = reduce ? [0, 0] : swingStep(a, av, lineVel, dt, g);
@@ -425,7 +429,8 @@ export default function PolaroidLineCarousel({
         S.w[i] = av;
         const y = stringY(x, w, y0, o.sag) - 6;
         el.style.transform = 'translate(' + left.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + a.toFixed(4) + 'rad)';
-        el.style.zIndex = String(i === near ? n + 1 : n - Math.abs(i - near));
+        const zIndex = String(i === near ? n + 1 : n - Math.abs(i - near));
+        if (el.style.zIndex !== zIndex) el.style.zIndex = zIndex;
       }
       if (near !== activeRef.current) {
         activeRef.current = near;

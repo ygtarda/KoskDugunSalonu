@@ -643,7 +643,13 @@ export default function HalftoneWordmarkFooter({
         m.fillText(word, (w - box.width) / 2, baseline)
       }
 
-      const img = m.getImageData(0, 0, w, h).data
+      // Only the strip below the navigation can contain dots.
+      const maskTop = Math.max(0, Math.floor(safeTop - Math.max(3, o.dotGap || 6.5)))
+      if (maskTop >= h) {
+        count = 0
+        return
+      }
+      const img = m.getImageData(0, maskTop, w, h - maskTop).data
 
       const baseGap = o.dotGap || 6.5
       const gap = completeWordmark
@@ -664,7 +670,7 @@ export default function HalftoneWordmarkFooter({
             for (let sx = 0; sx < 3; sx++) {
               const x = Math.min(w - 1, Math.floor(gx * gap + ((sx + 0.5) * gap) / 3))
               const y = Math.min(h - 1, Math.floor(gy * gap + ((sy + 0.5) * gap) / 3))
-              sum += img[(y * w + x) * 4 + 3]
+              sum += img[((y - maskTop) * w + x) * 4 + 3]
             }
           }
           const cov = sum / (9 * 255)
@@ -814,9 +820,24 @@ export default function HalftoneWordmarkFooter({
     })
     ro.observe(root)
 
+    // Prepare the first static frame in idle time before scrolling reaches the footer.
+    // Keep the interactive loop asleep until the wordmark is close to the viewport.
+    let idle: number | undefined
+    const prepare = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || !needsLayout || visible || idle !== undefined) return
+      if (typeof window.requestIdleCallback !== "function") return
+      idle = window.requestIdleCallback(() => {
+        idle = undefined
+        if (!needsLayout || visible || document.hidden) return
+        layout()
+        draw(performance.now())
+      })
+    }, { rootMargin: "900px 0px" })
+    prepare.observe(root)
+
     const io = new IntersectionObserver((entries) => {
       visible = entries[0] ? entries[0].isIntersecting : true
-      if (visible) wake()
+      if (visible && (needsLayout || awake)) wake()
     }, { rootMargin: "180px 0px" })
     io.observe(root)
 
@@ -834,6 +855,8 @@ export default function HalftoneWordmarkFooter({
       alive = false
       cancelAnimationFrame(raf)
       ro.disconnect()
+      prepare.disconnect()
+      if (idle !== undefined) window.cancelIdleCallback(idle)
       io.disconnect()
       root.removeEventListener("pointermove", onMove)
       root.removeEventListener("pointerleave", onLeave)

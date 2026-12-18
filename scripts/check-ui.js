@@ -62,8 +62,38 @@ async function run() {
     await service.click();
     await page.locator('nav[aria-label="Davet türü"] a[aria-current=true]').nth(0).waitFor();
     assert.equal(await service.getAttribute('aria-current'), 'true');
+    // Direct grid links must never mount the Polaroid view, even during hydration.
+    await page.addInitScript(() => {
+      if (location.pathname !== '/galeri') return;
+      window.sawCarousel = false;
+      const observer = new MutationObserver(() => {
+        if (document.querySelector('.pl-root')) {
+          window.sawCarousel = true;
+          observer.disconnect();
+        }
+      });
+      observer.observe(document, { childList: true, subtree: true });
+    });
+    for (const width of [390, 1440]) {
+      await visit('/galeri?gorunum=klasik', width);
+      const grid = page.getByRole('region', { name: 'Fotoğraf ızgarası' });
+      await grid.waitFor();
+      assert.equal(await page.evaluate(() => window.sawCarousel), false);
+      const photo = grid.locator('button[aria-label$="fotoğrafını büyüt"]').first();
+      await photo.click();
+      const dialog = page.getByRole('dialog', { name: 'Fotoğraf görüntüleyici' });
+      await dialog.waitFor();
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      await page.getByRole('button', { name: 'Polaroid vitrin' }).click();
+      await page.getByRole('button', { name: 'Sonraki Fotoğraf' }).click();
+      await page.locator('.pl-card[data-i="1"][data-on="1"]').waitFor();
+      await page.goBack();
+      await grid.waitFor();
+      assert.equal(await page.locator('.pl-root').count(), 0);
+    }
     assert.deepEqual(errors, []);
-    console.log('Ulaşım, paylaşım, salon turu ve davet seçimi başarılı.');
+    console.log('Ulaşım, paylaşım, salon turu, davet seçimi ve galeri başarılı.');
   } finally {
     await browser?.close();
     server.close();

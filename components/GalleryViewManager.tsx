@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { SectionSkeleton } from './Skeleton';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -17,7 +17,7 @@ const PolaroidLineCarousel = process.env.NODE_ENV === 'development'
 
 const GalleryGrid = dynamic(() => import('@/components/GalleryLightbox'), {
   ssr: false,
-  loading: () => <SectionSkeleton layout="gallery" />,
+  loading: () => <div className={styles.pending}><SectionSkeleton layout="gallery" /></div>,
 });
 const GalleryLightbox = dynamic(() => import('@/components/GalleryLightbox'), { ssr: false });
 
@@ -28,7 +28,8 @@ export default function GalleryViewManager({ galleryItems, venueSlides, children
   galleryItems: GalleryItem[];
   venueSlides: Slide[];
 }) {
-  const [view, setView] = useState<GalleryView>('vitrin');
+  // Static HTML is shared by both URLs. Don't mount or fetch the wrong gallery.
+  const [view, setView] = useState<GalleryView | null>(null);
   const [preview, setPreview] = useState<{ slideIndex: number; trigger: HTMLButtonElement } | null>(null);
   const previewItems = preview ? venueSlides.flatMap((slide, slideIndex) => {
     if (!slide.image) return [];
@@ -46,7 +47,7 @@ export default function GalleryViewManager({ galleryItems, venueSlides, children
   }) : [];
   const previewIndex = previewItems.findIndex((item) => item.slideIndex === preview?.slideIndex);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const syncView = () => {
       const query = new URLSearchParams(window.location.search);
       setPreview(null);
@@ -74,17 +75,19 @@ export default function GalleryViewManager({ galleryItems, venueSlides, children
           <h1>Fotoğraf galerisi</h1>
           <div className={styles.views} role="group" aria-label="Galeri görünümü">
             <button type="button" aria-pressed={view === 'vitrin'} onClick={() => switchView('vitrin')}>
-              <Images size={16} aria-hidden="true" /> Polaroid vitrin
+              <Images size={16} aria-hidden="true" /> <span data-label="Polaroid vitrin">Polaroid vitrin</span>
             </button>
             <button type="button" aria-pressed={view === 'klasik'} onClick={() => switchView('klasik')}>
-              <Grid2X2 size={16} aria-hidden="true" /> Fotoğraf ızgarası
+              <Grid2X2 size={16} aria-hidden="true" /> <span data-label="Fotoğraf ızgarası">Fotoğraf ızgarası</span>
             </button>
           </div>
         </div>
 
       </div>
 
-      {view === 'vitrin' ? (
+      {view === null ? (
+        <section className={styles.pending} aria-busy="true"><SectionSkeleton layout="carousel" /></section>
+      ) : view === 'vitrin' ? (
         <section className={styles.carousel} aria-label="Polaroid fotoğraf vitrini">
           <PolaroidLineCarousel
             className={styles.viewEntrance}
@@ -105,7 +108,7 @@ export default function GalleryViewManager({ galleryItems, venueSlides, children
           preview={{ index: previewIndex, trigger: preview.trigger, onClose: () => setPreview(null) }} />
       )}
 
-      <div className="container">
+      <div className={`container ${styles.following}`}>
         {children}
         <div className={styles.visit}>
           <Link href="/iletisim#randevu-formu">Salonu yerinde görün <ArrowUpRight size={17} aria-hidden="true" /></Link>
