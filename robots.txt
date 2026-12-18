@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Allow: /api/og
+Disallow: /api/
+
+Sitemap: https://koskdugunsalonu.com/sitemap.xml
