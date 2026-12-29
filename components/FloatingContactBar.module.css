@@ -166,7 +166,6 @@
 
 }
 
-.hideNearFooter,
 .hideOnContact { display: none; }
 
 @media (min-width: 1025px) {
