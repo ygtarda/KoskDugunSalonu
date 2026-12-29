@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 440 220">
+  <defs>
+    <linearGradient id="relief" x2="0" y2="1">
+      <stop stop-color="#fff1ce" stop-opacity=".38"/>
+      <stop offset=".48" stop-color="#fff1ce" stop-opacity=".08"/>
+      <stop offset=".52" stop-color="#261605" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#261605" stop-opacity=".24"/>
+    </linearGradient>
+    <path id="leaf" d="M0 0Q16-23 56-14Q33 9 0 0ZM0 0Q24-10 49-13"/>
+    <g id="sprig" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="none" d="M439 8C335 8 301 62 240 93S131 106 60 158M236 95Q166 114 119 80M300 52Q244 77 187 48M286 62Q266 133 213 170M377 13Q345 92 310 115"/>
+      <use xlink:href="#leaf" transform="translate(66 154) rotate(157)"/>
+      <use xlink:href="#leaf" transform="translate(94 136) rotate(194) scale(.8)"/>
+      <use xlink:href="#leaf" transform="translate(120 125) rotate(140) scale(1.1)"/>
+      <use xlink:href="#leaf" transform="translate(172 109) rotate(156) scale(1.3)"/>
+      <use xlink:href="#leaf" transform="translate(120 81) rotate(205)"/>
+      <use xlink:href="#leaf" transform="translate(151 96) rotate(241) scale(.87)"/>
+      <use xlink:href="#leaf" transform="translate(190 101) rotate(229)"/>
+      <use xlink:href="#leaf" transform="translate(224 98) rotate(155)"/>
+      <use xlink:href="#leaf" transform="translate(248 87) rotate(142) scale(.9)"/>
+      <use xlink:href="#leaf" transform="translate(189 49) rotate(212) scale(.95)"/>
+      <use xlink:href="#leaf" transform="translate(220 60) rotate(188) scale(.9)"/>
+      <use xlink:href="#leaf" transform="translate(261 62) rotate(226) scale(1.2)"/>
+      <use xlink:href="#leaf" transform="translate(297 54) rotate(243) scale(1.15)"/>
+      <use xlink:href="#leaf" transform="translate(215 169) rotate(157) scale(1.15)"/>
+      <use xlink:href="#leaf" transform="translate(235 152) rotate(118) scale(.9)"/>
+      <use xlink:href="#leaf" transform="translate(261 122) rotate(123) scale(1.1)"/>
+      <use xlink:href="#leaf" transform="translate(278 84) rotate(107)"/>
+      <use xlink:href="#leaf" transform="translate(330 31) rotate(132) scale(.8)"/>
+      <use xlink:href="#leaf" transform="translate(311 114) rotate(140) scale(1.2)"/>
+      <use xlink:href="#leaf" transform="translate(340 83) rotate(175) scale(.85)"/>
+      <use xlink:href="#leaf" transform="translate(357 54) rotate(144) scale(1.1)"/>
+    </g>
+  </defs>
+  <g fill="none" stroke-width="1.4">
+    <use xlink:href="#sprig" fill="url(#relief)" stroke="none"/>
+    <use xlink:href="#sprig" stroke="#160c06" opacity=".48" transform="translate(1 1.4)"/>
+    <use xlink:href="#sprig" stroke="#fff4d9" opacity=".55"/>
+  </g>
+</svg>
